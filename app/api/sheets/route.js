@@ -217,7 +217,19 @@ export async function POST(request) {
       );
     }
 
-    // 2. Baca dan validasi format payload JSON
+    // 2. Guard Hak Akses Administrator di Server (Wajib Sesi Login Admin Valid)
+    const session = verifyServerSession(request);
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Akses ditolak: Hanya Administrator yang berwenang memperbarui data ke Google Sheets.',
+        },
+        { status: 403 }
+      );
+    }
+
+    // 3. Baca dan validasi format payload JSON
     let body;
     try {
       body = await request.json();

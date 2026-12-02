@@ -6,12 +6,14 @@ import { DATA_LINKS } from '@/lib/dataLinks';
 import { getBahsuData, getAnggotaData, parseStatusKeberangkatan } from '@/lib/fetchCSV';
 import BahsuTable from '@/components/BahsuTable';
 import AdminButton from '@/components/AdminButton';
+import { useAuth } from '@/lib/auth';
 import { Calendar, RefreshCw, AlertCircle, ArrowLeft, Printer, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
 export default function BahsuClient({ initialData, initialAnggotaList = [], serverError = null }) {
   const router = useRouter();
+  const { isAdmin, isLoaded } = useAuth();
   const [isPending, startTransition] = useTransition();
 
   const [data, setData] = useState(initialData || null);
@@ -231,15 +233,17 @@ export default function BahsuClient({ initialData, initialAnggotaList = [], serv
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1D7A6F] text-white hover:bg-[#165E55] text-xs sm:text-sm font-bold transition-all shadow-xs hover:shadow-md cursor-pointer"
-            title="Tambah Agenda Bahtsul Masail Baru dan Sinkronkan ke Google Sheets"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Agenda</span>
-          </button>
+          {isLoaded && isAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1D7A6F] text-white hover:bg-[#165E55] text-xs sm:text-sm font-bold transition-all shadow-xs hover:shadow-md cursor-pointer"
+              title="Tambah Agenda Bahtsul Masail Baru dan Sinkronkan ke Google Sheets"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Agenda</span>
+            </button>
+          )}
           <button
             onClick={() => { if (typeof window !== 'undefined') window.print(); }}
             disabled={!data || data?.events?.length === 0}
@@ -286,7 +290,7 @@ export default function BahsuClient({ initialData, initialAnggotaList = [], serv
         title={data?.title}
         editUrl={DATA_LINKS.bahsu.editUrl}
         anggotaList={anggotaList}
-        isAddModalOpen={isAddModalOpen}
+        isAddModalOpen={Boolean(isLoaded && isAdmin && isAddModalOpen)}
         onCloseAddModal={() => setIsAddModalOpen(false)}
         onRefresh={handleRefresh}
       />

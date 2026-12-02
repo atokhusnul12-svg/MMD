@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cleanMemberName, findAnggotaByDelegasiName } from '@/lib/fetchCSV';
 import { BULAN_INDONESIA, formatIndonesianDate } from '@/lib/formatters';
+import { useAuth } from '@/lib/auth';
 
 export default function EditBahsuModal({
   isOpen,
@@ -32,6 +33,7 @@ export default function EditBahsuModal({
   anggotaList = [],
   onSuccess,
 }) {
+  const { isAdmin, isLoaded } = useAuth();
   const isCreate = !event;
 
   const [no, setNo] = useState('');
@@ -282,6 +284,11 @@ export default function EditBahsuModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!isLoaded || !isAdmin) {
+      setErrorMsg('Akses ditolak: Hanya Administrator yang dapat menambah atau mengubah data agenda.');
+      return;
+    }
+
     // 1. Validasi Kolom Wajib
     const trimmedAcara = finalAcaraCombined.trim();
     if (!trimmedAcara) {
@@ -388,7 +395,7 @@ export default function EditBahsuModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !isLoaded || !isAdmin) return null;
 
   return (
     <div

@@ -26,7 +26,7 @@ export default function BahsuTable({
   isAddModalOpen = false,
   onCloseAddModal,
 }) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isLoaded } = useAuth();
   const shouldReduceMotion = useReducedMotion();
   const [filterStatus, setFilterStatus] = useState('ALL'); // 'ALL' | 'BELUM' | 'SUDAH' | 'IZIN'
   const [editingBahsuEvent, setEditingBahsuEvent] = useState(null);
@@ -44,9 +44,10 @@ export default function BahsuTable({
     return maxNo > 0 ? maxNo + 1 : events.length + 1;
   }, [events]);
 
-  const effectiveModalOpen = isBahsuModalOpen || isAddModalOpen;
+  const effectiveModalOpen = Boolean(isLoaded && isAdmin && (isBahsuModalOpen || isAddModalOpen));
 
   const handleOpenEditEvent = (eventItem) => {
+    if (!isLoaded || !isAdmin) return;
     setEditingBahsuEvent(eventItem);
     setIsBahsuModalOpen(true);
   };
@@ -362,15 +363,17 @@ export default function BahsuTable({
                           <div className="font-bold text-[#26332E] text-sm leading-snug">
                             {item.acara}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditEvent(item)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold text-[#1D7A6F] bg-white hover:bg-[#1D7A6F] hover:text-white border border-[#C8E3DC] transition-colors shrink-0 cursor-pointer no-print shadow-2xs"
-                            title="Edit kegiatan & sinkronkan ke sheet PERKEMBANGAN"
-                          >
-                            <Edit3 className="w-3 h-3" />
-                            <span>Edit Agenda</span>
-                          </button>
+                          {isLoaded && isAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditEvent(item)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold text-[#1D7A6F] bg-white hover:bg-[#1D7A6F] hover:text-white border border-[#C8E3DC] transition-colors shrink-0 cursor-pointer no-print shadow-2xs"
+                              title="Edit kegiatan & sinkronkan ke sheet PERKEMBANGAN"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit Agenda</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
@@ -477,15 +480,17 @@ export default function BahsuTable({
                       #{item.no || idx + 1}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditEvent(item)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-[#1D7A6F] bg-white hover:bg-[#1D7A6F] hover:text-white border border-[#C8E3DC] transition-colors shadow-2xs cursor-pointer"
-                        title="Edit agenda"
-                      >
-                        <Edit3 className="w-2.5 h-2.5" />
-                        <span>Edit</span>
-                      </button>
+                      {isLoaded && isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditEvent(item)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-[#1D7A6F] bg-white hover:bg-[#1D7A6F] hover:text-white border border-[#C8E3DC] transition-colors shadow-2xs cursor-pointer"
+                          title="Edit agenda"
+                        >
+                          <Edit3 className="w-2.5 h-2.5" />
+                          <span>Edit</span>
+                        </button>
+                      )}
                       {isIzin ? (
                         <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-[#FAF0ED] text-[#8A2F1B] border border-[#E8BCB0]">
                           {item.keterangan}
@@ -559,15 +564,17 @@ export default function BahsuTable({
       {/* Tanda Tangan Resmi Pengesahan Laporan */}
       <PrintSignatures rightRole="WAKA III / Koordinator Bahtsul Masail" />
 
-      {/* Modal Edit / Tambah Kegiatan Bahtsul Masail & Sinkronisasi */}
-      <EditBahsuModal
-        isOpen={effectiveModalOpen}
-        onClose={handleCloseModal}
-        event={editingBahsuEvent}
-        suggestedNo={nextSuggestedNo}
-        anggotaList={anggotaList}
-        onSuccess={handleEditSuccess}
-      />
+      {/* Modal Edit / Tambah Kegiatan Bahtsul Masail & Sinkronisasi (Khusus Admin) */}
+      {isLoaded && isAdmin && (
+        <EditBahsuModal
+          isOpen={effectiveModalOpen}
+          onClose={handleCloseModal}
+          event={editingBahsuEvent}
+          suggestedNo={nextSuggestedNo}
+          anggotaList={anggotaList}
+          onSuccess={handleEditSuccess}
+        />
+      )}
 
     </div>
   );
