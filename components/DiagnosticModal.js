@@ -13,17 +13,24 @@ import {
   Server,
 } from 'lucide-react';
 
-export default function DiagnosticModal({ isOpen, onClose }) {
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { getAcademicYear } from '@/lib/academicYears';
+
+export default function DiagnosticModal({ isOpen, onClose, tahunAjaran }) {
+  const { academicYearId } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
 
-  const runDiagnostic = async () => {
+  const runDiagnostic = React.useCallback(async () => {
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch('/api/sheets?action=diagnose', {
-        credentials: 'same-origin',
-      });
+      const res = await fetch(
+        `/api/sheets?action=diagnose&tahunAjaran=${encodeURIComponent(activeYearId)}`,
+        { credentials: 'same-origin' }
+      );
       const data = await res.json();
       setResult(data);
     } catch (err) {
@@ -41,7 +48,7 @@ export default function DiagnosticModal({ isOpen, onClose }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeYearId]);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -50,7 +57,7 @@ export default function DiagnosticModal({ isOpen, onClose }) {
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [isOpen]);
+  }, [isOpen, runDiagnostic]);
 
   if (!isOpen) return null;
 
@@ -88,7 +95,9 @@ export default function DiagnosticModal({ isOpen, onClose }) {
                 <h3 className="font-bold text-sm sm:text-base text-[#26332E] font-serif">
                   Diagnostik Koneksi Google Sheets
                 </h3>
-                <p className="text-[11px] text-[#5C6E66]">Pemeriksaan kesiapan sinkronisasi data</p>
+                <p className="text-[11px] text-[#5C6E66]">
+                  Pemeriksaan kesiapan sinkronisasi • {yearMeta.fullLabel}
+                </p>
               </div>
             </div>
 

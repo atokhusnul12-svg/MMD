@@ -22,10 +22,13 @@ import {
 } from 'lucide-react';
 import JamIstiwaTopBar from '@/components/JamIstiwaTopBar';
 import Waka3SubNav from '@/components/waka3/Waka3SubNav';
+import AcademicYearSelector from '@/components/AcademicYearSelector';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 
 export default function Navbar() {
   const pathname = usePathname();
   const { isAdmin, logout } = useAuth();
+  const { withYear } = useAcademicYear();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const mainNavItems = [
@@ -77,7 +80,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-2">
           {/* Logo & Judul Organisasi (Kiri) */}
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0">
+          <Link href={withYear('/')} className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0">
             <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EF] p-1 flex items-center justify-center border border-[#DCE5E0] shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
               <Image
                 src="/logo.png"
@@ -120,7 +123,7 @@ export default function Navbar() {
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={withYear(item.href)}
                   className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#1D7A6F] text-white shadow-2xs font-semibold'
@@ -133,8 +136,10 @@ export default function Navbar() {
               );
             })}
 
-            {/* Menu Login / Logout Desktop */}
-            <div className="ml-1 pl-2.5 border-l border-[#DCE5E0] flex items-center shrink-0">
+            {/* Dropdown Pilihan Tahun Ajaran & Login/Logout Desktop */}
+            <div className="ml-1 pl-2 border-l border-[#DCE5E0] flex items-center gap-1.5 shrink-0">
+              <AcademicYearSelector variant="navbar" />
+
               {isAdmin ? (
                 <button
                   onClick={logout}
@@ -146,7 +151,7 @@ export default function Navbar() {
                 </button>
               ) : (
                 <Link
-                  href="/login"
+                  href={withYear('/login')}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 border border-[#1D7A6F]/30 text-[#1D7A6F] hover:bg-[#1D7A6F] hover:text-white transition-colors ${
                     pathname === '/login' ? 'bg-[#1D7A6F] text-white' : 'bg-transparent'
                   }`}
@@ -158,8 +163,9 @@ export default function Navbar() {
             </div>
           </nav>
 
-          {/* Tombol Hamburger Mobile (di bawah lg) */}
+          {/* Dropdown Tahun Ajaran Cepat + Tombol Hamburger Mobile (di bawah lg) */}
           <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+            <AcademicYearSelector variant="navbar" />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Menu"
@@ -176,8 +182,14 @@ export default function Navbar() {
 
       {/* Menu Dropdown Mobile */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#DCE5E0] bg-[#FFFFFF] px-4 pt-3 pb-5 space-y-1 shadow-lg animate-in fade-in duration-150">
-          <div className="text-[11px] font-bold text-[#5C6E66] uppercase tracking-wider px-3 py-1">
+        <div className="lg:hidden border-t border-[#DCE5E0] bg-[#FFFFFF] px-4 pt-3 pb-5 space-y-2 shadow-lg animate-in fade-in duration-150">
+          {/* Pemilih Tahun Ajaran Mobile */}
+          <AcademicYearSelector
+            variant="mobile"
+            onSelected={() => setMobileMenuOpen(false)}
+          />
+
+          <div className="text-[11px] font-bold text-[#5C6E66] uppercase tracking-wider px-3 pt-1">
             MENU UTAMA (HOME)
           </div>
           {mainNavItems.map((item) => {
@@ -186,7 +198,7 @@ export default function Navbar() {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={withYear(item.href)}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${
                   active
@@ -212,7 +224,7 @@ export default function Navbar() {
               return (
                 <Link
                   key={sub.href}
-                  href={sub.href}
+                  href={withYear(sub.href)}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-2.5 px-4 py-2 rounded-md text-xs font-medium transition-colors ${
                     isSubActive
@@ -241,7 +253,7 @@ export default function Navbar() {
               </button>
             ) : (
               <Link
-                href="/login"
+                href={withYear('/login')}
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold whitespace-nowrap text-[#1D7A6F] bg-[#E8F5F3] hover:bg-[#1D7A6F] hover:text-white transition-colors"
               >

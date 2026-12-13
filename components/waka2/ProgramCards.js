@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WAKA2_PROGRAMS } from '@/lib/waka2Config';
-
+import { useAcademicYear } from '@/components/AcademicYearContext';
 import CountUp from '@/components/motion/CountUp';
 
 const ICON_MAP = {
@@ -22,16 +22,22 @@ const ICON_MAP = {
   Award,
 };
 
-export default function ProgramCards({ programStats = {} }) {
+export default function ProgramCards({
+  programStats = {},
+  programsConfig = null,
+  tahunAjaran = null,
+}) {
   const shouldReduceMotion = useReducedMotion();
-  const programs = Object.values(WAKA2_PROGRAMS);
+  const { withYear } = useAcademicYear();
+  const programs = Object.values(programsConfig || WAKA2_PROGRAMS);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
       {programs.map((prog, idx) => {
         const IconComponent = ICON_MAP[prog.iconName] || GraduationCap;
         const stats = programStats[prog.id] || null;
-        const rawPersen = stats?.persenKehadiranKeseluruhan || stats?.rataRataHadir || '100%';
+        const isEmpty = Boolean(!stats || stats.isEmptyPeriod || !stats.totalSantri);
+        const rawPersen = stats?.persenKehadiranKeseluruhan || stats?.rataRataHadir || '0%';
         const persenNum = parseFloat(String(rawPersen).replace('%', '')) || 0;
         const persenDecimals = String(rawPersen).includes('.') ? 1 : 0;
 
@@ -69,7 +75,7 @@ export default function ProgramCards({ programStats = {} }) {
               {/* Judul & Deskripsi */}
               <div>
                 <Link
-                  href={`/waka-ii/${prog.slug}`}
+                  href={withYear(`/waka-ii/${prog.slug}`)}
                   className="group/title inline-block focus:outline-hidden"
                 >
                   <h3 className="text-xl font-black text-[#26332E] font-serif group-hover/title:text-[#1D7A6F] transition-colors">
@@ -87,24 +93,28 @@ export default function ProgramCards({ programStats = {} }) {
                 <div className="p-2.5 rounded-lg bg-[#F7F5EF]/60 border border-[#DCE5E0]/50">
                   <span className="text-[10px] text-[#5C6E66] block font-medium">Total Anggota</span>
                   <span className="font-bold text-[#26332E] text-sm">
-                    {stats?.totalSantri ? (
+                    {!isEmpty ? (
                       <>
                         <CountUp target={stats.totalSantri} duration={1000} formatThousand={false} /> Santri
                       </>
                     ) : (
-                      'Tersinkron'
+                      <span className="text-[#8C6D23] font-semibold">0 Santri</span>
                     )}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#F7F5EF]/60 border border-[#DCE5E0]/50">
                   <span className="text-[10px] text-[#5C6E66] block font-medium">Kehadiran Rata2</span>
                   <span className="font-bold text-[#1D7A6F] text-sm">
-                    <CountUp
-                      target={persenNum}
-                      decimals={persenDecimals}
-                      suffix="%"
-                      duration={1000}
-                    />
+                    {!isEmpty ? (
+                      <CountUp
+                        target={persenNum}
+                        decimals={persenDecimals}
+                        suffix="%"
+                        duration={1000}
+                      />
+                    ) : (
+                      <span className="text-[#5C6E66] font-semibold text-xs">Belum ada data</span>
+                    )}
                   </span>
                 </div>
               </div>
@@ -114,7 +124,7 @@ export default function ProgramCards({ programStats = {} }) {
             <div className="px-5 py-4 bg-[#F7F5EF]/50 border-t border-[#DCE5E0] space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <Link
-                  href={`/waka-ii/${prog.slug}?tab=absensi`}
+                  href={withYear(`/waka-ii/${prog.slug}?tab=absensi`)}
                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#DCE5E0] hover:border-[#1D7A6F] text-[#26332E] hover:text-[#1D7A6F] text-xs font-semibold transition-all shadow-2xs hover:shadow-xs"
                 >
                   <Users className="w-3.5 h-3.5 text-[#1D7A6F]" />
@@ -122,7 +132,7 @@ export default function ProgramCards({ programStats = {} }) {
                 </Link>
 
                 <Link
-                  href={`/waka-ii/${prog.slug}?tab=jurnal`}
+                  href={withYear(`/waka-ii/${prog.slug}?tab=jurnal`)}
                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#DCE5E0] hover:border-[#8C6D23] text-[#26332E] hover:text-[#8C6D23] text-xs font-semibold transition-all shadow-2xs hover:shadow-xs"
                 >
                   <FileText className="w-3.5 h-3.5 text-[#8C6D23]" />
@@ -131,7 +141,7 @@ export default function ProgramCards({ programStats = {} }) {
               </div>
 
               <Link
-                href={`/waka-ii/${prog.slug}`}
+                href={withYear(`/waka-ii/${prog.slug}`)}
                 className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1D7A6F] text-white hover:bg-[#165E55] text-xs font-bold transition-all shadow-2xs hover:shadow-xs"
               >
                 <span>Buka Detail Program</span>

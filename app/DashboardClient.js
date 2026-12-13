@@ -2,7 +2,11 @@
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { DATA_LINKS } from '@/lib/dataLinks';
+import { getDataLinksForYear } from '@/lib/dataLinks';
+import {
+  DEFAULT_ACADEMIC_YEAR_ID,
+  getAcademicYear,
+} from '@/lib/academicYears';
 import {
   getAnggotaData,
   getBahsuData,
@@ -11,6 +15,9 @@ import {
 import StatCard from '@/components/StatCard';
 import PieChart from '@/components/PieChart';
 import AdminButton from '@/components/AdminButton';
+import AcademicYearBanner from '@/components/AcademicYearBanner';
+import AcademicYearSelector from '@/components/AcademicYearSelector';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 import CountUp from '@/components/motion/CountUp';
 import {
   Users,
@@ -30,7 +37,12 @@ import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
-export default function DashboardClient({ initialData }) {
+export default function DashboardClient({ tahunAjaran, initialData }) {
+  const { academicYearId, withYear, setAcademicYear } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
+  const links = useMemo(() => getDataLinksForYear(activeYearId), [activeYearId]);
+
   const hasInitial = Boolean(initialData?.anggotaData || initialData?.bahsuData);
   const [anggotaData, setAnggotaData] = useState(initialData?.anggotaData || null);
   const [bahsuData, setBahsuData] = useState(initialData?.bahsuData || null);
@@ -86,10 +98,26 @@ export default function DashboardClient({ initialData }) {
       }
       setError(null);
 
-      const [resAnggota, resBahsu, resKalender] = await Promise.allSettled([
-        getAnggotaData(DATA_LINKS.anggota.csvUrl),
-        getBahsuData(DATA_LINKS.bahsu.csvUrl),
-        getKalenderData(DATA_LINKS.kalender.csvUrl),
+      const [resBahsu, resKalender] = await Promise.allSettled([
+        getBahsuData(links.bahsu.csvUrl, {
+          tahunAjaran: activeYearId,
+          usesSharedSheetFilter: links.bahsu.usesSharedSheetFilter,
+        }),
+        getKalenderData(links.kalender.csvUrl, {
+          tahunAjaran: activeYearId,
+        }),
+      ]);
+
+      const bahsuEventsForPeriod =
+        resBahsu.status === 'fulfilled' ? resBahsu.value?.events || [] : [];
+
+      const [resAnggota] = await Promise.allSettled([
+        getAnggotaData(links.anggota.csvUrl, {
+          tahunAjaran: activeYearId,
+          historyCsvUrl: links.anggota.historyCsvUrl,
+          periodBahsuEvents:
+            activeYearId === DEFAULT_ACADEMIC_YEAR_ID ? null : bahsuEventsForPeriod,
+        }),
       ]);
 
       const failedSources = [];
@@ -206,8 +234,16 @@ export default function DashboardClient({ initialData }) {
       <PrintHeader
         title="Laporan Administrasi WAKA III — Lembaga Bahtsul Masail (LBM)"
         subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
-        filterInfo="Tahun Ajaran 1447-1448 H / 2026-2027 M"
-        totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} Santri LBM | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? '…'} Forum Bahtsul Masail | ${bahsuData?.totalSudahBerangkat ?? '…'} Selesai Berangkat | ${bahsuData?.totalBelumBerangkat ?? '…'} Mendatang | ${bahsuData?.totalIzin ?? '…'} Izin`}
+        tahunAjaran={activeYearId}
+        filterInfo={yearMeta.fullLabel}
+        totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} Santri LBM (Master) | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? '…'} Forum Bahtsul Masail (${yearMeta.name}) | ${bahsuData?.totalSudahBerangkat ?? '…'} Selesai | ${bahsuData?.totalBelumBerangkat ?? '…'} Mendatang | ${bahsuData?.totalIzin ?? '…'} Izin`}
+      />
+
+      {/* Indikator Periode Tahun Ajaran Aktif */}
+      <AcademicYearBanner
+        tahunAjaran={activeYearId}
+        moduleLabel="WAKA III • Dashboard LBM & Delegasi"
+        extraNote="Statistik forum mengikuti periode terpilih; biodata anggota adalah master bersama"
       />
 
       {/* ============================================================== */}
@@ -227,7 +263,7 @@ export default function DashboardClient({ initialData }) {
               لجنة بحث المسائل
             </h1>
             <p className="text-xs sm:text-sm text-[#5C6E66] mt-1.5 leading-relaxed">
-              Pusat pembinaan {anggotaData?.total || initialData?.anggotaTotal || '…'} santri Lembaga Bahtsul Masail (LBM), koordinasi {bahsuData?.totalAgenda || initialData?.bahsuTotal || '…'} forum delegasi Bahtsul Masail se-Jawa Madura, serta administrasi kepengurusan WAKA III.
+              Pusat pembinaan {anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} santri Lembaga Bahtsul Masail (LBM), koordinasi {bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} forum delegasi Bahtsul Masail se-Jawa Madura pada {yearMeta.fullLabel}, serta administrasi kepengurusan WAKA III.
             </p>
           </div>
 
@@ -251,7 +287,12 @@ export default function DashboardClient({ initialData }) {
               <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${loading || isRefreshing ? 'animate-spin' : ''}`} />
               <span>{loading || isRefreshing ? 'Menyinkronkan...' : 'Sinkronkan Data'}</span>
             </button>
-            <AdminButton editUrl={DATA_LINKS.anggota.editUrl} title="Edit di Sheets" />
+            <AdminButton
+              editUrl={links.waka3.editUrl}
+              title="Edit di Sheets"
+              tahunAjaran={activeYearId}
+              missingEnvVars={links.bahsu?.missingEnvVars || []}
+            />
           </div>
         </div>
 
@@ -286,6 +327,8 @@ export default function DashboardClient({ initialData }) {
           <span>Pintasan Bagian WAKA III:</span>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          <AcademicYearSelector variant="inline" />
+          <div className="h-5 w-px bg-[#DCE5E0] shrink-0" />
           <button
             type="button"
             onClick={() => {
@@ -365,15 +408,15 @@ export default function DashboardClient({ initialData }) {
               <CountUp target={anggotaData?.total || 0} duration={1000} threshold={0.4} formatThousand={false} /> Santri
             </>
           }
-          subvalue="Terdaftar aktif di sistem MMD"
+          subvalue="Master data anggota LBM lintas periode"
           icon={Users}
-          badgeText="LBM MMD"
+          badgeText="Master LBM"
           badgeColor="bg-[#F0F4FA] text-[#0A192F] border-[#D0DDEB]"
           iconBg="bg-[#F0F4FA]"
           iconColor="text-[#0A192F]"
           isLoading={loading}
           isHighlighted={Boolean(highlightedCards.totalAnggota)}
-          href="/anggota"
+          href={withYear('/anggota')}
           actionHint="Buka Data →"
           titleTooltip="Klik untuk membuka Halaman Data Anggota LBM"
           ariaLabel="Buka halaman Data Anggota LBM"
@@ -392,11 +435,11 @@ export default function DashboardClient({ initialData }) {
           icon={BookOpen}
           iconBg="bg-[#FAF3E6]"
           iconColor="text-[#8C6D23]"
-          badgeText="Agenda 2026"
+          badgeText={`TA ${yearMeta.name}`}
           badgeColor="bg-[#FAF3E6] text-[#8C6D23] border-[#E8D5A7]"
           isLoading={loading}
           isHighlighted={Boolean(highlightedCards.totalAgenda)}
-          href="/bahsu"
+          href={withYear('/bahsu')}
           actionHint="Buka Jadwal →"
           titleTooltip="Klik untuk membuka Halaman Jadwal & Delegasi Bahtsul Masail"
           ariaLabel="Buka halaman Pemberangkatan Bahtsul Masail"
@@ -419,7 +462,7 @@ export default function DashboardClient({ initialData }) {
           badgeColor="bg-[#E8F5F3] text-[#1D7A6F] border-[#C8E3DC]"
           isLoading={loading}
           isHighlighted={Boolean(highlightedCards.totalSudahBerangkat)}
-          href="/bahsu"
+          href={withYear('/bahsu')}
           actionHint="Lihat Detail →"
           titleTooltip="Klik untuk melihat agenda yang sudah selesai diberangkatkan"
           ariaLabel="Buka detail agenda bahtsul masail yang sudah berangkat"
@@ -442,7 +485,7 @@ export default function DashboardClient({ initialData }) {
           badgeColor="bg-[#FAF3E6] text-[#8C6D23] border-[#E8D5A7]"
           isLoading={loading}
           isHighlighted={Boolean(highlightedCards.totalBelumBerangkat)}
-          href="/bahsu"
+          href={withYear('/bahsu')}
           actionHint="Lihat Jadwal →"
           titleTooltip="Klik untuk melihat jadwal pemberangkatan forum berikutnya"
           ariaLabel="Buka detail agenda bahtsul masail mendatang"
@@ -489,7 +532,7 @@ export default function DashboardClient({ initialData }) {
                 Jadwal &amp; Delegasi Bahtsul Masail
               </h3>
               <p className="text-xs sm:text-sm text-[#5C6E66] mt-0.5">
-                Total {bahsuData?.totalAgenda || 0} forum musyawarah delegasi santri LBM se-Jawa Madura
+                Total {bahsuData?.totalAgenda || 0} forum musyawarah delegasi santri LBM pada {yearMeta.fullLabel}
               </p>
             </div>
 
@@ -533,7 +576,7 @@ export default function DashboardClient({ initialData }) {
               displayedBahsuEvents.slice(0, 8).map((item, idx) => (
                 <Link
                   key={item.id || idx}
-                  href="/bahsu"
+                  href={withYear('/bahsu')}
                   className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] flex items-start justify-between gap-3 hover:bg-[#F0F4FA]/50 hover:border-[#0A192F]/40 hover:shadow-xs hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0A192F] select-none"
                   title={`Buka detail agenda forum "${item.acara}" di Halaman Bahtsul Masail`}
                   aria-label={`Buka detail agenda forum ${item.acara}`}
@@ -581,8 +624,21 @@ export default function DashboardClient({ initialData }) {
                 </Link>
               ))
             ) : (
-              <div className="col-span-full p-8 text-center text-[#5C6E66] text-xs bg-[#F7F5EF] rounded-xl border border-[#DCE5E0]">
-                Tidak ada agenda forum dalam kategori ini.
+              <div className="col-span-full p-8 text-center text-[#5C6E66] text-xs bg-[#F7F5EF] rounded-xl border border-[#DCE5E0] space-y-2">
+                <p className="font-semibold text-[#26332E]">
+                  {bahsuData?.totalAgenda === 0
+                    ? `Belum ada agenda Bahtsul Masail pada ${yearMeta.fullLabel}.`
+                    : 'Tidak ada agenda forum dalam kategori ini.'}
+                </p>
+                {bahsuData?.totalAgenda === 0 && activeYearId !== DEFAULT_ACADEMIC_YEAR_ID && (
+                  <button
+                    type="button"
+                    onClick={() => setAcademicYear(DEFAULT_ACADEMIC_YEAR_ID)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#C8E3DC] text-[#1D7A6F] font-semibold hover:bg-[#E8F5F3] transition-colors cursor-pointer"
+                  >
+                    Lihat Data Tahun Ajaran 2026–2027
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -590,10 +646,10 @@ export default function DashboardClient({ initialData }) {
 
         <div className="mt-5 pt-4 border-t border-[#DCE5E0] flex flex-col sm:flex-row items-center justify-between text-xs text-[#5C6E66] gap-2 no-print">
           <span>
-            Menampilkan {Math.min(8, displayedBahsuEvents.length)} dari {displayedBahsuEvents.length} forum aktif
+            Menampilkan {Math.min(8, displayedBahsuEvents.length)} dari {displayedBahsuEvents.length} forum ({yearMeta.name})
           </span>
           <Link
-            href="/bahsu"
+            href={withYear('/bahsu')}
             className="font-bold text-[#1D7A6F] hover:underline flex items-center gap-1.5"
           >
             <span>Buka Seluruh Jadwal &amp; Delegasi Bahtsul Masail</span>

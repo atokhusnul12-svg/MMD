@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 
 // Pemetaan warna dan gaya untuk tiap status perkembangan (Islamic Contemporary Palette)
 export const STATUS_COLORS = {
@@ -55,6 +56,7 @@ const DEFAULT_COLOR = {
 
 export default function PieChart({ statusCounts = {}, total = 0 }) {
   const shouldReduceMotion = useReducedMotion();
+  const { withYear } = useAcademicYear();
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
   // Ubah statusCounts menjadi array terurut
@@ -117,7 +119,7 @@ export default function PieChart({ statusCounts = {}, total = 0 }) {
         </div>
 
         <Link
-          href="/anggota"
+          href={withYear('/anggota')}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D7A6F] hover:underline no-print"
         >
           <span>Buka Data Anggota Lengkap</span>

@@ -22,7 +22,7 @@ const CLASS_ORDER = [
   '1 Tsanawiyah',
 ];
 
-export default function AnggotaTable({ anggota = [], editUrl, onRefresh }) {
+export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRefresh }) {
   const { isAdmin } = useAuth();
   const [search, setSearch] = useState('');
   const [selectedKelas, setSelectedKelas] = useState('');
@@ -109,6 +109,7 @@ export default function AnggotaTable({ anggota = [], editUrl, onRefresh }) {
       <PrintHeader
         title="Laporan Data Anggota Lembaga Bahtsul Masail (LBM)"
         subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
+        tahunAjaran={tahunAjaran}
         filterInfo={filterDescription}
         totalInfo={`${filteredAnggota.length} Santri`}
       />

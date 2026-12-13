@@ -21,7 +21,8 @@ import {
   ShieldCheck,
   FileText,
 } from 'lucide-react';
-import { DATA_LINKS } from '@/lib/dataLinks';
+import { getDataLinksForYear } from '@/lib/dataLinks';
+import { DEFAULT_ACADEMIC_YEAR_ID } from '@/lib/academicYears';
 import { formatRupiah, fetchDetailSheetData } from '@/lib/fetchCSV';
 
 // Varian animasi modal container
@@ -114,8 +115,13 @@ export default function KeuanganDetailModal({
   allRekap = [],
   totalData = null,
   catatanBerikutnya = [],
+  detailSheets: propDetailSheets = null,
+  tahunAjaran = DEFAULT_ACADEMIC_YEAR_ID,
 }) {
-  const detailSheets = useMemo(() => DATA_LINKS.keuangan.detailSheets || [], []);
+  const detailSheets = useMemo(
+    () => propDetailSheets ?? getDataLinksForYear(tahunAjaran).keuangan.detailSheets ?? [],
+    [propDetailSheets, tahunAjaran]
+  );
 
   // Filter sheet yang relevan dengan periode yang dipilih
   const relevantSheets = useMemo(() => {

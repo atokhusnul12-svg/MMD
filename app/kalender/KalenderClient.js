@@ -2,7 +2,9 @@
 
 import React, { useState, useCallback, useRef, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { DATA_LINKS } from '@/lib/dataLinks';
+import { getDataLinksForYear } from '@/lib/dataLinks';
+import { getAcademicYear } from '@/lib/academicYears';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getKalenderData } from '@/lib/fetchCSV';
 import KalenderView from '@/components/KalenderView';
 import AdminButton from '@/components/AdminButton';
@@ -10,8 +12,12 @@ import { Calendar, RefreshCw, AlertCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
-export default function KalenderClient({ initialData, serverError = null }) {
+export default function KalenderClient({ tahunAjaran, initialData, serverError = null }) {
   const router = useRouter();
+  const { academicYearId, withYear } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
+  const links = getDataLinksForYear(activeYearId);
   const [isPending, startTransition] = useTransition();
 
   const [data, setData] = useState(initialData || null);
@@ -24,7 +30,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
     try {
       if (showIndicator) setIsRefreshing(true);
       setError(null);
-      const res = await getKalenderData(DATA_LINKS.kalender.csvUrl);
+      const res = await getKalenderData(links.kalender.csvUrl, { tahunAjaran: activeYearId });
       setData(res);
       lastFetchRef.current = Date.now();
     } catch (err) {
@@ -35,7 +41,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
     } finally {
       if (showIndicator) setIsRefreshing(false);
     }
-  }, [data]);
+  }, [data, activeYearId, links.kalender.csvUrl]);
 
   // Handler tombol "Perbarui" manual
   const handleManualRefresh = useCallback(() => {
@@ -56,7 +62,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-            <Link href="/" className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
+            <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
               <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
             </Link>
             <span>/</span>
@@ -66,7 +72,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
             Kalender Kerja MMD Darussalamah
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6E66] mt-1">
-            Jadwal kegiatan madrasah, musyawarah, takror, ujian, serta rutinitas LBM tahun ajaran 1447-1448 H / 2026-2027 M
+            Jadwal kegiatan madrasah, musyawarah, takror, ujian, serta rutinitas LBM {yearMeta.fullLabel}
           </p>
         </div>
 
@@ -80,7 +86,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
             <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
             <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
           </button>
-          <AdminButton editUrl={DATA_LINKS.kalender.editUrl} title="Edit di Sheets" />
+          <AdminButton editUrl={links.kalender.editUrl} title="Edit di Sheets" tahunAjaran={activeYearId} showDiagnosticButton={false} />
         </div>
       </div>
 
@@ -107,7 +113,7 @@ export default function KalenderClient({ initialData, serverError = null }) {
         totalKegiatan={data?.totalKegiatan || 0}
         totalWaka3={data?.totalWaka3 || 0}
         kordinatorList={data?.kordinatorList || []}
-        editUrl={DATA_LINKS.kalender.editUrl}
+        editUrl={links.kalender.editUrl}
       />
     </div>
   );

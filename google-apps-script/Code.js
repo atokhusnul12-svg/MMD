@@ -28,10 +28,96 @@
  *    - Umpan balik langsung via SpreadsheetApp.toast() dan Logger.log.
  */
 
-var SCRIPT_VERSION = "2.1.0-SYNC-TRIGGER";
+var SCRIPT_VERSION = "3.0.0-MULTI-YEAR";
 var SPREADSHEET_ID = "1WzcN4eAqKNfGQVIO-WyT17J-FVwWcon-Zt5ewbhjGv4";
 var GID_ANGGOTA = 211010401;
 var GID_BAHSU = 1165916830;
+var DEFAULT_ACADEMIC_YEAR = "2026-2027";
+var SUPPORTED_ACADEMIC_YEARS = ["2026-2027", "2027-2028"];
+
+function normalizeAcademicYearGAS(raw) {
+  if (raw === null || raw === undefined) return "";
+  return String(raw)
+    .trim()
+    .replace(/[–—\/]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/^ta\s+/i, "");
+}
+
+function isValidAcademicYearGAS(raw) {
+  var norm = normalizeAcademicYearGAS(raw);
+  return SUPPORTED_ACADEMIC_YEARS.indexOf(norm) !== -1;
+}
+
+/**
+ * Mengambil tab sumber Bahsu sesuai Tahun Ajaran:
+ * - Jika tersedia tab khusus "DAFTAR PEMBERANGKATAN BAHSU <tahunAjaran>", gunakan tab tersebut.
+ * - Jika tidak, gunakan tab utama "DAFTAR PEMBERANGKATAN BAHSU" dengan Kolom F "Tahun Ajaran" (Metode A).
+ */
+function resolveBahsuSheetForYear(ss, tahunAjaran) {
+  var yearId = normalizeAcademicYearGAS(tahunAjaran) || DEFAULT_ACADEMIC_YEAR;
+  if (yearId !== DEFAULT_ACADEMIC_YEAR) {
+    var dedicatedName = "DAFTAR PEMBERANGKATAN BAHSU " + yearId;
+    var dedicated = getSheetByGidOrName(ss, -1, dedicatedName);
+    if (dedicated) {
+      return { sheet: dedicated, isDedicated: true, sheetName: dedicated.getName() };
+    }
+  }
+  var mainSheet = getSheetByGidOrName(ss, GID_BAHSU, "DAFTAR PEMBERANGKATAN BAHSU");
+  return {
+    sheet: mainSheet,
+    isDedicated: false,
+    sheetName: mainSheet ? mainSheet.getName() : "DAFTAR PEMBERANGKATAN BAHSU"
+  };
+}
+
+/**
+ * Memastikan header kolom "Tahun Ajaran" tersedia pada tab DAFTAR PEMBERANGKATAN BAHSU
+ * secara idempoten (tidak menimpa data/formula yang sudah ada).
+ */
+function ensureYearColumnOnBahsuSheet(bahsuSheet, bHeaderRowIndex, bValues) {
+  var headerRow = bValues[bHeaderRowIndex] || [];
+  for (var c = 0; c < headerRow.length; c++) {
+    var norm = String(headerRow[c] || "").trim().toUpperCase();
+    if (norm === "TAHUN AJARAN" || norm === "TAHUN_AJARAN" || norm === "PERIODE") {
+      return c;
+    }
+  }
+  // Tambahkan header "Tahun Ajaran" di kolom F (indeks 5, kolom ke-6)
+  var targetColIdx = 5;
+  bahsuSheet.getRange(bHeaderRowIndex + 1, targetColIdx + 1).setValue("Tahun Ajaran");
+  try {
+    bahsuSheet.getRange(bHeaderRowIndex + 1, targetColIdx + 1).setFontWeight("bold");
+  } catch (eFmt) {}
+
+  // Tandai seluruh baris agenda lama yang belum bertanda sebagai 2026-2027 secara aman (tanpa duplikasi)
+  for (var r = bHeaderRowIndex + 1; r < bValues.length; r++) {
+    var row = bValues[r];
+    var acara = String(row[1] || "").trim();
+    var existingYear = String(row[targetColIdx] || "").trim();
+    if (acara && !existingYear) {
+      bahsuSheet.getRange(r + 1, targetColIdx + 1).setValue(DEFAULT_ACADEMIC_YEAR);
+    }
+  }
+  SpreadsheetApp.flush();
+  return targetColIdx;
+}
+
+/**
+ * Tab riwayat kehadiran Bahtsul Masail per periode untuk tahun ajaran baru (mis. 2027-2028)
+ * agar Kolom J tab PERKEMBANGAN (2026-2027) tidak pernah tertimpa atau tercampur.
+ */
+function getOrCreatePeriodBahsuHistorySheet(ss, tahunAjaran) {
+  var tabName = "RIWAYAT_BAHSU_" + tahunAjaran.replace(/-/g, "_");
+  var sheet = ss.getSheetByName(tabName);
+  if (!sheet) {
+    sheet = ss.insertSheet(tabName);
+    sheet.appendRow(["Tahun Ajaran", "ID_Anggota", "Nama", "Bahtsul Masail", "Tanggal", "SyncedAt"]);
+    sheet.getRange(1, 1, 1, 6).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
 
 /**
  * ==============================================================================
@@ -87,11 +173,31 @@ function doGet(e) {
     isTokenConfigured = true;
   }
 
+  var hasYearColumnInBahsu = false;
+  var availableSheets = [];
+
   try {
     var ss = getTargetSpreadsheet();
     if (ss) {
       currentSpreadsheetId = ss.getId();
       currentSpreadsheetName = ss.getName();
+      var sheets = ss.getSheets();
+      for (var si = 0; si < sheets.length; si++) {
+        availableSheets.push(sheets[si].getName());
+      }
+      var bSheetCheck = getSheetByGidOrName(ss, GID_BAHSU, "DAFTAR PEMBERANGKATAN BAHSU");
+      if (bSheetCheck) {
+        var checkRows = bSheetCheck.getRange(1, 1, Math.min(5, bSheetCheck.getLastRow() || 1), Math.max(6, bSheetCheck.getLastColumn() || 6)).getValues();
+        for (var cr = 0; cr < checkRows.length; cr++) {
+          for (var cc = 0; cc < checkRows[cr].length; cc++) {
+            var hVal = String(checkRows[cr][cc] || "").trim().toUpperCase();
+            if (hVal === "TAHUN AJARAN" || hVal === "TAHUN_AJARAN") {
+              hasYearColumnInBahsu = true;
+              break;
+            }
+          }
+        }
+      }
     }
   } catch (e2) {
     error = e2.message;
@@ -101,7 +207,12 @@ function doGet(e) {
     JSON.stringify({
       status: "online",
       version: SCRIPT_VERSION,
-      service: "WAKA III Google Sheets Sync API",
+      multiYear: true,
+      defaultAcademicYear: DEFAULT_ACADEMIC_YEAR,
+      supportedAcademicYears: SUPPORTED_ACADEMIC_YEARS,
+      hasYearColumnInBahsu: hasYearColumnInBahsu,
+      availableSheets: availableSheets,
+      service: "WAKA III Google Sheets Sync API (Multi Tahun Ajaran)",
       configured: isTokenConfigured,
       spreadsheetId: currentSpreadsheetId,
       spreadsheetName: currentSpreadsheetName,
@@ -212,6 +323,8 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
   var isDryRun = Boolean(options.isDryRun);
   var showToast = Boolean(options.showToast);
   var selectedStudents = Array.isArray(options.selectedStudents) ? options.selectedStudents : [];
+  var requestedYear = normalizeAcademicYearGAS(options.tahunAjaran || "");
+  var targetBahsuSheet = options.bahsuSheet || null;
 
   var result = {
     success: false,
@@ -230,23 +343,23 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
 
   if (!ss) ss = getTargetSpreadsheet();
 
-  // Buka Sheet Sumber
-  var bahsuSheet = getSheetByGidOrName(ss, GID_BAHSU, "DAFTAR PEMBERANGKATAN BAHSU");
+  // Buka Sheet Sumber (mendukung tab per tahun ajaran maupun tab utama)
+  var bahsuSheet = targetBahsuSheet || getSheetByGidOrName(ss, GID_BAHSU, "DAFTAR PEMBERANGKATAN BAHSU");
   if (!bahsuSheet) {
-    result.reason = "Tab 'DAFTAR PEMBERANGKATAN BAHSU' tidak ditemukan.";
+    result.reason = "Tab sumber DAFTAR PEMBERANGKATAN BAHSU tidak ditemukan.";
     return result;
   }
 
-  // Buka Sheet Tujuan
+  // Buka Sheet Tujuan (Master Anggota LBM)
   var anggotaSheet = getSheetByGidOrName(ss, GID_ANGGOTA, "PERKEMBANGAN");
   if (!anggotaSheet) {
     result.reason = "Tab 'PERKEMBANGAN' tidak ditemukan.";
     return result;
   }
 
-  // Petakan Kolom DAFTAR PEMBERANGKATAN BAHSU
+  // Petakan Kolom DAFTAR PEMBERANGKATAN BAHSU (termasuk kolom opsional Tahun Ajaran)
   var bValues = bahsuSheet.getDataRange().getValues();
-  var bColMap = { no: 0, acara: 1, tanggal: 2, delegasi: 3, keterangan: 4 };
+  var bColMap = { no: 0, acara: 1, tanggal: 2, delegasi: 3, keterangan: 4, tahunAjaran: -1 };
   var bHeaderRowIndex = 1;
 
   for (var br = 0; br < Math.min(10, bValues.length); br++) {
@@ -263,6 +376,7 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
         else if (bh.indexOf("TANGGAL") !== -1 || bh === "WAKTU") bColMap.tanggal = bc;
         else if (bh.indexOf("DELEGASI") !== -1 || bh.indexOf("UTUSAN") !== -1) bColMap.delegasi = bc;
         else if (bh.indexOf("KETERANGAN") !== -1 || bh.indexOf("STATUS") !== -1) bColMap.keterangan = bc;
+        else if (bh === "TAHUN AJARAN" || bh === "TAHUN_AJARAN" || bh === "PERIODE") bColMap.tahunAjaran = bc;
       }
       break;
     }
@@ -295,6 +409,9 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
   var rawTanggal = String(targetRowValues[bColMap.tanggal] || "").trim();
   var rawDelegasi = String(targetRowValues[bColMap.delegasi] || "").trim();
   var rawKeterangan = String(targetRowValues[bColMap.keterangan] || "").trim();
+  var rowYearFromCell = bColMap.tahunAjaran !== -1 ? normalizeAcademicYearGAS(targetRowValues[bColMap.tahunAjaran]) : "";
+  var effectiveYear = requestedYear || rowYearFromCell || DEFAULT_ACADEMIC_YEAR;
+  result.tahunAjaran = effectiveYear;
 
   // Lewati agenda uji coba dan verifikasi otomatis
   var isTestEvent = rawAcara.indexOf("Uji Coba") !== -1 || rawAcara.indexOf("Verifikasi Otomatis") !== -1 || rawAcara.indexOf("Uji Dua Siswa") !== -1;
@@ -483,7 +600,62 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
     return result;
   }
 
-  // Terapkan penulisan aman ke sel Kolom J masing-masing santri
+  // Terapkan penulisan aman sesuai Tahun Ajaran:
+  // - 2026-2027 (default): tetap menyinkron ke Kolom J tab PERKEMBANGAN (perilaku produksi lama).
+  // - 2027-2028 (periode baru): tulis ke tab terpisah RIWAYAT_BAHSU_2027_2028 agar Kolom J
+  //   periode 2026-2027 TIDAK PERNAH tercampur atau berubah!
+  if (effectiveYear !== DEFAULT_ACADEMIC_YEAR) {
+    var periodHistSheet = getOrCreatePeriodBahsuHistorySheet(ss, effectiveYear);
+    var histValues = periodHistSheet.getDataRange().getValues();
+    var cleanCompareNewPeriod = cleanEntryForCompare(rawAcara + " " + rawTanggal);
+    var cleanCompareOldPeriod = (oldAcara || oldTanggal) ? cleanEntryForCompare((oldAcara || "") + " " + (oldTanggal || "")) : "";
+
+    for (var stP = 0; stP < attendingStudents.length; stP++) {
+      var stuP = attendingStudents[stP];
+      var foundExistingRow = -1;
+      var foundOldRow = -1;
+
+      for (var hi = 1; hi < histValues.length; hi++) {
+        var hRow = histValues[hi];
+        if (String(hRow[1] || "").trim().toUpperCase() !== stuP.id) continue;
+        var hCompare = cleanEntryForCompare(String(hRow[3] || "") + " " + String(hRow[4] || ""));
+        if (hCompare === cleanCompareNewPeriod) {
+          foundExistingRow = hi + 1;
+          break;
+        }
+        if (cleanCompareOldPeriod && hCompare === cleanCompareOldPeriod) {
+          foundOldRow = hi + 1;
+        }
+      }
+
+      if (foundExistingRow !== -1) {
+        result.alreadySyncedMembers.push(stuP.nama);
+        continue;
+      }
+
+      if (foundOldRow !== -1) {
+        if (!isDryRun) {
+          periodHistSheet.getRange(foundOldRow, 4, 1, 3).setValues([[rawAcara, rawTanggal, new Date().toISOString()]]);
+        }
+        result.editedMembers.push(stuP.nama);
+      } else {
+        if (!isDryRun) {
+          periodHistSheet.appendRow([effectiveYear, stuP.id, stuP.nama, rawAcara, rawTanggal, new Date().toISOString()]);
+        }
+        result.syncedMembers.push(stuP.nama);
+      }
+    }
+
+    if (!isDryRun) {
+      SpreadsheetApp.flush();
+    }
+    result.success = true;
+    result.syncedCount = result.syncedMembers.length;
+    result.targetSheetName = periodHistSheet.getName();
+    return result;
+  }
+
+  // Mode 2026-2027 (default): sinkronisasi ke Kolom J tab PERKEMBANGAN
   var cleanCompareNew = cleanEntryForCompare(rawAcara + " " + rawTanggal);
   var cleanCompareOld = (oldAcara || oldTanggal) ? cleanEntryForCompare((oldAcara || "") + " " + (oldTanggal || "")) : "";
 
@@ -603,6 +775,18 @@ function sinkronAgendaKePerkembangan(ss, rowIndex, oldAcara, oldTanggal, options
  */
 function handleSyncBahsuEvent(ss, payload) {
   var event = payload.event || {};
+  var rawTahunAjaran = payload.tahunAjaran || event.tahunAjaran || "";
+  var tahunAjaran = normalizeAcademicYearGAS(rawTahunAjaran);
+
+  // Validasi ketat Tahun Ajaran di Google Apps Script (jangan terima penulisan tanpa identitas periode valid!)
+  if (!tahunAjaran || !isValidAcademicYearGAS(tahunAjaran)) {
+    return createJsonResponse(
+      false,
+      "Identitas tahunAjaran wajib disertakan dan valid (" + SUPPORTED_ACADEMIC_YEARS.join(", ") + "). Penulisan ditolak demi keamanan data.",
+      400
+    );
+  }
+
   var mode = event.mode || "create"; // "edit" | "create"
   var targetRow = Number(event.rowNumber);
   var no = event.no !== undefined && event.no !== null ? String(event.no).trim() : "";
@@ -617,13 +801,15 @@ function handleSyncBahsuEvent(ss, payload) {
     return createJsonResponse(false, "Nama agenda Bahtsul Masail (acara) wajib diisi.", 400);
   }
 
-  var bahsuSheet = getSheetByGidOrName(ss, GID_BAHSU, "DAFTAR PEMBERANGKATAN BAHSU");
+  var resolvedSheet = resolveBahsuSheetForYear(ss, tahunAjaran);
+  var bahsuSheet = resolvedSheet.sheet;
+  var isDedicatedSheet = resolvedSheet.isDedicated;
   if (!bahsuSheet) {
-    return createJsonResponse(false, "Tab 'DAFTAR PEMBERANGKATAN BAHSU' tidak ditemukan.", 500);
+    return createJsonResponse(false, "Tab sumber '" + resolvedSheet.sheetName + "' tidak ditemukan.", 500);
   }
 
   var bValues = bahsuSheet.getDataRange().getValues();
-  var bColMap = { no: 0, acara: 1, tanggal: 2, delegasi: 3, keterangan: 4 };
+  var bColMap = { no: 0, acara: 1, tanggal: 2, delegasi: 3, keterangan: 4, tahunAjaran: -1 };
   var bHeaderRowIndex = 1;
 
   for (var r = 0; r < Math.min(10, bValues.length); r++) {
@@ -633,29 +819,51 @@ function handleSyncBahsuEvent(ss, payload) {
     var hasAcara = normRow.some(function(c) { return c === "BAHTSUL MASAIL" || c === "ACARA" || c === "FORUM"; });
     if (hasNo && hasAcara) {
       bHeaderRowIndex = r;
+      for (var cIdx = 0; cIdx < normRow.length; cIdx++) {
+        if (normRow[cIdx] === "TAHUN AJARAN" || normRow[cIdx] === "TAHUN_AJARAN" || normRow[cIdx] === "PERIODE") {
+          bColMap.tahunAjaran = cIdx;
+        }
+      }
       break;
     }
+  }
+
+  // Pastikan kolom F ("Tahun Ajaran") tersedia saat menyimpan di tab bersama (Metode A)
+  if (!isDedicatedSheet && (bColMap.tahunAjaran === -1 || tahunAjaran !== DEFAULT_ACADEMIC_YEAR)) {
+    bColMap.tahunAjaran = ensureYearColumnOnBahsuSheet(bahsuSheet, bHeaderRowIndex, bValues);
+    bValues = bahsuSheet.getDataRange().getValues();
+  }
+
+  function getRowYear(rowVals) {
+    if (isDedicatedSheet) return tahunAjaran;
+    if (bColMap.tahunAjaran !== -1) {
+      var val = normalizeAcademicYearGAS(rowVals[bColMap.tahunAjaran]);
+      if (val) return val;
+    }
+    return DEFAULT_ACADEMIC_YEAR;
   }
 
   var actualSourceRow = -1;
 
   if (mode === "create") {
-    // Hitung nomor agenda otomatis bila belum ada
+    // Hitung nomor agenda otomatis KHUSUS untuk tahunAjaran terpilih (periode baru dimulai dari 1)
     if (!no) {
       var maxNo = 0;
       for (var bi = bHeaderRowIndex + 1; bi < bValues.length; bi++) {
+        if (getRowYear(bValues[bi]) !== tahunAjaran) continue;
         var rawVal = String(bValues[bi][bColMap.no] || "").trim();
         var parsedNo = parseInt(rawVal, 10);
         if (!isNaN(parsedNo) && parsedNo > maxNo) {
           maxNo = parsedNo;
         }
       }
-      no = String(maxNo > 0 ? maxNo + 1 : bValues.length);
+      no = String(maxNo + 1);
     }
 
-    // Cegah duplikasi penulisan baris jika pengiriman ganda
+    // Cegah duplikasi penulisan baris dalam tahunAjaran yang sama
     var alreadyExistsRow = -1;
-    for (var biCheck = bValues.length - 1; biCheck >= Math.max(0, bValues.length - 20); biCheck--) {
+    for (var biCheck = bValues.length - 1; biCheck > bHeaderRowIndex; biCheck--) {
+      if (getRowYear(bValues[biCheck]) !== tahunAjaran) continue;
       var rowA = String(bValues[biCheck][bColMap.acara] || "").trim().toLowerCase();
       var rowT = String(bValues[biCheck][bColMap.tanggal] || "").trim().toLowerCase();
       if (rowA === newAcara.toLowerCase() && (!newTanggal || rowT === newTanggal.toLowerCase())) {
@@ -681,16 +889,18 @@ function handleSyncBahsuEvent(ss, payload) {
       actualSourceRow = Math.max(bahsuSheet.getLastRow() + 1, lastContentRow + 1);
     }
 
-    // Tulis 5 kolom ke DAFTAR PEMBERANGKATAN BAHSU
+    // Tulis 5 kolom + kolom Tahun Ajaran
     var rowData = [[no, newAcara, newTanggal, delegasi, keterangan]];
     bahsuSheet.getRange(actualSourceRow, 1, 1, 5).setValues(rowData);
+    if (bColMap.tahunAjaran !== -1) {
+      bahsuSheet.getRange(actualSourceRow, bColMap.tahunAjaran + 1).setValue(tahunAjaran);
+    }
     try {
-      bahsuSheet.getRange(actualSourceRow, 1, 1, 5).setWrap(true);
+      bahsuSheet.getRange(actualSourceRow, 1, 1, 6).setWrap(true);
     } catch (eWrap) {}
 
   } else {
-    // Mode Edit: validasi identitas agenda agar rowNumber dari CSV tidak
-    // mengarahkan penulisan ke baris yang salah (CSV dapat melewati baris kosong).
+    // Mode Edit: HANYA boleh mencocokkan baris dalam tahunAjaran yang sama!
     var candidateRow = -1;
     var oldAcaraNorm = oldAcara.toLowerCase();
     var oldTanggalNorm = oldTanggal.toLowerCase();
@@ -698,32 +908,28 @@ function handleSyncBahsuEvent(ss, payload) {
     var newTanggalNorm = newTanggal.toLowerCase();
 
     function rowMatchesAgendaIdentity(rowValues) {
+      if (getRowYear(rowValues) !== tahunAjaran) return false;
       var rowAcara = String(rowValues[bColMap.acara] || "").trim().toLowerCase();
       var rowTanggal = String(rowValues[bColMap.tanggal] || "").trim().toLowerCase();
 
-      // Utamakan pasangan nama agenda + tanggal untuk menghindari salah baris.
       if (oldAcaraNorm && oldTanggalNorm &&
           rowAcara === oldAcaraNorm && rowTanggal === oldTanggalNorm) return true;
       if (rowAcara === newAcaraNorm && rowTanggal === newTanggalNorm) return true;
-
-      // Fallback hanya bila tanggal lama tidak tersedia.
       if (oldAcaraNorm && !oldTanggalNorm && rowAcara === oldAcaraNorm) return true;
       if (!oldAcaraNorm && rowAcara === newAcaraNorm) return true;
       return false;
     }
 
-    // Pakai rowNumber hanya jika baris tersebut cocok dengan identitas agenda.
     if (targetRow && targetRow > bHeaderRowIndex + 1 && targetRow <= bValues.length) {
       if (rowMatchesAgendaIdentity(bValues[targetRow - 1])) {
         candidateRow = targetRow;
       }
     }
 
-    // Jika nomor baris dari UI tidak cocok, cari baris berdasarkan identitas agenda.
     if (candidateRow === -1) {
-      // Pass pertama: pasangan nama agenda dan tanggal lama.
       if (oldAcaraNorm && oldTanggalNorm) {
         for (var bi2 = bHeaderRowIndex + 1; bi2 < bValues.length; bi2++) {
+          if (getRowYear(bValues[bi2]) !== tahunAjaran) continue;
           var oldRowAcara = String(bValues[bi2][bColMap.acara] || "").trim().toLowerCase();
           var oldRowTanggal = String(bValues[bi2][bColMap.tanggal] || "").trim().toLowerCase();
           if (oldRowAcara === oldAcaraNorm && oldRowTanggal === oldTanggalNorm) {
@@ -733,9 +939,9 @@ function handleSyncBahsuEvent(ss, payload) {
         }
       }
 
-      // Pass kedua: pasangan nama agenda dan tanggal baru (misalnya retry setelah tersimpan).
       if (candidateRow === -1) {
         for (var bi3 = bHeaderRowIndex + 1; bi3 < bValues.length; bi3++) {
+          if (getRowYear(bValues[bi3]) !== tahunAjaran) continue;
           var newRowAcara = String(bValues[bi3][bColMap.acara] || "").trim().toLowerCase();
           var newRowTanggal = String(bValues[bi3][bColMap.tanggal] || "").trim().toLowerCase();
           if (newRowAcara === newAcaraNorm && newRowTanggal === newTanggalNorm) {
@@ -745,9 +951,9 @@ function handleSyncBahsuEvent(ss, payload) {
         }
       }
 
-      // Fallback nama agenda saja jika tanggal lama tidak dikirim.
       if (candidateRow === -1 && oldAcaraNorm && !oldTanggalNorm) {
         for (var bi4 = bHeaderRowIndex + 1; bi4 < bValues.length; bi4++) {
+          if (getRowYear(bValues[bi4]) !== tahunAjaran) continue;
           var fallbackAcara = String(bValues[bi4][bColMap.acara] || "").trim().toLowerCase();
           if (fallbackAcara === oldAcaraNorm) {
             candidateRow = bi4 + 1;
@@ -758,7 +964,11 @@ function handleSyncBahsuEvent(ss, payload) {
     }
 
     if (candidateRow === -1) {
-      return createJsonResponse(false, "Baris agenda tidak ditemukan atau identitas agenda tidak cocok pada Google Sheets. Tidak ada baris yang diubah.", 404);
+      return createJsonResponse(
+        false,
+        "Baris agenda tidak ditemukan pada periode " + tahunAjaran + " di Google Sheets. Tidak ada baris periode lain yang diubah.",
+        404
+      );
     }
 
     actualSourceRow = candidateRow;
@@ -769,6 +979,9 @@ function handleSyncBahsuEvent(ss, payload) {
     bahsuSheet.getRange(actualSourceRow, bColMap.tanggal + 1).setValue(newTanggal);
     bahsuSheet.getRange(actualSourceRow, bColMap.delegasi + 1).setValue(delegasi);
     bahsuSheet.getRange(actualSourceRow, bColMap.keterangan + 1).setValue(keterangan);
+    if (bColMap.tahunAjaran !== -1) {
+      bahsuSheet.getRange(actualSourceRow, bColMap.tahunAjaran + 1).setValue(tahunAjaran);
+    }
     SpreadsheetApp.flush();
   }
 
@@ -781,15 +994,17 @@ function handleSyncBahsuEvent(ss, payload) {
   if (savedAcara !== newAcara || savedTanggal !== newTanggal || savedDelegasi !== delegasi) {
     return createJsonResponse(false,
       "Verifikasi penyimpanan gagal pada baris " + actualSourceRow +
-      ". Nama agenda, tanggal, atau delegasi yang terbaca kembali tidak sesuai. Periksa tab DAFTAR PEMBERANGKATAN BAHSU.",
+      ". Nama agenda, tanggal, atau delegasi yang terbaca kembali tidak sesuai.",
       500,
-      { sourceSheet: "DAFTAR PEMBERANGKATAN BAHSU", sourceRow: actualSourceRow });
+      { sourceSheet: resolvedSheet.sheetName, sourceRow: actualSourceRow, tahunAjaran: tahunAjaran });
   }
 
-  // Panggil fungsi inti sinkronisasi ke tab PERKEMBANGAN
+  // Panggil fungsi inti sinkronisasi sesuai tahun ajaran (2026-2027 -> PERKEMBANGAN Kolom J, 2027-2028 -> RIWAYAT_BAHSU_2027_2028)
   var syncResult = sinkronAgendaKePerkembangan(ss, actualSourceRow, oldAcara, oldTanggal, {
     isDryRun: false,
     isFromWeb: true,
+    tahunAjaran: tahunAjaran,
+    bahsuSheet: bahsuSheet,
     selectedStudents: event.selectedStudents || [],
     showToast: false
   });
@@ -799,19 +1014,22 @@ function handleSyncBahsuEvent(ss, payload) {
     ? "IZIN"
     : ((upperKet.indexOf("BELUM") !== -1 || upperKet.indexOf("BELOM") !== -1) ? "BELUM_BERANGKAT" : "SUDAH_BERANGKAT");
 
-  var successMsg = "Agenda berhasil disimpan ke 'DAFTAR PEMBERANGKATAN BAHSU' dan disinkronkan ke " +
-    syncResult.syncedCount + " riwayat santri di tab 'PERKEMBANGAN'.";
+  var targetSheetLabel = syncResult.targetSheetName || "PERKEMBANGAN";
+  var successMsg = "Agenda periode " + tahunAjaran + " berhasil disimpan ke '" + resolvedSheet.sheetName + "' dan disinkronkan ke " +
+    syncResult.syncedCount + " riwayat santri di tab '" + targetSheetLabel + "'.";
 
   return createJsonResponse(true, successMsg, 200, {
-    sourceSheet: "DAFTAR PEMBERANGKATAN BAHSU",
+    tahunAjaran: tahunAjaran,
+    sourceSheet: resolvedSheet.sheetName,
     sourceRow: actualSourceRow,
-    targetSheet: "PERKEMBANGAN",
-    targetColumn: "J (BAHTSU YANG DIDATANGI)",
+    targetSheet: targetSheetLabel,
+    targetColumn: tahunAjaran === DEFAULT_ACADEMIC_YEAR ? "J (BAHTSU YANG DIDATANGI)" : "RIWAYAT PERIODE",
     syncedCount: syncResult.syncedCount,
     syncedMembers: syncResult.syncedMembers,
     alreadySyncedMembers: syncResult.alreadySyncedMembers,
     unmatchedDelegates: syncResult.unmatchedDelegates,
     event: {
+      tahunAjaran: tahunAjaran,
       no: no,
       acara: newAcara,
       tanggal: newTanggal,
@@ -837,10 +1055,15 @@ function handleOnEditBahsu(e) {
   var sheet = range.getSheet();
   var sheetName = sheet.getName().trim().toUpperCase();
 
-  // Hanya proses jika edit terjadi pada tab DAFTAR PEMBERANGKATAN BAHSU
-  if (sheetName !== "DAFTAR PEMBERANGKATAN BAHSU" && sheet.getSheetId() !== GID_BAHSU) {
+  // Hanya proses jika edit terjadi pada tab DAFTAR PEMBERANGKATAN BAHSU (utama maupun per periode)
+  var isMainBahsu = (sheetName === "DAFTAR PEMBERANGKATAN BAHSU" || sheet.getSheetId() === GID_BAHSU);
+  var isPeriodBahsu = sheetName.indexOf("DAFTAR PEMBERANGKATAN BAHSU ") === 0;
+  if (!isMainBahsu && !isPeriodBahsu) {
     return;
   }
+
+  var tabYearMatch = sheetName.match(/20\d{2}-20\d{2}/);
+  var tabYear = tabYearMatch ? tabYearMatch[0] : "";
 
   var startRow = range.getRow();
   var numRows = range.getNumRows();
@@ -891,7 +1114,9 @@ function handleOnEditBahsu(e) {
     for (var r = startRow; r < startRow + numRows; r++) {
       var syncRes = sinkronAgendaKePerkembangan(ss, r, oldAcara, oldTanggal, {
         isDryRun: false,
-        showToast: true
+        showToast: true,
+        bahsuSheet: sheet,
+        tahunAjaran: tabYear
       });
       if (syncRes.success) {
         totalSynced += syncRes.syncedCount;

@@ -21,6 +21,8 @@ export default function BahsuTable({
   error = null,
   title,
   editUrl,
+  tahunAjaran,
+  hideTableWhenEmpty = false,
   anggotaList = [],
   onRefresh,
   isAddModalOpen = false,
@@ -101,11 +103,13 @@ export default function BahsuTable({
 
   return (
     <div className="space-y-6">
-      
+      {!hideTableWhenEmpty && (
+        <>
       {/* KOP SURAT RESMI CETAK (HANYA MUNCUL DI PRINT / PDF) */}
       <PrintHeader
         title="Laporan Jadwal Pemberangkatan & Delegasi Bahtsul Masail"
         subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
+        tahunAjaran={tahunAjaran}
         filterInfo={filterDescription}
         totalInfo={
           filterStatus === 'ALL'
@@ -563,6 +567,8 @@ export default function BahsuTable({
 
       {/* Tanda Tangan Resmi Pengesahan Laporan */}
       <PrintSignatures rightRole="WAKA III / Koordinator Bahtsul Masail" />
+        </>
+      )}
 
       {/* Modal Edit / Tambah Kegiatan Bahtsul Masail & Sinkronisasi (Khusus Admin) */}
       {isLoaded && isAdmin && (
@@ -571,6 +577,7 @@ export default function BahsuTable({
           onClose={handleCloseModal}
           event={editingBahsuEvent}
           suggestedNo={nextSuggestedNo}
+          tahunAjaran={tahunAjaran}
           anggotaList={anggotaList}
           onSuccess={handleEditSuccess}
         />

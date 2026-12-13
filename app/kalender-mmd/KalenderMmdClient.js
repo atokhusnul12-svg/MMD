@@ -3,10 +3,15 @@
 import React, { useState, useCallback, useRef, useMemo, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { DATA_LINKS } from '@/lib/dataLinks';
+import { getDataLinksForYear } from '@/lib/dataLinks';
+import { getAcademicYear } from '@/lib/academicYears';
 import { getKalenderData } from '@/lib/fetchCSV';
 import KalenderView from '@/components/KalenderView';
 import AdminButton from '@/components/AdminButton';
+import AcademicYearBanner from '@/components/AcademicYearBanner';
+import PeriodEmptyState from '@/components/PeriodEmptyState';
+import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 import {
   CalendarDays,
   RefreshCw,
@@ -17,8 +22,16 @@ import {
 } from 'lucide-react';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
-export default function KalenderMmdClient({ initialData, serverError = null }) {
+export default function KalenderMmdClient({
+  tahunAjaran,
+  initialData,
+  serverError = null,
+}) {
   const router = useRouter();
+  const { academicYearId, withYear } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
+  const links = useMemo(() => getDataLinksForYear(activeYearId), [activeYearId]);
   const [isPending, startTransition] = useTransition();
 
   const [data, setData] = useState(initialData || null);
@@ -26,12 +39,14 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
   const [error, setError] = useState(serverError || null);
   const lastFetchRef = useRef(0);
 
-  // Sinkronisasi data latar belakang (Client-Side)
+  // Sinkronisasi data latar belakang sesuai Tahun Ajaran aktif
   const fetchKalender = useCallback(async (showIndicator = false) => {
     try {
       if (showIndicator) setIsRefreshing(true);
       setError(null);
-      const res = await getKalenderData(DATA_LINKS.kalender.csvUrl);
+      const res = await getKalenderData(links.kalender.csvUrl, {
+        tahunAjaran: activeYearId,
+      });
       setData(res);
       lastFetchRef.current = Date.now();
     } catch (err) {
@@ -42,7 +57,7 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
     } finally {
       if (showIndicator) setIsRefreshing(false);
     }
-  }, [data]);
+  }, [data, activeYearId, links]);
 
   // Handler tombol "Perbarui" manual
   const handleManualRefresh = useCallback(() => {
@@ -146,26 +161,45 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
     return future.slice(0, 4);
   }, [data]);
 
+  const isEmptyPeriod = Boolean(
+    !data || data.isEmptyPeriod || !data.allActivities || data.allActivities.length === 0
+  );
+
   return (
     <div className="space-y-6">
+      {/* Kop Surat Cetak Kalender Kerja */}
+      <PrintHeader
+        title="Kalender Kerja Majlis Musyawaroh Darussalam (MMD)"
+        tahunAjaran={activeYearId}
+        filterInfo={yearMeta.fullLabel}
+        totalInfo={`${data?.totalKegiatan || 0} Agenda dalam ${data?.bulanList?.length || 0} Bulan`}
+      />
+
+      {/* Indikator Periode Tahun Ajaran */}
+      <AcademicYearBanner
+        tahunAjaran={activeYearId}
+        moduleLabel="Sekretariat • Kalender Kerja MMD"
+        extraNote="Setiap Tahun Ajaran memiliki kalender kerja terpisah"
+      />
+
       {/* Header Halaman Kalender MMD */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-            <Link href="/" className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
+            <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
               <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
             </Link>
             <span>/</span>
             <span className="text-[#1D7A6F] font-bold">Kalender MMD</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
             <span>Kalender Kerja MMD</span>
-            <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
-              Tahun Ajaran 1447-1448 H / 2026-2027 M
+            <span className={`text-xs font-sans font-bold px-2.5 py-0.5 rounded-full border hidden sm:inline-flex ${yearMeta.statusMeta.badgeClass}`}>
+              {yearMeta.fullLabel}
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6E66] mt-1">
-            Jadwal kegiatan madrasah, musyawarah santri, takror, ujian, serta rutinitas LBM Majlis Musyawaroh Darussalam.
+            Jadwal kegiatan madrasah, musyawarah santri, takror, ujian, serta rutinitas LBM Majlis Musyawaroh Darussalam ({yearMeta.name}).
           </p>
         </div>
 
@@ -174,7 +208,8 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
             onClick={() => {
               if (typeof window !== 'undefined') window.print();
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer"
+            disabled={isEmptyPeriod}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
             title="Cetak Jadwal Kalender Kerja"
           >
             <Printer className="w-4 h-4 text-[#1D7A6F]" />
@@ -190,7 +225,13 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
             <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
             <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
           </button>
-          <AdminButton editUrl={DATA_LINKS.kalender.editUrl} title="Edit di Sheets" />
+          <AdminButton
+            editUrl={links.kalender.editUrl}
+            title="Edit di Sheets"
+            tahunAjaran={activeYearId}
+            missingEnvVars={links.kalender.missingEnvVars || []}
+            showDiagnosticButton={false}
+          />
         </div>
       </div>
 
@@ -210,6 +251,18 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
           </div>
         </div>
       )}
+
+      {isEmptyPeriod && !error ? (
+        <PeriodEmptyState
+          tahunAjaran={activeYearId}
+          moduleName="Agenda Kalender Kerja MMD"
+          isConfigured={Boolean(links.kalender.isConfigured)}
+          editUrl={links.kalender.editUrl}
+          missingEnvVars={links.kalender.missingEnvVars || []}
+          description={`Kalender Kerja MMD untuk ${yearMeta.fullLabel} dimulai tanpa agenda lama. Seluruh 427 agenda Tahun Ajaran 2026–2027 tetap tersimpan utuh pada periode sebelumnya.`}
+        />
+      ) : (
+        <>
 
       {/* ============================================================== */}
       {/* 1. SOROTAN AGENDA KALENDER KERJA MMD (AGENDA TERDEKAT)         */}
@@ -291,9 +344,12 @@ export default function KalenderMmdClient({ initialData, serverError = null }) {
           totalKegiatan={data?.totalKegiatan || 0}
           totalWaka3={data?.totalWaka3 || 0}
           kordinatorList={data?.kordinatorList || []}
-          editUrl={DATA_LINKS.kalender.editUrl}
+          editUrl={links.kalender.editUrl}
         />
       </div>
+      <PrintSignatures rightRole="Sekretaris MMD Darussalamah" />
+        </>
+      )}
     </div>
   );
 }

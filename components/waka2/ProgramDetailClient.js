@@ -13,15 +13,25 @@ import {
 } from 'lucide-react';
 import AbsensiTable from './AbsensiTable';
 import JurnalViewer from './JurnalViewer';
+import AcademicYearBanner from '@/components/AcademicYearBanner';
+import PeriodEmptyState from '@/components/PeriodEmptyState';
+import AdminButton from '@/components/AdminButton';
+import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { getAcademicYear } from '@/lib/academicYears';
 import { smartScrollTo } from '@/lib/scrollTo';
 
 export default function ProgramDetailClient({
+  tahunAjaran,
   program,
   initialData,
   serverError = null,
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { academicYearId, withYear } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
   const [isPending, startTransition] = useTransition();
 
   const tabFromQuery = searchParams.get('tab');
@@ -29,13 +39,14 @@ export default function ProgramDetailClient({
   const activeTab = tabOverride ?? (tabFromQuery === 'jurnal' ? 'jurnal' : 'absensi');
 
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [error] = useState(serverError);
-  const [data] = useState(initialData);
+  const error = serverError;
+  const data = initialData;
 
   const handleTabChange = (tab) => {
     setTabOverride(tab);
     const url = new URL(window.location.href);
     url.searchParams.set('tab', tab);
+    url.searchParams.set('tahunAjaran', activeYearId);
     window.history.replaceState({}, '', url.toString());
     smartScrollTo('program-tab-content');
   };
@@ -49,32 +60,50 @@ export default function ProgramDetailClient({
   };
 
   const spinning = isRefreshing || isPending;
+  const isAbsensiEmpty = Boolean(
+    !data || data.isEmptyPeriod || !data.members || data.members.length === 0
+  );
 
   return (
     <div className="space-y-6">
+      {/* Kop Surat Cetak Laporan Presensi */}
+      <PrintHeader
+        title={`Laporan Presensi ${program.name} (WAKA II)`}
+        tahunAjaran={activeYearId}
+        filterInfo={program.tingkat}
+        totalInfo={`${data?.summary?.totalSantri || 0} Santri | Kehadiran Keseluruhan: ${data?.summary?.persenKehadiranKeseluruhan || '0%'}`}
+      />
+
+      {/* Indikator Periode Tahun Ajaran */}
+      <AcademicYearBanner
+        tahunAjaran={activeYearId}
+        moduleLabel={`WAKA II • ${program.name}`}
+        extraNote="Absensi dan dokumen Jurnal Pembahasan terisolasi per tahun ajaran"
+      />
+
       {/* Header Halaman Detail Program */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-            <Link href="/" className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
+            <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
               <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
             </Link>
             <span>/</span>
-            <Link href="/waka-ii" className="hover:text-[#1D7A6F] transition-colors">
+            <Link href={withYear('/waka-ii')} className="hover:text-[#1D7A6F] transition-colors">
               WAKA II MMD
             </Link>
             <span>/</span>
             <span className="text-[#1D7A6F] font-bold">{program.name}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
             <span>{program.name}</span>
             <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5] hidden sm:inline-flex">
               {program.tingkat}
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
-            {program.description}
+            {program.description} ({yearMeta.fullLabel})
           </p>
         </div>
 
@@ -83,10 +112,11 @@ export default function ProgramDetailClient({
           {activeTab === 'absensi' && (
             <button
               type="button"
+              disabled={isAbsensiEmpty}
               onClick={() => {
                 if (typeof window !== 'undefined') window.print();
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
             >
               <Printer className="w-4 h-4 text-[#1D7A6F]" />
               <span>Cetak Presensi</span>
@@ -103,11 +133,22 @@ export default function ProgramDetailClient({
             <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
             <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
           </button>
+
+          <AdminButton
+            editUrl={program.editUrl}
+            title="Edit di Sheets"
+            tahunAjaran={activeYearId}
+            missingEnvVars={[
+              `NEXT_PUBLIC_WAKA2_${activeYearId.replace(/-/g, '_')}_CSV_URL`,
+              `NEXT_PUBLIC_WAKA2_${activeYearId.replace(/-/g, '_')}_EDIT_URL`,
+            ]}
+            showDiagnosticButton={false}
+          />
         </div>
       </div>
 
       {/* Navigasi 2 Tab Utama: Absensi Anggota vs Jurnal Pembahasan */}
-      <div className="border-b border-[#DCE5E0]">
+      <div className="border-b border-[#DCE5E0] no-print">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -120,11 +161,9 @@ export default function ProgramDetailClient({
           >
             <Users className="w-4 h-4" />
             <span>Absensi Anggota</span>
-            {data?.summary?.totalSantri && (
-              <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-[#1D7A6F]/10 text-[#1D7A6F]">
-                {data.summary.totalSantri}
-              </span>
-            )}
+            <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-[#1D7A6F]/10 text-[#1D7A6F]">
+              {data?.summary?.totalSantri ?? 0}
+            </span>
           </button>
 
           <button
@@ -147,7 +186,7 @@ export default function ProgramDetailClient({
 
       {/* Banner Error jika ada */}
       {error && (
-        <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm">
+        <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm no-print">
           <AlertCircle className="w-5 h-5 shrink-0 text-[#8A2F1B] mt-0.5" />
           <div>
             <p className="font-semibold">{error}</p>
@@ -161,23 +200,42 @@ export default function ProgramDetailClient({
         </div>
       )}
 
-      {/* Konten Tab Aktif dengan ID Anchor Auto-Scroll */}
+      {/* Konten Tab Aktif */}
       <div id="program-tab-content" className="scroll-mt-28 sm:scroll-mt-36">
         {activeTab === 'absensi' ? (
-          <AbsensiTable
-            members={data?.members || []}
-            availableMonths={data?.availableMonths || []}
-            monthlyAggregates={data?.monthlyAggregates || []}
-            summary={data?.summary || {}}
-            sourceUrl={program.csvUrl}
-            classes={data?.classes || []}
-            domisiliList={data?.domisiliList || []}
-          />
+          isAbsensiEmpty && !error ? (
+            <PeriodEmptyState
+              tahunAjaran={activeYearId}
+              moduleName={`Absensi ${program.name}`}
+              isConfigured={Boolean(data?.isConfigured)}
+              editUrl={program.editUrl}
+              missingEnvVars={[
+                `NEXT_PUBLIC_WAKA2_${activeYearId.replace(/-/g, '_')}_CSV_URL`,
+                `NEXT_PUBLIC_WAKA2_${activeYearId.replace(/-/g, '_')}_${program.id.toUpperCase()}_CSV_URL`,
+              ]}
+              description={`Belum ada catatan presensi ${program.name} pada ${yearMeta.fullLabel}. Data absensi Tahun Ajaran 2026–2027 tetap tersimpan utuh pada periode sebelumnya.`}
+            />
+          ) : (
+            <>
+              <AbsensiTable
+                members={data?.members || []}
+                availableMonths={data?.availableMonths || []}
+                monthlyAggregates={data?.monthlyAggregates || []}
+                summary={data?.summary || {}}
+                sourceUrl={program.csvUrl}
+                classes={data?.classes || []}
+                domisiliList={data?.domisiliList || []}
+              />
+              <PrintSignatures rightRole="WAKA II Darussalamah" />
+            </>
+          )
         ) : (
           <JurnalViewer
             jurnalUrl={program.jurnalDocUrl}
             programName={program.name}
+            programId={program.id}
             tingkat={program.tingkat}
+            tahunAjaran={activeYearId}
           />
         )}
       </div>

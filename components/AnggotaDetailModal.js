@@ -16,6 +16,7 @@ import {
   Award,
 } from 'lucide-react';
 import { STATUS_COLORS } from './PieChart';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 
 const DEFAULT_STYLING = {
   color: '#64748B',
@@ -77,6 +78,7 @@ const itemVariants = {
 };
 
 export default function AnggotaDetailModal({ anggota, onClose }) {
+  const { academicYear } = useAcademicYear();
   // Tutup modal jika tombol Escape ditekan & kunci scroll halaman
   useEffect(() => {
     if (!anggota) return;
@@ -305,7 +307,7 @@ export default function AnggotaDetailModal({ anggota, onClose }) {
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#1D7A6F]" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
-                    Daftar Bahtsul Masail yang Dihadiri
+                    Daftar Bahtsul Masail yang Dihadiri ({academicYear.shortLabel})
                   </h3>
                 </div>
 
@@ -346,7 +348,7 @@ export default function AnggotaDetailModal({ anggota, onClose }) {
                     Belum ada forum bahtsu yang tercatat
                   </p>
                   <p className="text-xs text-[#5C6E66] mt-1 max-w-sm mx-auto">
-                    Santri ini belum tercatat mengikuti delegasi forum Bahtsul Masail pada spreadsheet LBM.
+                    Santri ini belum tercatat mengikuti delegasi forum Bahtsul Masail pada {academicYear.fullLabel}.
                   </p>
                 </div>
               )}

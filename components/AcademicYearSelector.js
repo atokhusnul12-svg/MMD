@@ -1,0 +1,173 @@
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import { CalendarRange, ChevronDown, Check } from 'lucide-react';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+
+/**
+ * Dropdown Pemilihan Tahun Ajaran untuk Navbar (Desktop & Mobile) serta Filter Dashboard.
+ * Pilihan tersimpan di query parameter URL `?tahunAjaran=...` dan tetap konsisten di semua halaman.
+ */
+export default function AcademicYearSelector({
+  variant = 'navbar', // 'navbar' | 'mobile' | 'inline'
+  onSelected,
+}) {
+  const { academicYearId, academicYear, allYears, setAcademicYear } = useAcademicYear();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [open]);
+
+  const handleSelect = (id) => {
+    setOpen(false);
+    if (id !== academicYearId) {
+      setAcademicYear(id);
+    }
+    if (typeof onSelected === 'function') {
+      onSelected(id);
+    }
+  };
+
+  // Mode Mobile Drawer: tombol pilihan langsung yang besar & ramah sentuhan
+  if (variant === 'mobile') {
+    return (
+      <div className="px-2 py-2 rounded-xl bg-[#F7F5EF] border border-[#DCE5E0] space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66] flex items-center gap-1.5">
+            <CalendarRange className="w-3.5 h-3.5 text-[#1D7A6F]" />
+            Tahun Ajaran
+          </span>
+          <span
+            className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${academicYear.statusMeta.badgeClass}`}
+          >
+            {academicYear.statusMeta.shortBadge}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {allYears.map((yr) => {
+            const active = yr.id === academicYearId;
+            return (
+              <button
+                key={yr.id}
+                type="button"
+                onClick={() => handleSelect(yr.id)}
+                className={`flex flex-col items-start px-3 py-2 rounded-lg text-left border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#1D7A6F] text-white border-[#1D7A6F] shadow-2xs'
+                    : 'bg-white text-[#26332E] border-[#DCE5E0] hover:border-[#1D7A6F]/50'
+                }`}
+              >
+                <span className="text-xs font-bold leading-tight">{yr.name}</span>
+                <span
+                  className={`text-[10px] mt-0.5 ${
+                    active ? 'text-white/85' : 'text-[#5C6E66]'
+                  }`}
+                >
+                  {yr.statusMeta.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const isUpcoming = academicYear.status === 'upcoming';
+
+  return (
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Pilih Tahun Ajaran, saat ini ${academicYear.name}`}
+        title={`Periode aktif: ${academicYear.fullLabel}. Klik untuk berpindah Tahun Ajaran.`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shadow-2xs ${
+          isUpcoming
+            ? 'bg-[#FAF3E6] text-[#8C6D23] border-[#E5C989] hover:bg-[#F5E8CB]'
+            : variant === 'inline'
+              ? 'bg-white text-[#1D7A6F] border-[#C8E3DC] hover:bg-[#E8F5F3]'
+              : 'bg-[#F7F5EF] text-[#26332E] border-[#DCE5E0] hover:border-[#1D7A6F]/50 hover:text-[#1D7A6F]'
+        }`}
+      >
+        <CalendarRange
+          className={`w-3.5 h-3.5 shrink-0 ${isUpcoming ? 'text-[#8C6D23]' : 'text-[#1D7A6F]'}`}
+        />
+        <span className="hidden xl:inline text-[11px] opacity-75 font-medium">TA</span>
+        <span className="font-bold">{academicYear.name}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Daftar Tahun Ajaran"
+          className="absolute right-0 mt-1.5 w-64 rounded-xl bg-white border border-[#DCE5E0] shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="px-3 py-1.5 border-b border-[#F0EFE9]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+              Pilih Periode Tahun Ajaran
+            </p>
+          </div>
+          <div className="p-1 space-y-0.5">
+            {allYears.map((yr) => {
+              const active = yr.id === academicYearId;
+              return (
+                <button
+                  key={yr.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => handleSelect(yr.id)}
+                  className={`w-full flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#E8F5F3] text-[#1D7A6F]'
+                      : 'text-[#26332E] hover:bg-[#F7F5EF]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold">{yr.name}</span>
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${yr.statusMeta.badgeClass}`}
+                      >
+                        {yr.statusMeta.shortBadge}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#5C6E66] mt-0.5 truncate">
+                      {yr.hijriLabel ? `${yr.hijriLabel} • ` : ''}
+                      {yr.statusMeta.label}
+                    </p>
+                  </div>
+                  {active && <Check className="w-4 h-4 text-[#1D7A6F] shrink-0 mt-0.5" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

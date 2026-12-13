@@ -14,9 +14,20 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import {
+  DEFAULT_ACADEMIC_YEAR_ID,
+  buildHrefWithAcademicYear,
+  getAcademicYear,
+} from '@/lib/academicYears';
 
-export default function PortalWakaCards() {
+export default function PortalWakaCards({ tahunAjaran }) {
   const shouldReduceMotion = useReducedMotion();
+  const { academicYearId } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const academicYear = getAcademicYear(activeYearId);
+  const isDefaultYear = activeYearId === DEFAULT_ACADEMIC_YEAR_ID;
+  const withYear = (href) => buildHrefWithAcademicYear(href, activeYearId);
   const wakaItems = [
     {
       id: 'waka-i',
@@ -24,15 +35,20 @@ export default function PortalWakaCards() {
       subtitle: 'Data Siswa & Kedisiplinan Takziran',
       badge: 'Bidang I • Musyawaroh',
       badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      description:
-        'Pusat informasi 1.098 data santri madrasah jenjang MI, MTs, dan MA, monitoring catatan kedisiplinan dan rekapitulasi takziran bulanan santri terpadu dari Google Sheets.',
+      description: isDefaultYear
+        ? 'Pusat informasi 1.098 data santri madrasah jenjang MI, MTs, dan MA, monitoring catatan kedisiplinan dan rekapitulasi takziran bulanan santri terpadu dari Google Sheets.'
+        : `Pusat informasi data santri madrasah jenjang MI, MTs, dan MA serta monitoring catatan kedisiplinan takziran bulanan untuk ${academicYear.fullLabel}.`,
       icon: UserCheck,
       href: '/waka-i',
       buttonText: 'Buka Halaman WAKA I',
       features: [
-        <span key="f1">
-          <CountUp target={1098} duration={1000} threshold={0.6} /> Siswa Terdata (MI, MTs, MA)
-        </span>,
+        isDefaultYear ? (
+          <span key="f1">
+            <CountUp target={1098} duration={1000} threshold={0.6} /> Siswa Terdata (MI, MTs, MA)
+          </span>
+        ) : (
+          `Periode ${academicYear.name} (Data Terpisah)`
+        ),
         'Rekap Takziran 6 Bulan Hijriyah',
         'Filter Status Disiplin Santri',
       ],
@@ -121,12 +137,12 @@ export default function PortalWakaCards() {
             Pusat Kepengurusan &amp; Layanan Terpadu
           </h2>
           <p className="text-xs sm:text-sm text-[#5C6E66]">
-            Pilih bidang kepengurusan MMD untuk membuka sistem informasi dan manajemen data.
+            Pilih bidang kepengurusan MMD untuk membuka sistem informasi dan manajemen data ({academicYear.fullLabel}).
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF3E6] text-[#8C6D23] text-xs font-semibold border border-[#E5D7B7] self-start sm:self-auto shrink-0">
-          <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
-          <span>5 Menu Utama MMD</span>
+        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto shrink-0 ${academicYear.statusMeta.badgeClass}`}>
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>{academicYear.shortLabel} • 5 Menu Utama</span>
         </div>
       </div>
 
@@ -198,7 +214,7 @@ export default function PortalWakaCards() {
               {/* Tombol Masuk Menuju Halaman */}
               <div className="pt-4 mt-2">
                 <Link
-                  href={item.href}
+                  href={withYear(item.href)}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F0F4FA] group-hover:bg-[#1D7A6F] text-[#1D7A6F] group-hover:text-white border border-[#E2E8F0] group-hover:border-[#1D7A6F] text-xs font-bold tracking-wide transition-all duration-250 shadow-2xs group-hover:shadow-sm"
                 >
                   <span>{item.buttonText}</span>

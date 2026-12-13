@@ -24,16 +24,22 @@ import {
 import { cleanMemberName, findAnggotaByDelegasiName } from '@/lib/fetchCSV';
 import { BULAN_INDONESIA, formatIndonesianDate } from '@/lib/formatters';
 import { useAuth } from '@/lib/auth';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { getAcademicYear } from '@/lib/academicYears';
 
 export default function EditBahsuModal({
   isOpen,
   onClose,
   event = null, // null jika mode tambah baru
   suggestedNo = '',
+  tahunAjaran,
   anggotaList = [],
   onSuccess,
 }) {
   const { isAdmin, isLoaded } = useAuth();
+  const { academicYearId } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
   const isCreate = !event;
 
   const [no, setNo] = useState('');
@@ -318,7 +324,9 @@ export default function EditBahsuModal({
 
       const payload = {
         action: 'syncBahsuEvent',
+        tahunAjaran: activeYearId,
         event: {
+          tahunAjaran: activeYearId,
           mode: isCreate ? 'create' : 'edit',
           rowNumber: event?.id !== undefined ? event.id + 1 : null,
           no: no.trim(),
@@ -413,13 +421,18 @@ export default function EditBahsuModal({
               <Calendar className="w-5 h-5 text-[#1D7A6F]" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-[#26332E] font-serif truncate">
-                {isCreate ? 'Tambah Agenda Bahtsul Masail' : 'Edit Agenda & Sinkronisasi Bahtsu'}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-[#26332E] font-serif truncate">
+                  {isCreate ? 'Tambah Agenda Bahtsul Masail' : 'Edit Agenda & Sinkronisasi Bahtsu'}
+                </h2>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${yearMeta.statusMeta.badgeClass}`}>
+                  TA {yearMeta.name}
+                </span>
+              </div>
               <p className="text-xs text-[#5C6E66] truncate">
                 {isCreate
-                  ? 'Menyimpan langsung ke DAFTAR PEMBERANGKATAN BAHSU & tab PERKEMBANGAN'
-                  : 'Perbarui data kegiatan dan riwayat delegasi santri pada Google Sheets'}
+                  ? `Menyimpan langsung ke periode ${yearMeta.fullLabel} (terpisah dari periode lain)`
+                  : `Perbarui data kegiatan periode ${yearMeta.fullLabel} pada Google Sheets`}
               </p>
             </div>
           </div>
@@ -514,7 +527,7 @@ export default function EditBahsuModal({
                   type="text"
                   value={tanggal}
                   onChange={(e) => setTanggal(e.target.value)}
-                  placeholder="Contoh: 18 Mei 2026 M. / 11-12 Juli 2026 M."
+                  placeholder={`Contoh: 18 Mei ${yearMeta.startYear} M. / 11-12 Juli ${yearMeta.startYear} M.`}
                   required
                   disabled={isSubmitting}
                   className="w-full px-3 py-2 rounded-lg border border-[#DCE5E0] bg-white text-sm text-[#26332E] focus:outline-hidden focus:ring-2 focus:ring-[#1D7A6F]/20 focus:border-[#1D7A6F]"

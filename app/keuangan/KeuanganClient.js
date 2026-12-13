@@ -19,36 +19,27 @@ import {
   Info,
   FileText,
 } from 'lucide-react';
-import { DATA_LINKS } from '@/lib/dataLinks';
-import { useAuth } from '@/lib/auth';
+import { getDataLinksForYear } from '@/lib/dataLinks';
+import { getAcademicYear } from '@/lib/academicYears';
 import { formatRupiah, getKeuanganData } from '@/lib/fetchCSV';
 import KeuanganDonutChart from '@/components/KeuanganDonutChart';
 import KeuanganDetailModal from '@/components/KeuanganDetailModal';
+import AdminButton from '@/components/AdminButton';
+import AcademicYearBanner from '@/components/AcademicYearBanner';
+import PeriodEmptyState from '@/components/PeriodEmptyState';
+import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 import CountUp from '@/components/motion/CountUp';
 
-function AdminButton({ editUrl, title }) {
-  const { isAdmin } = useAuth();
-  if (!isAdmin) return null;
-  return (
-    <a
-      href={editUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#ECD8A5] bg-[#FAF3E6] text-[#8C6D23] hover:bg-[#F5E8CB] text-xs font-semibold transition-colors shadow-2xs shrink-0"
-      title={title}
-    >
-      <ShieldCheck className="w-3.5 h-3.5" />
-      <span>{title}</span>
-      <ExternalLink className="w-3 h-3 ml-0.5 opacity-60" />
-    </a>
-  );
-}
-
-export default function KeuanganClient({ initialData, serverError = null }) {
+export default function KeuanganClient({ tahunAjaran, initialData, serverError = null }) {
   const shouldReduceMotion = useReducedMotion();
   const router = useRouter();
+  const { academicYearId, withYear } = useAcademicYear();
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
+  const links = useMemo(() => getDataLinksForYear(activeYearId), [activeYearId]);
   const [isPending, startTransition] = useTransition();
   const [data, setData] = useState(initialData || null);
   const [error, setError] = useState(serverError || null);
@@ -62,12 +53,14 @@ export default function KeuanganClient({ initialData, serverError = null }) {
     setSelectedDetailItem(itemToOpen);
   }, []);
 
-  // Sinkronisasi data latar belakang (Client-Side)
+  // Sinkronisasi data latar belakang sesuai Tahun Ajaran aktif
   const fetchKeuangan = useCallback(async (showIndicator = false) => {
     try {
       if (showIndicator) setIsRefreshing(true);
       setError(null);
-      const res = await getKeuanganData(DATA_LINKS.keuangan.csvUrl);
+      const res = await getKeuanganData(links.keuangan.csvUrl, {
+        tahunAjaran: activeYearId,
+      });
       setData(res);
       lastFetchRef.current = Date.now();
     } catch (err) {
@@ -78,7 +71,7 @@ export default function KeuanganClient({ initialData, serverError = null }) {
     } finally {
       if (showIndicator) setIsRefreshing(false);
     }
-  }, [data]);
+  }, [data, activeYearId, links]);
 
   const handleManualRefresh = useCallback(() => {
     setIsRefreshing(true);
@@ -127,26 +120,45 @@ export default function KeuanganClient({ initialData, serverError = null }) {
     return { subsidi: 0, pengeluaran: 0, saldo: 0, label: selectedBulan, serap: 0 };
   }, [data, selectedBulan]);
 
+  const isEmptyPeriod = Boolean(
+    !data || data.isEmptyPeriod || !data.rekapitulasi || data.rekapitulasi.length === 0
+  );
+
   return (
     <div className="space-y-6">
+      {/* Kop Surat Cetak Laporan Keuangan */}
+      <PrintHeader
+        title="Laporan Ringkasan Keuangan RAB & LPJ MMD"
+        tahunAjaran={activeYearId}
+        filterInfo={`Periode Dipilih: ${activeKeuangan.label}`}
+        totalInfo={`RAB: ${formatRupiah(activeKeuangan.subsidi)} | LPJ: ${formatRupiah(activeKeuangan.pengeluaran)} | Saldo: ${formatRupiah(activeKeuangan.saldo)}`}
+      />
+
+      {/* Indikator Periode Tahun Ajaran */}
+      <AcademicYearBanner
+        tahunAjaran={activeYearId}
+        moduleLabel="Bendahara • Keuangan RAB & LPJ"
+        extraNote="Anggaran RAB & realisasi LPJ dipisahkan per Tahun Ajaran"
+      />
+
       {/* Header Halaman Keuangan */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-            <Link href="/" className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
+            <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
               <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
             </Link>
             <span>/</span>
             <span className="text-[#1D7A6F] font-bold">Keuangan</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
             <span>Ringkasan Keuangan RAB &amp; LPJ</span>
             <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
-              MMD Darussalamah
+              {yearMeta.shortLabel}
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6E66] mt-1">
-            Rekapitulasi anggaran subsidi masuk (RAB), realisasi belanja per periode (LPJ), dan transparansi saldo kas madrasah.
+            Rekapitulasi anggaran subsidi masuk (RAB), realisasi belanja per periode (LPJ), dan transparansi saldo kas madrasah ({yearMeta.fullLabel}).
           </p>
         </div>
 
@@ -155,7 +167,8 @@ export default function KeuanganClient({ initialData, serverError = null }) {
             onClick={() => {
               if (typeof window !== 'undefined') window.print();
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer"
+            disabled={isEmptyPeriod}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
             title="Cetak Laporan Keuangan atau Simpan sebagai PDF"
           >
             <Printer className="w-4 h-4 text-[#1D7A6F]" />
@@ -170,7 +183,13 @@ export default function KeuanganClient({ initialData, serverError = null }) {
             <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
             <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
           </button>
-          <AdminButton editUrl={DATA_LINKS.keuangan.editUrl} title="Edit di Sheets" />
+          <AdminButton
+            editUrl={links.keuangan.editUrl}
+            title="Edit di Sheets"
+            tahunAjaran={activeYearId}
+            missingEnvVars={links.keuangan.missingEnvVars || []}
+            showDiagnosticButton={false}
+          />
         </div>
       </div>
 
@@ -184,6 +203,18 @@ export default function KeuanganClient({ initialData, serverError = null }) {
           </div>
         </div>
       )}
+
+      {isEmptyPeriod && !error ? (
+        <PeriodEmptyState
+          tahunAjaran={activeYearId}
+          moduleName="Data Keuangan RAB & LPJ"
+          isConfigured={Boolean(links.keuangan.isConfigured)}
+          editUrl={links.keuangan.editUrl}
+          missingEnvVars={links.keuangan.missingEnvVars || []}
+          description={`Belum ada catatan anggaran RAB maupun realisasi LPJ untuk ${yearMeta.fullLabel}. Laporan keuangan Tahun Ajaran 2026–2027 tetap tersimpan utuh dan terpisah dari periode ini.`}
+        />
+      ) : (
+        <>
 
       {/* ============================================================== */}
       {/* 1. PILIHAN PERIODE ANGGARAN KEUANGAN                           */}
@@ -590,7 +621,12 @@ export default function KeuanganClient({ initialData, serverError = null }) {
         allRekap={data?.rekapitulasi || []}
         totalData={data?.total}
         catatanBerikutnya={data?.catatanBerikutnya || []}
+        detailSheets={links.keuangan.detailSheets || []}
+        tahunAjaran={activeYearId}
       />
+      <PrintSignatures rightRole="Bendahara MMD Darussalamah" />
+        </>
+      )}
     </div>
   );
 }

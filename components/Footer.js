@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Mail } from 'lucide-react';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 
 function WhatsAppIcon({ className = "w-4 h-4" }) {
   return (
@@ -22,6 +23,7 @@ function InstagramIcon({ className = "w-4 h-4" }) {
 }
 
 export default function Footer() {
+  const { academicYear } = useAcademicYear();
   return (
     <footer className="mt-auto border-t border-[#DCE5E0] bg-[#FFFFFF] py-6 sm:py-8 no-print">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
@@ -71,9 +73,9 @@ export default function Footer() {
 
         </div>
 
-        {/* Baris Bawah: Copyright */}
+        {/* Baris Bawah: Copyright & Periode Aktif */}
         <div className="mt-6 pt-4 border-t border-[#DCE5E0] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#5C6B64]">
-          <p>© 2026 MMD Darussalamah.</p>
+          <p>© {academicYear.startYear}–{academicYear.endYear} MMD Darussalamah • {academicYear.fullLabel}</p>
           <p className="text-[#5C6B64]/80">
             Sistem Informasi &amp; Manajemen Data Terpadu
           </p>

@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import AutoScrollManager from '@/components/AutoScrollManager';
 import { AuthProvider } from '@/lib/auth';
+import { AcademicYearProvider } from '@/components/AcademicYearContext';
 import MotionProvider from '@/components/motion/MotionProvider';
 
 const lora = Lora({
@@ -42,15 +43,17 @@ export default function RootLayout({ children }) {
     <html lang="id" data-scroll-behavior="smooth" className={`h-full scroll-smooth ${lora.variable} ${inter.variable}`}>
       <body className="min-h-full flex flex-col bg-[#F7F5EF] text-[#26332E] font-sans antialiased">
         <AuthProvider>
-          <MotionProvider>
-            <AutoScrollManager />
-            <Navbar />
-            <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 lg:py-6">
-              {children}
-            </main>
-            <Footer />
-            <ScrollToTop />
-          </MotionProvider>
+          <AcademicYearProvider>
+            <MotionProvider>
+              <AutoScrollManager />
+              <Navbar />
+              <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 lg:py-6">
+                {children}
+              </main>
+              <Footer />
+              <ScrollToTop />
+            </MotionProvider>
+          </AcademicYearProvider>
         </AuthProvider>
       </body>
     </html>

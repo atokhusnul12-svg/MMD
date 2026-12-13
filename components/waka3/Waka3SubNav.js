@@ -9,9 +9,11 @@ import {
   ArrowLeft,
   Layers,
 } from 'lucide-react';
+import { useAcademicYear } from '@/components/AcademicYearContext';
 
 export default function Waka3SubNav() {
   const pathname = usePathname();
+  const { academicYear, withYear } = useAcademicYear();
 
   const waka3Routes = ['/waka-iii', '/anggota', '/bahsu'];
   const isInsideWaka3 = waka3Routes.some(
@@ -37,7 +39,7 @@ export default function Waka3SubNav() {
           {/* Label WAKA III & Tombol Kembali ke HOME */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/"
+              href={withYear('/')}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-[#1D7A6F] bg-[#E8F5F3] hover:bg-[#1D7A6F] hover:text-white transition-colors"
               title="Kembali ke HOME MMD"
             >
@@ -48,6 +50,9 @@ export default function Waka3SubNav() {
             <div className="hidden md:flex items-center gap-1.5 text-xs font-bold text-[#26332E] uppercase tracking-wider">
               <Layers className="w-3.5 h-3.5 text-[#C6A66B]" />
               <span>WAKA III (LBM)</span>
+              <span className={`ml-1 text-[10px] font-bold normal-case px-2 py-0.2 rounded-full border ${academicYear.statusMeta.badgeClass}`}>
+                {academicYear.shortLabel}
+              </span>
             </div>
           </div>
 
@@ -59,7 +64,7 @@ export default function Waka3SubNav() {
               return (
                 <Link
                   key={tab.href}
-                  href={tab.href}
+                  href={withYear(tab.href)}
                   className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-[#1D7A6F] text-white font-semibold shadow-2xs'

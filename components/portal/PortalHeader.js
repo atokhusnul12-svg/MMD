@@ -3,9 +3,14 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
+import { CalendarRange } from 'lucide-react';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { getAcademicYear } from '@/lib/academicYears';
 
-export default function PortalHeader() {
+export default function PortalHeader({ tahunAjaran }) {
   const shouldReduceMotion = useReducedMotion();
+  const { academicYearId } = useAcademicYear();
+  const academicYear = getAcademicYear(tahunAjaran || academicYearId);
 
   return (
     <motion.div
@@ -54,8 +59,14 @@ export default function PortalHeader() {
           </div>
         </div>
 
-        {/* Kolom Kanan: Quick Info */}
-        <div className="flex flex-col items-center md:items-end gap-1 shrink-0">
+        {/* Kolom Kanan: Quick Info & Indikator Tahun Ajaran Aktif */}
+        <div className="flex flex-col items-center md:items-end gap-1.5 shrink-0">
+          <div
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${academicYear.statusMeta.badgeClass}`}
+          >
+            <CalendarRange className="w-3.5 h-3.5 shrink-0" />
+            <span>{academicYear.fullLabel}</span>
+          </div>
           <p className="text-xs text-[#5C6E66] font-medium">
             Pusat Informasi &amp; Layanan Data Terpadu
           </p>

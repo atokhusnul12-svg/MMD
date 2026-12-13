@@ -12,24 +12,35 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
+import PeriodEmptyState from '@/components/PeriodEmptyState';
+import { DEFAULT_ACADEMIC_YEAR_ID, getAcademicYear } from '@/lib/academicYears';
+
 export default function JurnalViewer({
   jurnalUrl,
   programName = 'Program WAKA II',
+  programId = '',
   tingkat = '',
+  tahunAjaran = DEFAULT_ACADEMIC_YEAR_ID,
 }) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [iframeKey, setIframeKey] = useState(1);
+  const yearMeta = getAcademicYear(tahunAjaran);
 
   if (!jurnalUrl) {
+    const yearSuffix = tahunAjaran.replace(/-/g, '_');
+    const progSuffix = programId ? `_${programId.toUpperCase()}` : '';
     return (
-      <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-6 text-center space-y-2">
-        <AlertCircle className="w-8 h-8 text-[#8A2F1B] mx-auto" />
-        <p className="font-bold">Tautan Jurnal Pembahasan Belum Dikonfigurasi</p>
-        <p className="text-xs text-[#8A2F1B]/80 max-w-md mx-auto">
-          Silakan hubungi administrator atau atur URL Google Docs pada file konfigurasi WAKA II MMD.
-        </p>
-      </div>
+      <PeriodEmptyState
+        tahunAjaran={tahunAjaran}
+        moduleName={`Jurnal Pembahasan ${programName}`}
+        isConfigured={false}
+        missingEnvVars={[
+          `NEXT_PUBLIC_WAKA2_${yearSuffix}_JURNAL${progSuffix}_URL`,
+          `NEXT_PUBLIC_WAKA2_${yearSuffix}_JURNAL_URL`,
+        ]}
+        description={`Dokumen Google Docs Jurnal Pembahasan ${programName} untuk ${yearMeta.fullLabel} belum dihubungkan. Dokumen jurnal Tahun Ajaran 2026–2027 tetap tersimpan utuh dan tidak diubah.`}
+      />
     );
   }
 
@@ -52,7 +63,7 @@ export default function JurnalViewer({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5]">
               <Sparkles className="w-3 h-3" />
-              Google Docs Terbitan Web
+              Google Docs Terbitan Web • {yearMeta.shortLabel}
             </span>
             <span className="text-xs text-[#5C6E66]">Diperbarui berkala</span>
           </div>

@@ -6,13 +6,13 @@ import PortalHeader from './PortalHeader';
 import PortalJamIstiwaCard from './PortalJamIstiwaCard';
 import PortalWakaCards from './PortalWakaCards';
 
-export default function PortalClient() {
+export default function PortalClient({ tahunAjaran }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <div className="space-y-3.5 sm:space-y-4 relative">
       {/* 1. Header Identitas HOME MMD */}
-      <PortalHeader />
+      <PortalHeader tahunAjaran={tahunAjaran} />
 
       {/* 2. Kartu Jam Istiwa' (WIS) & Panel Jadwal Sholat Berdampingan */}
       <motion.div
@@ -31,7 +31,7 @@ export default function PortalClient() {
         viewport={{ once: true }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
       >
-        <PortalWakaCards />
+        <PortalWakaCards tahunAjaran={tahunAjaran} />
       </motion.div>
     </div>
   );

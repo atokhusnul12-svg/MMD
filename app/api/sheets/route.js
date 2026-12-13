@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { DATA_LINKS } from '@/lib/dataLinks';
+import { getDataLinksForYear } from '@/lib/dataLinks';
 import { verifyServerSession, validateSameOrigin } from '@/lib/serverAuth';
+import {
+  DEFAULT_ACADEMIC_YEAR_ID,
+  isValidAcademicYearId,
+  normalizeAcademicYearId,
+  resolveAcademicYearId,
+  getAcademicYear,
+} from '@/lib/academicYears';
 
 /**
  * Sanitasi string untuk mencegah Formula Injection di Google Sheets / Excel
- * Jika nilai diawali karakter =, +, -, @, \t, atau \r, berikan prefix petik tunggal (')
- * sehingga dievaluasi murni sebagai teks dan tidak dieksekusi sebagai formula.
  */
 function sanitizeSpreadsheetCell(val) {
   if (typeof val !== 'string') return val;
@@ -23,30 +28,124 @@ const ACTIVE_APPS_SCRIPT_URL =
 const DEFAULT_SHEETS_SECRET_TOKEN =
   'waka3_sec_8f92e4c107b36a1829e5d41f0bc98a3e72154d89601f3bc8a7e492015c7e14ab';
 
-function resolveScriptUrl() {
-  const envUrl = process.env.GOOGLE_SHEETS_SCRIPT_URL || process.env.GOOGLE_APPS_SCRIPT_URL;
-  if (
-    !envUrl ||
-    envUrl.includes('5SY1LiUuTg') ||
-    envUrl.includes('AKfycbz71opCqhj') ||
-    envUrl.includes('AKfycbyY5G0BrvGS87rndi5nK-nBEBRO95QxeXF2_1nYKsx0ZuJ68TzN7EJJzegaXWYZYDV2OQ') ||
-    envUrl.includes('AKfycbzuNoe2QQ3DVDQsIDZepDivH3-e9FBvmPYbnkvzN8Vf8phJdrDCU-PrGQqY8sWgTBQEGg') ||
-    envUrl.includes('AWDD_qWzKQ') ||
-    envUrl.includes('RLxKbZtx8w') ||
-    envUrl.includes('AKfycbyu_z0-iP8I5ZSOsolfi0uC-iIkxelbVciH3qvbKi41A2Wwqu0UB0mb2uP9CB8n6zmDEA')
-  ) {
-    return ACTIVE_APPS_SCRIPT_URL;
-  }
-  return envUrl.trim();
+const LEGACY_DEPRECATED_SCRIPT_FRAGMENTS = [
+  '5SY1LiUuTg',
+  'AKfycbz71opCqhj',
+  'AKfycbyY5G0BrvGS87rndi5nK-nBEBRO95QxeXF2_1nYKsx0ZuJ68TzN7EJJzegaXWYZYDV2OQ',
+  'AKfycbzuNoe2QQ3DVDQsIDZepDivH3-e9FBvmPYbnkvzN8Vf8phJdrDCU-PrGQqY8sWgTBQEGg',
+  'AWDD_qWzKQ',
+  'RLxKbZtx8w',
+  'AKfycbyu_z0-iP8I5ZSOsolfi0uC-iIkxelbVciH3qvbKi41A2Wwqu0UB0mb2uP9CB8n6zmDEA',
+];
+
+function isDeprecatedScriptUrl(url) {
+  if (!url) return true;
+  return LEGACY_DEPRECATED_SCRIPT_FRAGMENTS.some((frag) => url.includes(frag));
 }
 
 /**
- * GET Handler: Proxy CSV Google Sheets untuk menghindari kendala CORS & caching di browser
+ * Resolve Google Apps Script Web App URL berdasarkan Tahun Ajaran.
+ * Mendukung Apps Script terpisah per tahun ajaran (GOOGLE_SHEETS_SCRIPT_URL_2027_2028)
+ * maupun satu Apps Script Multi-Year v3.0.0+ bersama.
+ */
+function resolveScriptConfigForYear(tahunAjaran = DEFAULT_ACADEMIC_YEAR_ID) {
+  const yearId = resolveAcademicYearId(tahunAjaran);
+  const envKeySuffix = yearId.replace(/-/g, '_'); // mis. 2027_2028
+  const dedicatedUrl = process.env[`GOOGLE_SHEETS_SCRIPT_URL_${envKeySuffix}`]?.trim() || '';
+  const dedicatedToken = process.env[`SHEETS_API_SECRET_TOKEN_${envKeySuffix}`]?.trim() || '';
+
+  if (dedicatedUrl && !isDeprecatedScriptUrl(dedicatedUrl)) {
+    return {
+      tahunAjaran: yearId,
+      scriptUrl: dedicatedUrl,
+      secretToken:
+        dedicatedToken ||
+        process.env.SHEETS_API_SECRET_TOKEN ||
+        DEFAULT_SHEETS_SECRET_TOKEN,
+      isDedicatedPeriodScript: true,
+    };
+  }
+
+  const sharedEnvUrl =
+    process.env.GOOGLE_SHEETS_SCRIPT_URL || process.env.GOOGLE_APPS_SCRIPT_URL || '';
+  const scriptUrl = isDeprecatedScriptUrl(sharedEnvUrl)
+    ? ACTIVE_APPS_SCRIPT_URL
+    : sharedEnvUrl.trim();
+
+  return {
+    tahunAjaran: yearId,
+    scriptUrl,
+    secretToken: process.env.SHEETS_API_SECRET_TOKEN || DEFAULT_SHEETS_SECRET_TOKEN,
+    isDedicatedPeriodScript: false,
+  };
+}
+
+// Cache singkat (30 detik) untuk pemeriksaan kemampuan Multi-Year Apps Script
+const scriptCapabilityCache = new Map();
+
+async function checkScriptMultiYearCapability(scriptUrl) {
+  const cached = scriptCapabilityCache.get(scriptUrl);
+  if (cached && Date.now() - cached.checkedAt < 30_000) {
+    return cached;
+  }
+
+  try {
+    const res = await fetch(scriptUrl, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {}
+
+    const info = {
+      checkedAt: Date.now(),
+      reachable: Boolean(json && json.status === 'online'),
+      multiYear: Boolean(json && json.multiYear === true),
+      version: json?.version || null,
+      supportedAcademicYears: Array.isArray(json?.supportedAcademicYears)
+        ? json.supportedAcademicYears
+        : [],
+    };
+    scriptCapabilityCache.set(scriptUrl, info);
+    return info;
+  } catch (err) {
+    return {
+      checkedAt: Date.now(),
+      reachable: false,
+      multiYear: false,
+      version: null,
+      error: err?.message,
+    };
+  }
+}
+
+/**
+ * GET Handler:
+ * 1) action=diagnose (khusus Admin): cek kesehatan Apps Script & konfigurasi periode
+ * 2) Proxy CSV Google Sheets yang mendukung `tahunAjaran` & `type` atau `url`
  */
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action');
+    const rawYearParam = searchParams.get('tahunAjaran');
+
+    // Validasi ketat tahunAjaran di sisi server jika dikirim secara eksplisit
+    if (rawYearParam !== null && rawYearParam.trim() !== '' && !isValidAcademicYearId(rawYearParam)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Parameter tahunAjaran "${rawYearParam}" tidak valid. Periode yang didukung: 2026-2027, 2027-2028.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const yearId = resolveAcademicYearId(rawYearParam);
+    const yearMeta = getAcademicYear(yearId);
 
     // Fitur Diagnostik & Pemeriksaan Koneksi Aman (Hanya untuk Admin)
     if (action === 'diagnose') {
@@ -54,30 +153,49 @@ export async function GET(request) {
 
       if (!session || session.role !== 'admin') {
         return NextResponse.json(
-          { success: false, error: 'Akses ditolak: Fitur diagnostik hanya dapat diakses oleh Administrator.' },
+          {
+            success: false,
+            error: 'Akses ditolak: Fitur diagnostik hanya dapat diakses oleh Administrator.',
+          },
           { status: 403 }
         );
       }
 
-      const scriptUrl = resolveScriptUrl();
-      const secretToken = process.env.SHEETS_API_SECRET_TOKEN || DEFAULT_SHEETS_SECRET_TOKEN;
+      const { scriptUrl, secretToken, isDedicatedPeriodScript } =
+        resolveScriptConfigForYear(yearId);
+      const links = getDataLinksForYear(yearId);
 
       const checks = {
         adminSession: true,
+        tahunAjaran: yearId,
+        tahunAjaranLabel: yearMeta.fullLabel,
+        isDedicatedPeriodScript,
         urlConfigured: Boolean(scriptUrl && scriptUrl.trim().length > 0),
         tokenConfigured: Boolean(secretToken && secretToken.trim().length > 0),
         scriptReachable: false,
         scriptTokenConfigured: false,
+        multiYearSupported: false,
+        scriptVersion: null,
+        datasets: {
+          waka1Configured: Boolean(links.waka1?.isConfigured),
+          waka2Configured: Boolean(links.waka2?.isConfigured),
+          anggotaMasterConfigured: Boolean(links.anggota?.isConfigured),
+          bahsuDedicatedConfigured: Boolean(links.bahsu?.isDedicatedConfigured || yearId === DEFAULT_ACADEMIC_YEAR_ID),
+          keuanganConfigured: Boolean(links.keuangan?.isConfigured),
+          kalenderConfigured: Boolean(links.kalender?.isConfigured),
+        },
         statusMessage: '',
       };
 
       if (!checks.urlConfigured) {
-        checks.statusMessage = 'GOOGLE_SHEETS_SCRIPT_URL belum diatur pada hosting Vercel atau .env.local.';
+        checks.statusMessage =
+          'GOOGLE_SHEETS_SCRIPT_URL belum diatur pada hosting Vercel atau .env.local.';
         return NextResponse.json({ success: false, checks });
       }
 
       if (!checks.tokenConfigured) {
-        checks.statusMessage = 'SHEETS_API_SECRET_TOKEN belum diatur pada hosting Vercel atau .env.local.';
+        checks.statusMessage =
+          'SHEETS_API_SECRET_TOKEN belum diatur pada hosting Vercel atau .env.local.';
         return NextResponse.json({ success: false, checks });
       }
 
@@ -100,43 +218,55 @@ export async function GET(request) {
         checks.redirected = testRes.redirected;
         checks.diagnoseTime = new Date().toISOString();
 
-        // Kasus 1: Mengembalikan HTML login / error dari Apps Script
-        if (text.includes('<!DOCTYPE') || text.includes('<html') || text.includes('accounts.google.com') || contentType.includes('text/html')) {
+        if (
+          text.includes('<!DOCTYPE') ||
+          text.includes('<html') ||
+          text.includes('accounts.google.com') ||
+          contentType.includes('text/html')
+        ) {
           const titleMatch = text.match(/<title>(.*?)<\/title>/i);
           checks.pageTitle = titleMatch ? titleMatch[1] : '';
-          
-          // Ambil isi teks dari body atau div error
-          const bodyText = text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-                               .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-                               .replace(/<[^>]+>/g, ' ')
-                               .replace(/\s+/g, ' ')
-                               .trim();
+          const bodyText = text
+            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
           checks.bodySnippet = bodyText.slice(0, 300);
 
           if (checks.pageTitle.toLowerCase().includes('error')) {
             checks.statusMessage = `Google Apps Script menghasilkan Error saat dijalankan: "${checks.bodySnippet}".`;
           } else {
-            checks.statusMessage = 'Google Apps Script merespons dengan halaman login. Pada editor Apps Script, pastikan saat Deploy Web App, pilihan "Who has access" disetel ke "Anyone" (Siapa saja). Jika Anda membuat New Deployment, pastikan URL /exec yang baru sudah disalin dan di-redeploy di Vercel.';
+            checks.statusMessage =
+              'Google Apps Script merespons dengan halaman login. Pastikan saat Deploy Web App pilihan "Who has access" disetel ke "Anyone".';
           }
           return NextResponse.json({ success: false, checks });
         }
 
-        // Kasus 2: Berhasil mengembalikan JSON dari doGet
         if (json && json.status === 'online') {
           checks.scriptReachable = true;
           checks.scriptTokenConfigured = Boolean(json.configured);
-          if (checks.scriptTokenConfigured) {
-            checks.statusMessage = 'Koneksi sempurna! Google Apps Script dan token keamanan telah terverifikasi dan siap digunakan.';
-            return NextResponse.json({ success: true, checks });
-          } else {
-            checks.statusMessage = 'Web App Google Sheets aktif, namun Script Property "SHEETS_API_SECRET_TOKEN" belum disetel pada Project Settings Google Apps Script.';
+          checks.scriptVersion = json.version || null;
+          checks.multiYearSupported = Boolean(json.multiYear === true || isDedicatedPeriodScript);
+
+          if (!checks.scriptTokenConfigured) {
+            checks.statusMessage =
+              'Web App Google Sheets aktif, namun Script Property "SHEETS_API_SECRET_TOKEN" belum disetel pada Project Settings Google Apps Script.';
             return NextResponse.json({ success: false, checks });
           }
+
+          if (yearId !== DEFAULT_ACADEMIC_YEAR_ID && !checks.multiYearSupported) {
+            checks.statusMessage = `Web App aktif (versi ${checks.scriptVersion || 'lama'}), namun belum mendukung Multi Tahun Ajaran untuk penulisan periode ${yearMeta.name}. Deploy ulang google-apps-script/Code.js v3.0.0 atau atur GOOGLE_SHEETS_SCRIPT_URL_${yearId.replace(/-/g, '_')}.`;
+            return NextResponse.json({ success: false, checks });
+          }
+
+          checks.statusMessage = `Koneksi sempurna untuk ${yearMeta.fullLabel}! Google Apps Script (${checks.scriptVersion || 'aktif'}) dan token keamanan telah terverifikasi.`;
+          return NextResponse.json({ success: true, checks });
         }
 
-        // Kasus 3: Deployment masih menggunakan kode versi lama sebelum doGet diperbarui
         checks.scriptReachable = true;
-        checks.statusMessage = 'Web App Google Sheets terhubung, tetapi masih menjalankan kode versi lama. Silakan buka editor Apps Script, lalu klik Deploy > Manage deployments > Edit > New version > Deploy.';
+        checks.statusMessage =
+          'Web App Google Sheets terhubung, tetapi masih menjalankan kode versi lama. Silakan Deploy New Version pada editor Apps Script.';
         return NextResponse.json({ success: false, checks });
       } catch (err) {
         checks.statusMessage = `Gagal menghubungi Google Apps Script: ${err.message}. Pastikan URL berakhiran /exec.`;
@@ -146,20 +276,31 @@ export async function GET(request) {
 
     const targetUrl = searchParams.get('url');
     const type = searchParams.get('type');
+    const yearLinks = getDataLinksForYear(yearId);
 
     let fetchUrl = targetUrl;
-    if (!fetchUrl && type && DATA_LINKS[type]) {
-      fetchUrl = DATA_LINKS[type].csvUrl;
+    if (!fetchUrl && type && yearLinks[type]) {
+      fetchUrl = yearLinks[type].csvUrl;
+      // Jika periode baru belum memiliki URL CSV untuk tipe ini, kembalikan respons kosong (BUKAN data 2026-2027)
+      if (!fetchUrl) {
+        return new Response('', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'X-Academic-Year': yearId,
+            'X-Period-Configured': 'false',
+          },
+        });
+      }
     }
 
     if (!fetchUrl) {
       return NextResponse.json({ error: 'Parameter url atau type diperlukan' }, { status: 400 });
     }
 
-    // Normalisasi URL: pastikan awalan /2PACX- selalu kapital karena Google Docs URL case-sensitive
     fetchUrl = fetchUrl.replace(/\/2PACx-/g, '/2PACX-');
 
-    // Hanya izinkan domain Google Docs untuk keamanan
     if (!fetchUrl.includes('docs.google.com') && !fetchUrl.includes('googleusercontent.com')) {
       return NextResponse.json({ error: 'URL harus dari docs.google.com' }, { status: 400 });
     }
@@ -170,8 +311,9 @@ export async function GET(request) {
     const res = await fetch(finalUrl, {
       cache: 'no-store',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/csv,text/plain,*/*',
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Accept: 'text/csv,text/plain,*/*',
       },
     });
 
@@ -190,6 +332,8 @@ export async function GET(request) {
         'Content-Type': 'text/csv; charset=utf-8',
         'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
         'Access-Control-Allow-Origin': '*',
+        'X-Academic-Year': yearId,
+        'X-Period-Configured': 'true',
       },
     });
   } catch (err) {
@@ -205,25 +349,29 @@ export async function GET(request) {
 }
 
 /**
- * POST Handler: Tulis Balik Perubahan Biodata Anggota ke Google Sheets
+ * POST Handler: Tulis Balik Agenda Bahtsul Masail ke Google Sheets dengan Isolasi Tahun Ajaran
  */
 export async function POST(request) {
   try {
     // 1. Proteksi CSRF / Same-Origin
     if (!validateSameOrigin(request)) {
       return NextResponse.json(
-        { success: false, error: 'Akses ditolak: Permintaan lintas asal (Cross-Origin) tidak diizinkan.' },
+        {
+          success: false,
+          error: 'Akses ditolak: Permintaan lintas asal (Cross-Origin) tidak diizinkan.',
+        },
         { status: 403 }
       );
     }
 
-    // 2. Guard Hak Akses Administrator di Server (Wajib Sesi Login Admin Valid)
+    // 2. Guard Hak Akses Administrator di Server
     const session = verifyServerSession(request);
     if (!session || session.role !== 'admin') {
       return NextResponse.json(
         {
           success: false,
-          error: 'Akses ditolak: Hanya Administrator yang berwenang memperbarui data ke Google Sheets.',
+          error:
+            'Akses ditolak: Hanya Administrator yang berwenang memperbarui data ke Google Sheets.',
         },
         { status: 403 }
       );
@@ -242,7 +390,7 @@ export async function POST(request) {
 
     const { action, event } = body || {};
 
-    // 3. Guard Aksi: Hanya 'syncBahsuEvent' yang diizinkan untuk mutasi data agenda.
+    // 4. Guard Aksi: Hanya 'syncBahsuEvent' yang diizinkan untuk mutasi data agenda.
     if (action !== 'syncBahsuEvent' && !event) {
       return NextResponse.json(
         {
@@ -254,7 +402,24 @@ export async function POST(request) {
       );
     }
 
-    // 5. Validasi & Sanitasi Input Payload (Cegah Formula Injection)
+    // 5. VALIDASI KETAT TAHUN AJARAN DI SISI SERVER (WAJIB DISERTAKAN & VALID)
+    const rawAcademicYear = body?.tahunAjaran || event?.tahunAjaran || '';
+    const normalizedYear = normalizeAcademicYearId(rawAcademicYear);
+
+    if (!normalizedYear || !isValidAcademicYearId(normalizedYear)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'Identitas Tahun Ajaran wajib disertakan dan harus valid (mis. "2026-2027" atau "2027-2028"). Penyimpanan dibatalkan demi keamanan data.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const yearMeta = getAcademicYear(normalizedYear);
+
+    // 6. Validasi & Sanitasi Input Payload (Cegah Formula Injection)
     const eventData = event || {};
     const rawAcara = String(eventData.newAcara || eventData.acara || '').trim();
     const rawTanggal = String(eventData.newTanggal || eventData.tanggal || '').trim();
@@ -263,8 +428,11 @@ export async function POST(request) {
     const rawOldAcara = String(eventData.oldAcara || '').trim();
     const rawOldTanggal = String(eventData.oldTanggal || '').trim();
     const mode = eventData.mode === 'create' ? 'create' : 'edit';
-    const rowNumber = Number.isInteger(Number(eventData.rowNumber)) ? Number(eventData.rowNumber) : null;
-    const rawNo = eventData.no !== undefined && eventData.no !== null ? String(eventData.no).trim() : '';
+    const rowNumber = Number.isInteger(Number(eventData.rowNumber))
+      ? Number(eventData.rowNumber)
+      : null;
+    const rawNo =
+      eventData.no !== undefined && eventData.no !== null ? String(eventData.no).trim() : '';
 
     if (!rawAcara) {
       return NextResponse.json(
@@ -280,7 +448,6 @@ export async function POST(request) {
       );
     }
 
-    // Terapkan sanitasi sel anti formula injection
     const newAcara = sanitizeSpreadsheetCell(rawAcara.slice(0, 500));
     const newTanggal = sanitizeSpreadsheetCell(rawTanggal.slice(0, 100));
     const delegasi = sanitizeSpreadsheetCell(rawDelegasi.slice(0, 3000));
@@ -308,18 +475,38 @@ export async function POST(request) {
           .slice(0, 50)
       : [];
 
-    // 5. Verifikasi Konfigurasi Backend Google Apps Script (Fail-Closed)
-    const scriptUrl = resolveScriptUrl();
-    const secretToken = process.env.SHEETS_API_SECRET_TOKEN || DEFAULT_SHEETS_SECRET_TOKEN;
+    // 7. Resolve Konfigurasi Apps Script sesuai Tahun Ajaran
+    const { scriptUrl, secretToken, isDedicatedPeriodScript } =
+      resolveScriptConfigForYear(normalizedYear);
 
     if (!scriptUrl || typeof scriptUrl !== 'string' || scriptUrl.trim().length === 0) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Variabel lingkungan GOOGLE_SHEETS_SCRIPT_URL belum diatur di server Vercel / .env.local.',
+          error:
+            'Variabel lingkungan GOOGLE_SHEETS_SCRIPT_URL belum diatur di server Vercel / .env.local.',
         },
         { status: 503 }
       );
+    }
+
+    // 8. GUARD ANTI-KEBOCORAN PERIODE BARU:
+    // Jika menulis ke periode non-default (mis. 2027-2028) menggunakan Apps Script bersama,
+    // pastikan Apps Script yang ter-deploy sudah mendukung Multi-Year v3.0.0+!
+    // Jika masih v2.1.0, TOLAK penyimpanan agar data 2027-2028 TIDAK masuk ke 2026-2027!
+    if (normalizedYear !== DEFAULT_ACADEMIC_YEAR_ID && !isDedicatedPeriodScript) {
+      const cap = await checkScriptMultiYearCapability(scriptUrl);
+      if (!cap.multiYear) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Penyimpanan untuk ${yearMeta.fullLabel} diblokir demi keamanan data 2026–2027: Google Apps Script yang ter-deploy (${cap.version || 'versi lama'}) belum mendukung pemisahan Multi Tahun Ajaran. Silakan deploy google-apps-script/Code.js versi 3.0.0+ atau konfigurasikan GOOGLE_SHEETS_SCRIPT_URL_${normalizedYear.replace(/-/g, '_')}.`,
+            requiresAppsScriptUpgrade: true,
+            tahunAjaran: normalizedYear,
+          },
+          { status: 409 }
+        );
+      }
     }
 
     const trimmedToken = (secretToken || DEFAULT_SHEETS_SECRET_TOKEN).trim();
@@ -327,7 +514,9 @@ export async function POST(request) {
     const appsScriptPayload = {
       action: 'syncBahsuEvent',
       token: trimmedToken,
+      tahunAjaran: normalizedYear,
       event: {
+        tahunAjaran: normalizedYear,
         mode,
         rowNumber,
         no,
@@ -351,9 +540,10 @@ export async function POST(request) {
         headers: {
           'Content-Type': 'application/json',
           'X-Security-Token': trimmedToken,
+          'X-Academic-Year': normalizedYear,
         },
         body: JSON.stringify(appsScriptPayload),
-        signal: AbortSignal.timeout(25000), // Batas waktu tunggu 25 detik
+        signal: AbortSignal.timeout(25000),
       });
     } catch (fetchErr) {
       console.error('[API /api/sheets POST] Network/Timeout error to Google Apps Script:', fetchErr);
@@ -361,7 +551,8 @@ export async function POST(request) {
         return NextResponse.json(
           {
             success: false,
-            error: 'Koneksi ke Google Sheets mengalami batas waktu (timeout). Silakan periksa jaringan dan coba kembali.',
+            error:
+              'Koneksi ke Google Sheets mengalami batas waktu (timeout). Silakan periksa jaringan dan coba kembali.',
           },
           { status: 504 }
         );
@@ -381,7 +572,11 @@ export async function POST(request) {
       responseData = JSON.parse(resText);
     } catch {
       const titleMatch = resText.match(/<title>(.*?)<\/title>/i);
-      const cleanSnippet = resText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 250);
+      const cleanSnippet = resText
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 250);
       console.error('[API /api/sheets POST] Non-JSON response from Google Apps Script:', resText);
       return NextResponse.json(
         {
@@ -393,9 +588,11 @@ export async function POST(request) {
     }
 
     if (!appsScriptRes.ok || !responseData.success) {
-      let errorMsg = responseData.error || responseData.message || 'Gagal menyimpan pembaruan ke Google Sheets.';
+      let errorMsg =
+        responseData.error || responseData.message || 'Gagal menyimpan pembaruan ke Google Sheets.';
       if (appsScriptRes.status === 401 || responseData.statusCode === 401) {
-        errorMsg = 'Otorisasi Google Sheets ditolak: Token autentikasi tidak sesuai. Pastikan SHEETS_API_SECRET_TOKEN terkonfigurasi dengan benar.';
+        errorMsg =
+          'Otorisasi Google Sheets ditolak: Token autentikasi tidak sesuai. Pastikan SHEETS_API_SECRET_TOKEN terkonfigurasi dengan benar.';
       }
       return NextResponse.json(
         {
@@ -406,7 +603,7 @@ export async function POST(request) {
       );
     }
 
-    // Invalidate Next.js server ISR cache for related pages
+    // Invalidate Next.js server cache for related pages
     try {
       revalidatePath('/anggota');
       revalidatePath('/bahsu');
@@ -415,20 +612,21 @@ export async function POST(request) {
       console.warn('[API /api/sheets POST] revalidatePath warning:', revalErr);
     }
 
-    // Berhasil disimpan ke Google Sheets
     return NextResponse.json({
       success: true,
-      message: responseData.message || 'Perubahan berhasil disimpan ke Google Sheets.',
+      tahunAjaran: normalizedYear,
+      message:
+        responseData.message ||
+        `Perubahan periode ${yearMeta.name} berhasil disimpan ke Google Sheets.`,
       data: responseData.data || null,
       isPartial: Boolean(responseData.data?.isPartial),
     });
-
   } catch (error) {
     console.error('[API /api/sheets POST] Unhandled server error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Terjadi kesalahan sistem saat memproses pembaruan biodata.',
+        error: 'Terjadi kesalahan sistem saat memproses pembaruan agenda.',
       },
       { status: 500 }
     );

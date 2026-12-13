@@ -2,54 +2,90 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
-import { ExternalLink, Edit3, Activity } from 'lucide-react';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { ExternalLink, Edit3, Activity, AlertCircle } from 'lucide-react';
 import DiagnosticModal from './DiagnosticModal';
+import { getAcademicYear } from '@/lib/academicYears';
 
 /**
- * Komponen tombol Admin Google Sheets + Alat Tes Koneksi
- * Hanya muncul ketika Admin sedang Login!
+ * Komponen tombol Admin Google Sheets + Alat Tes Koneksi (Multi Tahun Ajaran)
+ * - Hanya muncul ketika Admin sedang Login.
+ * - Membuka Google Sheets sesuai Tahun Ajaran aktif.
+ * - Jika URL spreadsheet untuk periode baru (mis. 2027–2028) belum dikonfigurasi,
+ *   TIDAK membuka spreadsheet 2026–2027 secara keliru, melainkan menampilkan status aman.
  */
-export default function AdminButton({ editUrl, title = "Edit Data di Google Sheets" }) {
+export default function AdminButton({
+  editUrl,
+  title = 'Edit di Sheets',
+  tahunAjaran,
+  missingEnvVars = [],
+  showDiagnosticButton = true,
+}) {
   const { isAdmin, isLoaded } = useAuth();
+  const { academicYearId } = useAcademicYear();
   const [showDiagnostic, setShowDiagnostic] = useState(false);
 
-  // Jangan tampilkan jika bukan admin atau auth belum dimuat
   if (!isLoaded || !isAdmin) {
     return null;
   }
 
+  const activeYearId = tahunAjaran || academicYearId;
+  const yearMeta = getAcademicYear(activeYearId);
+  const hasUrl = Boolean(editUrl && String(editUrl).trim().length > 0);
+
   return (
     <>
-      <div className="flex items-center gap-2">
-        {/* Tombol Alat Diagnostik / Tes Koneksi */}
-        <button
-          type="button"
-          onClick={() => setShowDiagnostic(true)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-white text-[#1D7A6F] hover:bg-[#E8F5F3] border border-[#C8E3DC] transition-colors shadow-2xs cursor-pointer"
-          title="Tes status koneksi Google Sheets & Token"
-        >
-          <Activity className="w-3.5 h-3.5 text-[#1D7A6F]" />
-          <span className="hidden sm:inline">Tes Koneksi</span>
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Tombol Alat Diagnostik / Tes Koneksi sesuai Tahun Ajaran */}
+        {showDiagnosticButton && (
+          <button
+            type="button"
+            onClick={() => setShowDiagnostic(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-white text-[#1D7A6F] hover:bg-[#E8F5F3] border border-[#C8E3DC] transition-colors shadow-2xs cursor-pointer"
+            title={`Tes status koneksi Google Sheets & Token (${yearMeta.name})`}
+          >
+            <Activity className="w-3.5 h-3.5 text-[#1D7A6F]" />
+            <span className="hidden sm:inline">Tes Koneksi</span>
+          </button>
+        )}
 
-        {/* Tautan Lembar Kerja Google Sheets Asli */}
-        <a
-          href={editUrl || '#'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#1D7A6F] text-white hover:bg-[#155D54] border border-[#155D54] transition-colors shadow-2xs cursor-pointer"
-          title="Buka Spreadsheet di Google Drive"
-        >
-          <Edit3 className="w-3.5 h-3.5" />
-          <span>{title}</span>
-          <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-        </a>
+        {/* Tautan Lembar Kerja Google Sheets Asli sesuai Tahun Ajaran */}
+        {hasUrl ? (
+          <a
+            href={editUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#1D7A6F] text-white hover:bg-[#155D54] border border-[#155D54] transition-colors shadow-2xs cursor-pointer"
+            title={`Buka Spreadsheet Google Sheets untuk ${yearMeta.fullLabel}`}
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>
+              {title} ({yearMeta.name})
+            </span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowDiagnostic(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#FAF3E6] text-[#8C6D23] hover:bg-[#F5E8CB] border border-[#E5C989] transition-colors shadow-2xs cursor-pointer"
+            title={
+              missingEnvVars.length > 0
+                ? `Spreadsheet ${yearMeta.name} belum diatur (${missingEnvVars.join(', ')})`
+                : `Spreadsheet ${yearMeta.name} belum dikonfigurasi. Klik untuk melihat status.`
+            }
+          >
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>Sheets {yearMeta.name} Belum Diatur</span>
+          </button>
+        )}
       </div>
 
-      {/* Modal Diagnostik Koneksi */}
+      {/* Modal Diagnostik Koneksi (Year-Aware) */}
       <DiagnosticModal
         isOpen={showDiagnostic}
         onClose={() => setShowDiagnostic(false)}
+        tahunAjaran={activeYearId}
       />
     </>
   );

@@ -2,20 +2,26 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { useAcademicYear } from '@/components/AcademicYearContext';
+import { getAcademicYear } from '@/lib/academicYears';
 
 /**
  * ==============================================================================
  * KOMPONEN: KOP SURAT RESMI CETAK LAPORAN (PRINT-ONLY)
  * ==============================================================================
  * Komponen ini hanya muncul saat dicetak ke printer atau disimpan sebagai PDF.
- * Menjamin identitas formal MMD Darussalamah seragam di seluruh halaman.
+ * Menampilkan periode Tahun Ajaran aktif secara dinamis pada setiap dokumen cetak.
  */
 export function PrintHeader({
   title,
-  subtitle = 'Tahun Ajaran 1447-1448 H / 2026-2027 M',
+  subtitle,
+  tahunAjaran,
   filterInfo,
   totalInfo,
 }) {
+  const { academicYearId } = useAcademicYear();
+  const activeYearMeta = getAcademicYear(tahunAjaran || academicYearId);
+  const resolvedSubtitle = subtitle || activeYearMeta.fullLabel;
   const [printDate, setPrintDate] = React.useState('');
   const [printTime, setPrintTime] = React.useState('');
 
@@ -73,11 +79,14 @@ export function PrintHeader({
         <h2 className="text-base font-black uppercase tracking-wide text-black">
           {title}
         </h2>
-        {subtitle && (
+        {resolvedSubtitle && (
           <p className="text-xs text-gray-800 font-semibold mt-0.5">
-            {subtitle}
+            {resolvedSubtitle}
           </p>
         )}
+        <p className="text-[11px] text-gray-700 font-medium mt-0.5">
+          Periode: {activeYearMeta.fullLabel}
+        </p>
       </div>
 
       {/* BARIS KETERANGAN FILTER & WAKTU CETAK */}
