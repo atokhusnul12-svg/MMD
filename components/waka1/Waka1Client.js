@@ -12,7 +12,6 @@ import {
 import Waka1SummaryCards from './Waka1SummaryCards';
 import Waka1Table from './Waka1Table';
 import Waka1Aggregations from './Waka1Aggregations';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import AdminButton from '@/components/AdminButton';
 import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
@@ -64,13 +63,6 @@ export default function Waka1Client({
         tahunAjaran={activeYearId}
         filterInfo={statusFilter === 'ALL' ? 'Semua Santri (MI, MTs, MA)' : `Filter Status: ${statusFilter}`}
         totalInfo={`${summary.totalSiswa || 0} Santri | Bebas Takziran: ${summary.totalBebasTakziran || 0} | Kena Takziran: ${summary.totalKenaTakziran || 0}`}
-      />
-
-      {/* Indikator Periode Tahun Ajaran Aktif */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="WAKA I • Data Santri & Takziran"
-        extraNote="Identitas santri adalah master bersama; kelas & catatan takziran terpisah per tahun ajaran"
       />
 
       {/* Header Halaman WAKA I */}

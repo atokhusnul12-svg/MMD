@@ -8,7 +8,6 @@ import { getAnggotaData, getBahsuData } from '@/lib/fetchCSV';
 import { DEFAULT_ACADEMIC_YEAR_ID, getAcademicYear } from '@/lib/academicYears';
 import AnggotaTable from '@/components/AnggotaTable';
 import AdminButton from '@/components/AdminButton';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { RefreshCw, AlertCircle, ArrowLeft, Printer, Info } from 'lucide-react';
 
@@ -108,17 +107,6 @@ export default function AnggotaClient({
 
   return (
     <div className="space-y-6">
-      {/* Indikator Periode Tahun Ajaran */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="WAKA III • Master Biodata Anggota LBM"
-        extraNote={
-          isDefaultPeriod
-            ? 'Biodata anggota merupakan master data bersama lintas tahun ajaran'
-            : `Riwayat delegasi forum dihitung khusus untuk ${yearMeta.name} (terpisah dari 2026–2027)`
-        }
-      />
-
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>

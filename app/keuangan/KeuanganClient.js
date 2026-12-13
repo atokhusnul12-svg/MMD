@@ -25,7 +25,6 @@ import { formatRupiah, getKeuanganData } from '@/lib/fetchCSV';
 import KeuanganDonutChart from '@/components/KeuanganDonutChart';
 import KeuanganDetailModal from '@/components/KeuanganDetailModal';
 import AdminButton from '@/components/AdminButton';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
 import { useAcademicYear } from '@/components/AcademicYearContext';
@@ -132,13 +131,6 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
         tahunAjaran={activeYearId}
         filterInfo={`Periode Dipilih: ${activeKeuangan.label}`}
         totalInfo={`RAB: ${formatRupiah(activeKeuangan.subsidi)} | LPJ: ${formatRupiah(activeKeuangan.pengeluaran)} | Saldo: ${formatRupiah(activeKeuangan.saldo)}`}
-      />
-
-      {/* Indikator Periode Tahun Ajaran */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="Bendahara • Keuangan RAB & LPJ"
-        extraNote="Anggaran RAB & realisasi LPJ dipisahkan per Tahun Ajaran"
       />
 
       {/* Header Halaman Keuangan */}

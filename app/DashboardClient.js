@@ -15,7 +15,6 @@ import {
 import StatCard from '@/components/StatCard';
 import PieChart from '@/components/PieChart';
 import AdminButton from '@/components/AdminButton';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import AcademicYearSelector from '@/components/AcademicYearSelector';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import CountUp from '@/components/motion/CountUp';
@@ -237,13 +236,6 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
         tahunAjaran={activeYearId}
         filterInfo={yearMeta.fullLabel}
         totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} Santri LBM (Master) | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? '…'} Forum Bahtsul Masail (${yearMeta.name}) | ${bahsuData?.totalSudahBerangkat ?? '…'} Selesai | ${bahsuData?.totalBelumBerangkat ?? '…'} Mendatang | ${bahsuData?.totalIzin ?? '…'} Izin`}
-      />
-
-      {/* Indikator Periode Tahun Ajaran Aktif */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="WAKA III • Dashboard LBM & Delegasi"
-        extraNote="Statistik forum mengikuti periode terpilih; biodata anggota adalah master bersama"
       />
 
       {/* ============================================================== */}

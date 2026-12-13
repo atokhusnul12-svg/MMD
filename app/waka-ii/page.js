@@ -2,12 +2,10 @@ import React, { Suspense } from 'react';
 import {
   Users,
   FileText,
-  Sparkles,
   Layers,
   BookOpen,
 } from 'lucide-react';
 import ProgramCards from '@/components/waka2/ProgramCards';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import AdminButton from '@/components/AdminButton';
 import PageLoading from '@/components/ui/PageLoading';
 import { getAllProgramSlugs, getWaka2ProgramsForYear } from '@/lib/waka2Config';
@@ -53,26 +51,13 @@ async function Waka2Content({ searchParamsPromise }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Indikator Periode Tahun Ajaran Aktif */}
-      <AcademicYearBanner
-        tahunAjaran={tahunAjaran}
-        moduleLabel="WAKA II • Program Akademik & Jurnal Kajian"
-        extraNote="Absensi dan dokumen Jurnal Pembahasan dipisahkan per tahun ajaran"
-      />
-
       {/* Header Halaman Dashboard WAKA II MMD */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1D7A6F] to-[#124B44] text-white p-6 sm:p-8 lg:p-10 shadow-md">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-xs font-semibold text-[#ECD8A5] border border-white/15">
-                <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
-                <span>Pusat Informasi &amp; Pemantauan Akademik</span>
-              </div>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white border border-white/20">
-                {yearMeta.fullLabel}
-              </span>
-            </div>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white border border-white/20">
+              {yearMeta.fullLabel}
+            </span>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif tracking-tight leading-tight">
               WAKA II MMD

@@ -8,7 +8,6 @@ import { getAcademicYear } from '@/lib/academicYears';
 import { getBahsuData, getAnggotaData, parseStatusKeberangkatan } from '@/lib/fetchCSV';
 import BahsuTable from '@/components/BahsuTable';
 import AdminButton from '@/components/AdminButton';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { useAuth } from '@/lib/auth';
@@ -249,13 +248,6 @@ export default function BahsuClient({
 
   return (
     <div className="space-y-6">
-      {/* Indikator Periode Tahun Ajaran */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="WAKA III • Delegasi Bahtsul Masail"
-        extraNote="Setiap agenda dan penambahan data baru disimpan terpisah per Tahun Ajaran"
-      />
-
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>

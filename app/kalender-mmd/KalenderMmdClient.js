@@ -8,7 +8,6 @@ import { getAcademicYear } from '@/lib/academicYears';
 import { getKalenderData } from '@/lib/fetchCSV';
 import KalenderView from '@/components/KalenderView';
 import AdminButton from '@/components/AdminButton';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
 import { useAcademicYear } from '@/components/AcademicYearContext';
@@ -173,13 +172,6 @@ export default function KalenderMmdClient({
         tahunAjaran={activeYearId}
         filterInfo={yearMeta.fullLabel}
         totalInfo={`${data?.totalKegiatan || 0} Agenda dalam ${data?.bulanList?.length || 0} Bulan`}
-      />
-
-      {/* Indikator Periode Tahun Ajaran */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel="Sekretariat • Kalender Kerja MMD"
-        extraNote="Setiap Tahun Ajaran memiliki kalender kerja terpisah"
       />
 
       {/* Header Halaman Kalender MMD */}

@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import AbsensiTable from './AbsensiTable';
 import JurnalViewer from './JurnalViewer';
-import AcademicYearBanner from '@/components/AcademicYearBanner';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import AdminButton from '@/components/AdminButton';
 import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
@@ -72,13 +71,6 @@ export default function ProgramDetailClient({
         tahunAjaran={activeYearId}
         filterInfo={program.tingkat}
         totalInfo={`${data?.summary?.totalSantri || 0} Santri | Kehadiran Keseluruhan: ${data?.summary?.persenKehadiranKeseluruhan || '0%'}`}
-      />
-
-      {/* Indikator Periode Tahun Ajaran */}
-      <AcademicYearBanner
-        tahunAjaran={activeYearId}
-        moduleLabel={`WAKA II • ${program.name}`}
-        extraNote="Absensi dan dokumen Jurnal Pembahasan terisolasi per tahun ajaran"
       />
 
       {/* Header Halaman Detail Program */}
