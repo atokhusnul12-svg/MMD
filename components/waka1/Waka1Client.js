@@ -8,15 +8,20 @@ import {
   RefreshCw,
   Printer,
   AlertCircle,
+  UserPlus,
+  ClipboardEdit,
+  CheckCircle2,
 } from 'lucide-react';
 import Waka1SummaryCards from './Waka1SummaryCards';
 import Waka1Table from './Waka1Table';
 import Waka1Aggregations from './Waka1Aggregations';
 import Waka1PrintModal from './Waka1PrintModal';
 import Waka1PrintDocument from './Waka1PrintDocument';
+import Waka1AdminModal from './Waka1AdminModal';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import AdminButton from '@/components/AdminButton';
 import { useAcademicYear } from '@/components/AcademicYearContext';
+import { useAuth } from '@/lib/auth';
 import { getAcademicYear } from '@/lib/academicYears';
 import { exportFormalDocumentToWord } from '@/lib/exportWordDoc';
 
@@ -26,17 +31,30 @@ export default function Waka1Client({
   serverError = null,
 }) {
   const router = useRouter();
+  const { isAdmin, isLoaded } = useAuth();
   const { academicYearId, withYear } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
   const yearMeta = getAcademicYear(activeYearId);
 
   const [isPending, startTransition] = useTransition();
-  const data = initialData;
+  const [data, setData] = useState(initialData);
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
+    setData(initialData);
+  }
   const error = serverError;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
+  const [adminModalState, setAdminModalState] = useState({
+    open: false,
+    mode: 'bulk_takziran',
+    targetStudent: null,
+  });
+  const [toastMsg, setToastMsg] = useState('');
+  const [actionError, setActionError] = useState('');
   const defaultMonthId =
     data?.bulanList?.[data.bulanList.length - 1]?.id || 'jula';
   const [printConfig, setPrintConfig] = useState({
@@ -47,6 +65,51 @@ export default function Waka1Client({
     tingkat: 'ALL',
     pageBreakByTingkat: true,
   });
+
+  const handleMutationSuccess = (updatedData, message = '') => {
+    if (updatedData) setData(updatedData);
+    setActionError('');
+    if (message) {
+      setToastMsg(message);
+      window.setTimeout(() => setToastMsg(''), 4500);
+    }
+    startTransition(() => {
+      router.refresh();
+    });
+  };
+
+  const handleDeleteStudent = async (student) => {
+    if (!isLoaded || !isAdmin || !student) return;
+    const confirmed = window.confirm(
+      `Hapus santri "${student.nama}" (${student.tingkat} Kelas ${student.kelas}) dari WAKA I periode ${yearMeta.name}?\n\nSemua persentase kedisiplinan akan otomatis dihitung ulang.`
+    );
+    if (!confirmed) return;
+
+    setActionError('');
+    try {
+      const res = await fetch('/api/waka-mutations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          action: 'waka1_delete_student',
+          tahunAjaran: activeYearId,
+          studentKey: student.studentKey,
+          tingkat: student.tingkat,
+          kelas: student.kelas,
+          nama: student.nama,
+          domisili: student.domisili,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Gagal menghapus santri.');
+      }
+      handleMutationSuccess(json.data, json.message);
+    } catch (err) {
+      setActionError(err?.message || 'Gagal menghapus santri.');
+    }
+  };
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -159,6 +222,40 @@ export default function Waka1Client({
 
           {/* Tombol Aksi Kanan */}
           <div className="flex flex-wrap items-center gap-2 no-print">
+            {isLoaded && isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAdminModalState({
+                      open: true,
+                      mode: 'bulk_takziran',
+                      targetStudent: null,
+                    })
+                  }
+                  disabled={isEmptyPeriod}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8C6D23] hover:bg-[#705619] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                >
+                  <ClipboardEdit className="w-4 h-4" />
+                  <span>Input Takziran</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAdminModalState({
+                      open: true,
+                      mode: 'add_student',
+                      targetStudent: null,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Tambah Santri</span>
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               onClick={handleOpenPrintModal}
@@ -190,6 +287,20 @@ export default function Waka1Client({
           </div>
         </div>
 
+        {/* Notifikasi Sukses / Error Mutasi Admin */}
+        {toastMsg && (
+          <div className="bg-[#E8F5F3] border border-[#C8E3DC] text-[#155D54] rounded-xl p-3.5 flex items-center gap-2.5 text-xs sm:text-sm font-semibold no-print">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1D7A6F]" />
+            <span>{toastMsg}</span>
+          </div>
+        )}
+        {actionError && (
+          <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-3.5 flex items-center gap-2.5 text-xs sm:text-sm font-semibold no-print">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#8A2F1B]" />
+            <span>{actionError}</span>
+          </div>
+        )}
+
         {/* Error State Banner */}
         {error && (
           <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm no-print">
@@ -215,6 +326,24 @@ export default function Waka1Client({
             editUrl={data?.editUrl}
             missingEnvVars={data?.missingEnvVars || []}
             description={`Belum ada catatan kelas maupun rekap takziran bulanan pada ${yearMeta.fullLabel}. Periode ini dimulai kosong agar data kedisiplinan Tahun Ajaran 2026–2027 tetap utuh dan tidak tercampur.`}
+            actionSlot={
+              isLoaded && isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAdminModalState({
+                      open: true,
+                      mode: 'add_student',
+                      targetStudent: null,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Tambah Santri Pertama ({yearMeta.name})</span>
+                </button>
+              ) : null
+            }
           />
         ) : (
           <>
@@ -234,6 +363,15 @@ export default function Waka1Client({
               sourceUrl={data?.sourceUrl}
               statusFilter={statusFilter}
               onSelectStatusFilter={setStatusFilter}
+              isAdmin={Boolean(isLoaded && isAdmin)}
+              onEditTakziran={(student) =>
+                setAdminModalState({
+                  open: true,
+                  mode: 'single_takziran',
+                  targetStudent: student,
+                })
+              }
+              onDeleteStudent={handleDeleteStudent}
             />
 
             {/* Panel Agregasi: Distribusi Tingkat & Tren Bulanan */}
@@ -259,6 +397,24 @@ export default function Waka1Client({
         students={data?.students || []}
         monthlyCounts={monthlyCounts}
       />
+      {/* Modal Input Takziran & Tambah Santri (Khusus Admin) */}
+      {isLoaded && isAdmin && adminModalState.open && (
+        <Waka1AdminModal
+          key={`${adminModalState.mode}-${adminModalState.targetStudent?.studentKey || 'all'}`}
+          isOpen={adminModalState.open}
+          mode={adminModalState.mode}
+          targetStudent={adminModalState.targetStudent}
+          tahunAjaran={activeYearId}
+          students={data?.students || []}
+          bulanList={bulanList}
+          classes={data?.classes || []}
+          domisiliList={data?.domisiliList || []}
+          onClose={() =>
+            setAdminModalState((prev) => ({ ...prev, open: false }))
+          }
+          onSuccess={handleMutationSuccess}
+        />
+      )}
     </>
   );
 }

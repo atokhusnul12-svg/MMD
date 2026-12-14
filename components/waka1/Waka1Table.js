@@ -11,6 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  ClipboardEdit,
+  Trash2,
 } from 'lucide-react';
 import { smartScrollTo } from '@/lib/scrollTo';
 
@@ -24,6 +26,9 @@ export default function Waka1Table({
   sourceUrl,
   statusFilter = 'ALL',
   onSelectStatusFilter,
+  isAdmin = false,
+  onEditTakziran,
+  onDeleteStudent,
 }) {
   const [selectedTingkat, setSelectedTingkat] = useState('ALL');
   const [selectedBulan, setSelectedBulan] = useState('ALL');
@@ -280,6 +285,9 @@ export default function Waka1Table({
               <th className="py-3 px-4 w-28">Domisili</th>
               <th className="py-3 px-4 w-36 text-center">Status &amp; Total</th>
               <th className="py-3 px-4 min-w-[240px]">Bulan Takziran</th>
+              {isAdmin && (
+                <th className="py-3 px-4 w-32 text-center no-print">Aksi Admin</th>
+              )}
             </tr>
           </thead>
           <tbody
@@ -289,7 +297,7 @@ export default function Waka1Table({
           >
             {paginatedStudents.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center text-[#5C6E66] space-y-2">
+                <td colSpan={isAdmin ? 7 : 6} className="py-12 text-center text-[#5C6E66] space-y-2">
                   <Users className="w-8 h-8 text-[#5C6E66]/40 mx-auto" />
                   <p className="font-semibold text-sm">Tidak ada data santri yang cocok.</p>
                   <p className="text-xs">Silakan ubah kata kunci pencarian atau sesuaikan filter Anda.</p>
@@ -399,6 +407,32 @@ export default function Waka1Table({
                         </div>
                       )}
                     </td>
+
+                    {/* Tombol Aksi Khusus Admin */}
+                    {isAdmin && (
+                      <td className="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onEditTakziran && onEditTakziran(s)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E8F5F3] hover:bg-[#1D7A6F] text-[#1D7A6F] hover:text-white border border-[#C8E3DC] text-[11px] font-bold transition-colors cursor-pointer"
+                            title={`Input / Edit takziran ${s.nama}`}
+                          >
+                            <ClipboardEdit className="w-3 h-3" />
+                            <span>Takzir</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteStudent && onDeleteStudent(s)}
+                            className="p-1.5 rounded-lg bg-[#FAF0ED] hover:bg-[#8A2F1B] text-[#8A2F1B] hover:text-white border border-[#E8BCB0] transition-colors cursor-pointer"
+                            title={`Hapus santri ${s.nama}`}
+                            aria-label={`Hapus santri ${s.nama}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })

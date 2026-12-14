@@ -17,6 +17,8 @@ import {
   Clock,
   Sparkles,
   ChevronDown,
+  ClipboardCheck,
+  Trash2,
 } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
 
@@ -88,6 +90,9 @@ export default function AbsensiTable({
   sourceUrl,
   classes = [],
   domisiliList = [],
+  isAdmin = false,
+  onEditPresensi,
+  onDeleteMember,
 }) {
   const shouldReduceMotion = useReducedMotion();
   // Filter Periode (Poin 2): Default 'ALL' (Seluruh Periode)
@@ -536,6 +541,9 @@ export default function AbsensiTable({
                       seluruh periode
                     </span>
                   </th>
+                  {isAdmin && (
+                    <th className="py-3 px-3 text-center w-32 no-print">Aksi Admin</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE5E0]/60">
@@ -596,12 +604,37 @@ export default function AbsensiTable({
                           </span>
                         </div>
                       </td>
+
+                      {isAdmin && (
+                        <td className="py-3 px-3 text-center whitespace-nowrap no-print">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => onEditPresensi && onEditPresensi(item)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E8F5F3] hover:bg-[#1D7A6F] text-[#1D7A6F] hover:text-white border border-[#C8E3DC] text-[11px] font-bold transition-colors cursor-pointer"
+                              title={`Edit presensi ${item.nama}`}
+                            >
+                              <ClipboardCheck className="w-3 h-3" />
+                              <span>Presensi</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteMember && onDeleteMember(item)}
+                              className="p-1.5 rounded-lg bg-[#FAF0ED] hover:bg-[#8A2F1B] text-[#8A2F1B] hover:text-white border border-[#E8BCB0] transition-colors cursor-pointer"
+                              title={`Hapus santri ${item.nama}`}
+                              aria-label={`Hapus santri ${item.nama}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={5 + activeMonthsList.length}
+                      colSpan={(isAdmin ? 6 : 5) + activeMonthsList.length}
                       className="py-12 text-center text-[#5C6E66] text-sm"
                     >
                       Tidak ada santri yang cocok dengan kriteria filter yang dipilih.
@@ -643,6 +676,9 @@ export default function AbsensiTable({
                   {/* Rekap H/S/I/A & % Hadir */}
                   <th className="py-3 px-3 w-28 text-center">Rekap (H/S/I/A)</th>
                   <th className="py-3 px-4 w-28 text-center">% Hadir</th>
+                  {isAdmin && (
+                    <th className="py-3 px-3 w-32 text-center no-print">Aksi Admin</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE5E0]/60">
@@ -739,12 +775,37 @@ export default function AbsensiTable({
                             <span className="text-[#5C6E66]/40 text-xs font-mono">—</span>
                           )}
                         </td>
+
+                        {isAdmin && (
+                          <td className="py-3 px-3 text-center whitespace-nowrap no-print">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => onEditPresensi && onEditPresensi(item)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E8F5F3] hover:bg-[#1D7A6F] text-[#1D7A6F] hover:text-white border border-[#C8E3DC] text-[11px] font-bold transition-colors cursor-pointer"
+                                title={`Edit presensi ${item.nama}`}
+                              >
+                                <ClipboardCheck className="w-3 h-3" />
+                                <span>Presensi</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteMember && onDeleteMember(item)}
+                                className="p-1.5 rounded-lg bg-[#FAF0ED] hover:bg-[#8A2F1B] text-[#8A2F1B] hover:text-white border border-[#E8BCB0] transition-colors cursor-pointer"
+                                title={`Hapus santri ${item.nama}`}
+                                aria-label={`Hapus santri ${item.nama}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-[#5C6E66] text-sm">
+                    <td colSpan={isAdmin ? 11 : 10} className="py-12 text-center text-[#5C6E66] text-sm">
                       Tidak ada santri yang cocok dengan kriteria filter yang dipilih.
                     </td>
                   </tr>

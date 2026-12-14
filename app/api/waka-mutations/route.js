@@ -1,0 +1,502 @@
+import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
+import { verifyServerSession, validateSameOrigin } from '@/lib/serverAuth';
+import {
+  isValidAcademicYearId,
+  normalizeAcademicYearId,
+} from '@/lib/academicYears';
+import { makeWaka1StudentKey } from '@/lib/waka1JumadalUla2026';
+import {
+  makeWaka2StudentKey,
+  slugifyMonthId,
+  upsertWaka1CustomMonth,
+  upsertWaka1StudentChange,
+  upsertWaka1TakziranOverrides,
+  upsertWaka2CustomMonth,
+  upsertWaka2PresensiOverrides,
+  upsertWaka2StudentChange,
+} from '@/lib/supabaseWaka';
+import { getWaka1Data } from '@/lib/fetchWaka1';
+import { getWaka2Absensi } from '@/lib/fetchWaka2';
+
+const VALID_TINGKAT = new Set(['MI', 'MTs', 'MA']);
+const VALID_PROGRAMS = new Set(['aliyah', 'tsanawiyah', 'mubahitsin']);
+const VALID_PRESENSI = new Set(['', 'H', 'S', 'I', 'A']);
+
+function cleanText(val, maxLen = 150) {
+  return String(val ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, maxLen);
+}
+
+function parseOptionalInt(val, min = 0, max = 365) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = parseInt(val, 10);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(min, Math.min(max, n));
+}
+
+function revalidateWakaPaths() {
+  try {
+    revalidatePath('/waka-i');
+    revalidatePath('/waka-ii');
+    revalidatePath('/waka-ii/aliyah');
+    revalidatePath('/waka-ii/tsanawiyah');
+    revalidatePath('/waka-ii/mubahitsin');
+  } catch (err) {
+    console.warn('[API /api/waka-mutations] revalidatePath warning:', err?.message);
+  }
+}
+
+export async function POST(request) {
+  try {
+    // 1. Proteksi CSRF / Same-Origin
+    if (!validateSameOrigin(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak: Permintaan lintas asal tidak diizinkan.' },
+        { status: 403 }
+      );
+    }
+
+    // 2. Guard Otorisasi Khusus Administrator (HttpOnly Signed Session Cookie)
+    const session = verifyServerSession(request);
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Akses ditolak: Hanya Administrator yang berwenang menginput atau mengubah data.',
+        },
+        { status: 403 }
+      );
+    }
+
+    // 3. Parse JSON body
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Payload permintaan bukan JSON yang valid.' },
+        { status: 400 }
+      );
+    }
+
+    const action = cleanText(body?.action, 60);
+    const tahunAjaran = normalizeAcademicYearId(body?.tahunAjaran || '');
+
+    if (!tahunAjaran || !isValidAcademicYearId(tahunAjaran)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Identitas Tahun Ajaran tidak valid atau tidak disertakan.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const updatedBy = session.username || 'MMD';
+    const nowIso = new Date().toISOString();
+
+    // =========================================================================
+    // A. WAKA I — TAMBAH SANTRI BARU
+    // =========================================================================
+    if (action === 'waka1_add_student') {
+      const tingkat = cleanText(body?.tingkat, 10);
+      const kelas = cleanText(body?.kelas, 40);
+      const nama = cleanText(body?.nama, 140);
+      const domisili = cleanText(body?.domisili, 60) || '-';
+
+      if (!VALID_TINGKAT.has(tingkat)) {
+        return NextResponse.json(
+          { success: false, error: 'Tingkat santri harus MI, MTs, atau MA.' },
+          { status: 400 }
+        );
+      }
+      if (!kelas) {
+        return NextResponse.json(
+          { success: false, error: 'Kelas santri wajib diisi (mis. 1 A, 5 B, 3).' },
+          { status: 400 }
+        );
+      }
+      if (!nama) {
+        return NextResponse.json(
+          { success: false, error: 'Nama santri wajib diisi.' },
+          { status: 400 }
+        );
+      }
+
+      const studentKey = makeWaka1StudentKey(tingkat, kelas, nama);
+      await upsertWaka1StudentChange({
+        tahun_ajaran: tahunAjaran,
+        student_key: studentKey,
+        change_type: 'add',
+        tingkat,
+        kelas,
+        nama,
+        domisili,
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Santri "${nama}" (${tingkat} ${kelas}) berhasil ditambahkan.`,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // B. WAKA I — HAPUS SANTRI
+    // =========================================================================
+    if (action === 'waka1_delete_student') {
+      const tingkat = cleanText(body?.tingkat, 10);
+      const kelas = cleanText(body?.kelas, 40);
+      const nama = cleanText(body?.nama, 140);
+      const domisili = cleanText(body?.domisili, 60) || '-';
+      const studentKey =
+        cleanText(body?.studentKey, 240) || makeWaka1StudentKey(tingkat, kelas, nama);
+
+      if (!VALID_TINGKAT.has(tingkat) || !nama || !studentKey) {
+        return NextResponse.json(
+          { success: false, error: 'Data santri yang akan dihapus tidak lengkap.' },
+          { status: 400 }
+        );
+      }
+
+      await upsertWaka1StudentChange({
+        tahun_ajaran: tahunAjaran,
+        student_key: studentKey,
+        change_type: 'delete',
+        tingkat,
+        kelas: kelas || '-',
+        nama,
+        domisili,
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Santri "${nama}" berhasil dihapus dari periode ${tahunAjaran}.`,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // C. WAKA I — TAMBAH BULAN TAKZIRAN BARU
+    // =========================================================================
+    if (action === 'waka1_add_month') {
+      const monthName = cleanText(body?.monthName, 60);
+      const shortName = cleanText(body?.shortName, 30) || monthName;
+      const monthId = cleanText(body?.monthId, 40) || slugifyMonthId(monthName);
+      const sortOrder = parseOptionalInt(body?.sortOrder, 1, 999) ?? 100;
+
+      if (!monthName || !monthId) {
+        return NextResponse.json(
+          { success: false, error: 'Nama bulan wajib diisi.' },
+          { status: 400 }
+        );
+      }
+
+      await upsertWaka1CustomMonth({
+        tahun_ajaran: tahunAjaran,
+        month_id: monthId,
+        month_name: monthName,
+        short_name: shortName,
+        sort_order: sortOrder,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Bulan "${monthName}" berhasil ditambahkan ke WAKA I.`,
+        monthId,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // D. WAKA I — INPUT / UPDATE DATA TAKZIRAN (SATUAN ATAU BATCH)
+    // =========================================================================
+    if (action === 'waka1_update_takziran') {
+      const rawEntries = Array.isArray(body?.entries) ? body.entries : [body];
+      if (rawEntries.length === 0 || rawEntries.length > 500) {
+        return NextResponse.json(
+          { success: false, error: 'Jumlah entri takziran harus antara 1 sampai 500.' },
+          { status: 400 }
+        );
+      }
+
+      // Jika menyertakan definisi bulan baru sekaligus, simpan lebih dulu
+      if (body?.monthMeta?.monthId && body?.monthMeta?.monthName) {
+        await upsertWaka1CustomMonth({
+          tahun_ajaran: tahunAjaran,
+          month_id: cleanText(body.monthMeta.monthId, 40),
+          month_name: cleanText(body.monthMeta.monthName, 60),
+          short_name:
+            cleanText(body.monthMeta.shortName, 30) ||
+            cleanText(body.monthMeta.monthName, 30),
+          sort_order: parseOptionalInt(body.monthMeta.sortOrder, 1, 999) ?? 100,
+        });
+      }
+
+      const records = [];
+      for (const item of rawEntries) {
+        const studentKey = cleanText(item?.studentKey, 240);
+        const monthId = cleanText(item?.monthId, 40);
+        if (!studentKey || !monthId) {
+          return NextResponse.json(
+            { success: false, error: 'Setiap entri wajib memiliki studentKey dan monthId.' },
+            { status: 400 }
+          );
+        }
+
+        const isTakzir = Boolean(item?.isTakzir);
+        records.push({
+          tahun_ajaran: tahunAjaran,
+          student_key: studentKey,
+          month_id: monthId,
+          is_takzir: isTakzir,
+          abstain: isTakzir ? parseOptionalInt(item?.abstain, 0, 31) : null,
+          kehadiran: isTakzir ? parseOptionalInt(item?.kehadiran, 0, 31) : null,
+          hari: isTakzir ? parseOptionalInt(item?.hari, 1, 31) : null,
+          updated_by: updatedBy,
+          updated_at: nowIso,
+        });
+      }
+
+      await upsertWaka1TakziranOverrides(records);
+      revalidateWakaPaths();
+      const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `${records.length} catatan takziran berhasil disimpan dan persentase telah diperbarui.`,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // E. WAKA II — TAMBAH SANTRI BARU
+    // =========================================================================
+    if (action === 'waka2_add_student') {
+      const programId = cleanText(body?.programId, 30).toLowerCase();
+      const nama = cleanText(body?.nama, 140);
+      const kelas = cleanText(body?.kelas, 40) || '-';
+      const domisili = cleanText(body?.domisili, 60) || '-';
+
+      if (!VALID_PROGRAMS.has(programId)) {
+        return NextResponse.json(
+          { success: false, error: 'Program WAKA II tidak valid.' },
+          { status: 400 }
+        );
+      }
+      if (!nama) {
+        return NextResponse.json(
+          { success: false, error: 'Nama santri wajib diisi.' },
+          { status: 400 }
+        );
+      }
+
+      const studentKey = makeWaka2StudentKey(nama);
+      await upsertWaka2StudentChange({
+        tahun_ajaran: tahunAjaran,
+        program_id: programId,
+        student_key: studentKey,
+        change_type: 'add',
+        nama,
+        kelas,
+        domisili,
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Santri "${nama}" berhasil ditambahkan ke program ini.`,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // F. WAKA II — HAPUS SANTRI
+    // =========================================================================
+    if (action === 'waka2_delete_student') {
+      const programId = cleanText(body?.programId, 30).toLowerCase();
+      const nama = cleanText(body?.nama, 140);
+      const kelas = cleanText(body?.kelas, 40) || '-';
+      const domisili = cleanText(body?.domisili, 60) || '-';
+      const studentKey =
+        cleanText(body?.studentKey, 200) || makeWaka2StudentKey(nama);
+
+      if (!VALID_PROGRAMS.has(programId) || !nama || !studentKey) {
+        return NextResponse.json(
+          { success: false, error: 'Data santri yang akan dihapus tidak lengkap.' },
+          { status: 400 }
+        );
+      }
+
+      await upsertWaka2StudentChange({
+        tahun_ajaran: tahunAjaran,
+        program_id: programId,
+        student_key: studentKey,
+        change_type: 'delete',
+        nama,
+        kelas,
+        domisili,
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Santri "${nama}" berhasil dihapus dan seluruh persentase kehadiran telah diperbarui.`,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // G. WAKA II — TAMBAH BULAN PRESENSI BARU
+    // =========================================================================
+    if (action === 'waka2_add_month') {
+      const programId = cleanText(body?.programId, 30).toLowerCase();
+      const monthName = cleanText(body?.monthName, 60);
+      const monthId = cleanText(body?.monthId, 60) || slugifyMonthId(monthName);
+      const pertemuanCount = parseOptionalInt(body?.pertemuanCount, 1, 10) ?? 4;
+
+      if (!VALID_PROGRAMS.has(programId) || !monthName || !monthId) {
+        return NextResponse.json(
+          { success: false, error: 'Program dan nama bulan wajib diisi.' },
+          { status: 400 }
+        );
+      }
+
+      await upsertWaka2CustomMonth({
+        tahun_ajaran: tahunAjaran,
+        program_id: programId,
+        month_id: monthId,
+        month_name: monthName,
+        pertemuan_count: pertemuanCount,
+        sort_order: parseOptionalInt(body?.sortOrder, 1, 999) ?? 100,
+      });
+
+      revalidateWakaPaths();
+      const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `Bulan "${monthName}" berhasil ditambahkan.`,
+        monthId,
+        data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // H. WAKA II — INPUT / UPDATE PRESENSI BULANAN (SATUAN ATAU BATCH)
+    // =========================================================================
+    if (action === 'waka2_update_presensi') {
+      const programId = cleanText(body?.programId, 30).toLowerCase();
+      if (!VALID_PROGRAMS.has(programId)) {
+        return NextResponse.json(
+          { success: false, error: 'Program WAKA II tidak valid.' },
+          { status: 400 }
+        );
+      }
+
+      const rawEntries = Array.isArray(body?.entries) ? body.entries : [body];
+      if (rawEntries.length === 0 || rawEntries.length > 500) {
+        return NextResponse.json(
+          { success: false, error: 'Jumlah entri presensi harus antara 1 sampai 500.' },
+          { status: 400 }
+        );
+      }
+
+      if (body?.monthMeta?.monthId && body?.monthMeta?.monthName) {
+        await upsertWaka2CustomMonth({
+          tahun_ajaran: tahunAjaran,
+          program_id: programId,
+          month_id: cleanText(body.monthMeta.monthId, 60),
+          month_name: cleanText(body.monthMeta.monthName, 60),
+          pertemuan_count: parseOptionalInt(body.monthMeta.pertemuanCount, 1, 10) ?? 4,
+          sort_order: parseOptionalInt(body.monthMeta.sortOrder, 1, 999) ?? 100,
+        });
+      }
+
+      const records = [];
+      for (const item of rawEntries) {
+        const studentKey = cleanText(item?.studentKey, 200);
+        const monthId = cleanText(item?.monthId, 60);
+        const monthName = cleanText(item?.monthName, 60) || monthId;
+        const u1 = cleanText(item?.u1, 2).toUpperCase();
+        const u2 = cleanText(item?.u2, 2).toUpperCase();
+        const u3 = cleanText(item?.u3, 2).toUpperCase();
+        const u4 = cleanText(item?.u4, 2).toUpperCase();
+        const pertemuanCount = parseOptionalInt(item?.pertemuanCount, 1, 10) ?? 4;
+
+        if (!studentKey || !monthId) {
+          return NextResponse.json(
+            { success: false, error: 'Setiap entri wajib memiliki studentKey dan monthId.' },
+            { status: 400 }
+          );
+        }
+        if (
+          !VALID_PRESENSI.has(u1) ||
+          !VALID_PRESENSI.has(u2) ||
+          !VALID_PRESENSI.has(u3) ||
+          !VALID_PRESENSI.has(u4)
+        ) {
+          return NextResponse.json(
+            { success: false, error: 'Kode presensi Usbu hanya boleh H, S, I, A, atau kosong.' },
+            { status: 400 }
+          );
+        }
+
+        records.push({
+          tahun_ajaran: tahunAjaran,
+          program_id: programId,
+          student_key: studentKey,
+          month_id: monthId,
+          month_name: monthName,
+          u1,
+          u2,
+          u3,
+          u4,
+          pertemuan_count: pertemuanCount,
+          updated_by: updatedBy,
+          updated_at: nowIso,
+        });
+      }
+
+      await upsertWaka2PresensiOverrides(records);
+      revalidateWakaPaths();
+      const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      return NextResponse.json({
+        success: true,
+        message: `${records.length} catatan presensi berhasil disimpan dan seluruh persentase kehadiran telah diperbarui.`,
+        data: updatedData,
+      });
+    }
+
+    return NextResponse.json(
+      { success: false, error: `Aksi "${action}" tidak dikenali.` },
+      { status: 400 }
+    );
+  } catch (err) {
+    console.error('[API /api/waka-mutations POST] error:', err);
+    return NextResponse.json(
+      {
+        success: false,
+        error: err?.message || 'Terjadi kesalahan server saat menyimpan data.',
+      },
+      { status: 500 }
+    );
+  }
+}
