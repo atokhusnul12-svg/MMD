@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { getWaka1Data } from '@/lib/fetchWaka1';
+import { getCachedWaka1Data } from '@/lib/cachedData';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 import Waka1Client from '@/components/waka1/Waka1Client';
 import Waka1Skeleton from '@/components/waka1/Waka1Skeleton';
@@ -17,7 +17,7 @@ async function Waka1Content({ searchParamsPromise }) {
   let initialData = null;
   let serverError = null;
   try {
-    initialData = await getWaka1Data({ revalidate: 60, tahunAjaran });
+    initialData = await getCachedWaka1Data(tahunAjaran);
   } catch (err) {
     console.error(`Error fetching initial WAKA I data (${tahunAjaran}):`, err);
     serverError = err?.message || 'Gagal memuat data WAKA I dari Google Sheets.';

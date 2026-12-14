@@ -9,7 +9,7 @@ import ProgramCards from '@/components/waka2/ProgramCards';
 import AdminButton from '@/components/AdminButton';
 import PageLoading from '@/components/ui/PageLoading';
 import { getAllProgramSlugs, getWaka2ProgramsForYear } from '@/lib/waka2Config';
-import { getWaka2Absensi } from '@/lib/fetchWaka2';
+import { getCachedWaka2Absensi } from '@/lib/cachedData';
 import { getDataLinksForYear } from '@/lib/dataLinks';
 import {
   extractAcademicYearFromSearchParams,
@@ -34,7 +34,7 @@ async function Waka2Content({ searchParamsPromise }) {
   await Promise.all(
     slugs.map(async (slug) => {
       try {
-        const res = await getWaka2Absensi(slug, { revalidate: 60, tahunAjaran });
+        const res = await getCachedWaka2Absensi(slug, tahunAjaran);
         if (res && res.summary) {
           programStats[slug] = {
             ...res.summary,

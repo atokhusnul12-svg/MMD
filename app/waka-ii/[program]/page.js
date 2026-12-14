@@ -5,7 +5,7 @@ import {
   getProgramConfigForYear,
   getAllProgramSlugs,
 } from '@/lib/waka2Config';
-import { getWaka2Absensi } from '@/lib/fetchWaka2';
+import { getCachedWaka2Absensi } from '@/lib/cachedData';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 import ProgramDetailSkeleton from '@/components/waka2/ProgramDetailSkeleton';
 
@@ -47,7 +47,7 @@ async function ProgramDetailContent({ programPromise, searchParamsPromise }) {
   let serverError = null;
 
   try {
-    absensiData = await getWaka2Absensi(config.id, { revalidate: 60, tahunAjaran });
+    absensiData = await getCachedWaka2Absensi(config.id, tahunAjaran);
   } catch (err) {
     console.error(`Gagal memuat absensi server untuk program ${config.id} (${tahunAjaran}):`, err);
     serverError =

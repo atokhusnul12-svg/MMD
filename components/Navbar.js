@@ -126,6 +126,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={withYear(item.href)}
+                  prefetch={item.href === '/database-santri' ? false : undefined}
                   title={
                     item.adminOnly
                       ? 'Halaman Keuangan (Khusus Admin)'

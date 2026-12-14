@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getInitialServerData } from '@/lib/serverFetch';
+import { getCachedInitialServerData } from '@/lib/cachedData';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 import DashboardClient from '@/app/DashboardClient';
 import PageLoading from '@/components/ui/PageLoading';
@@ -13,7 +13,7 @@ export const metadata = {
 async function Waka3Content({ searchParamsPromise }) {
   const sp = await searchParamsPromise;
   const tahunAjaran = extractAcademicYearFromSearchParams(sp);
-  const initialData = await getInitialServerData({ tahunAjaran, revalidate: 60 });
+  const initialData = await getCachedInitialServerData(tahunAjaran);
 
   return (
     <DashboardClient

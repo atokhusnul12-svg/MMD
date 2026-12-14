@@ -2,15 +2,11 @@
 
 import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
- * ScrollProgressBar
- * Garis indikator progres baca ultra-tipis (2.5px) di tepi paling atas layar
- * yang digerakkan mulus oleh GSAP ScrollTrigger (scrub) mengikuti Lenis.
+ * ScrollProgressBar (Ultra-Lightweight Passive Scroll + GPU transform)
+ * Garis indikator progres baca tipis (2.5px) di tepi paling atas layar
+ * tanpa membebani GSAP ScrollTrigger.refresh() saat berpindah halaman.
  */
 export default function ScrollProgressBar() {
   const barRef = useRef(null);
@@ -25,30 +21,30 @@ export default function ScrollProgressBar() {
       return undefined;
     }
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        barRef.current,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.2,
-          },
-        }
-      );
-    });
+    let rafId = null;
 
-    const refreshTimer = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 450);
+    const updateProgress = () => {
+      rafId = null;
+      if (!barRef.current) return;
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      barRef.current.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
-      window.clearTimeout(refreshTimer);
-      ctx.revert();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [pathname]);
 

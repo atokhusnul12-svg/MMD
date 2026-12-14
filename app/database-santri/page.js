@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { getDatabaseSantriData } from '@/lib/fetchDatabaseSantri';
+import { getCachedDatabaseSantriData } from '@/lib/cachedData';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 import DatabaseSantriClient from '@/components/database-santri/DatabaseSantriClient';
 import PageLoading from '@/components/ui/PageLoading';
@@ -17,7 +17,7 @@ async function DatabaseSantriContent({ searchParamsPromise }) {
   let initialData = null;
   let serverError = null;
   try {
-    initialData = await getDatabaseSantriData({ tahunAjaran, revalidate: 60 });
+    initialData = await getCachedDatabaseSantriData(tahunAjaran);
   } catch (err) {
     console.error(`Error loading Database Santri (${tahunAjaran}):`, err);
     serverError = err?.message || 'Gagal memuat Database Santri.';

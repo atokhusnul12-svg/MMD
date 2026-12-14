@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { getDataLinksForYear } from '@/lib/dataLinks';
 import { verifyServerSession, validateSameOrigin } from '@/lib/serverAuth';
 import {
@@ -682,11 +682,15 @@ export async function POST(request) {
       );
     }
 
-    // Invalidate Next.js server cache for related pages
+    // Invalidate Next.js server cache & 'use cache' tags for related pages
     try {
+      revalidateTag('waka-mutations', { expire: 0 });
       revalidatePath('/anggota');
       revalidatePath('/bahsu');
       revalidatePath('/waka-iii');
+      revalidatePath('/kalender-mmd');
+      revalidatePath('/kalender');
+      revalidatePath('/database-santri');
     } catch (revalErr) {
       console.warn('[API /api/sheets POST] revalidatePath warning:', revalErr);
     }
