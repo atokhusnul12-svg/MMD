@@ -73,7 +73,7 @@ function sanitizeSpreadsheetCell(val) {
 }
 
 const ACTIVE_APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbwgPIXDzEMJAyzbnp2mTnOhaIuVIhFGOKnY5DQVSV_ZA1IeRaOV0iYT6-4zITbTijvc/exec';
+  'https://script.google.com/macros/s/AKfycbw1gt4iIJa6yoX3wfxuwNL5yKGO3z1nTXdfNCzUBFesKxMvgtIwxpkWI6jgwl8GN6qW/exec';
 
 const DEFAULT_SHEETS_SECRET_TOKEN =
   'waka3_sec_8f92e4c107b36a1829e5d41f0bc98a3e72154d89601f3bc8a7e492015c7e14ab';
