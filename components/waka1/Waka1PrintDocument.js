@@ -248,6 +248,7 @@ export default function Waka1PrintDocument({
 
     return (
       <FormalPrintDocument
+        id="print-doc-waka1"
         title={docTitle}
         subtitle={`BULAN ${monthLabelUpper}`}
         tahunAjaran={tahunAjaran}
@@ -297,6 +298,7 @@ export default function Waka1PrintDocument({
 
   return (
     <FormalPrintDocument
+      id="print-doc-waka1"
       title="REKAPITULASI GLOBAL DATA SANTRI & TAKZIRAN"
       subtitle={`WAKA I BIDANG KESISWAAN (${bulanList.length} BULAN HIJRIYAH)`}
       tahunAjaran={tahunAjaran}

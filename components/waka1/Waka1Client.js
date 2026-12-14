@@ -18,6 +18,7 @@ import PeriodEmptyState from '@/components/PeriodEmptyState';
 import AdminButton from '@/components/AdminButton';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
+import { exportFormalDocumentToWord } from '@/lib/exportWordDoc';
 
 export default function Waka1Client({
   tahunAjaran,
@@ -35,6 +36,7 @@ export default function Waka1Client({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [isExportingWord, setIsExportingWord] = useState(false);
   const defaultMonthId =
     data?.bulanList?.[data.bulanList.length - 1]?.id || 'jula';
   const [printConfig, setPrintConfig] = useState({
@@ -64,6 +66,48 @@ export default function Waka1Client({
       window.setTimeout(() => {
         window.print();
       }, 120);
+    }
+  };
+
+  const handleConfirmWord = async () => {
+    setIsExportingWord(true);
+    try {
+      const monthObj = (data?.bulanList || []).find((b) => b.id === printConfig.monthId);
+      const tingkatPart = printConfig.tingkat !== 'ALL' ? `_${printConfig.tingkat}` : '';
+      let fileName = `WAKA_I_Global_${activeYearId}`;
+      let documentTitle = `Rekapitulasi Global WAKA I (${activeYearId})`;
+      if (printConfig.mode === 'month' && monthObj) {
+        const fmtTag =
+          printConfig.monthFormat === 'absen'
+            ? 'Absen'
+            : printConfig.monthFormat === 'both'
+            ? 'Data_dan_Absen'
+            : 'Data_Takziran';
+        fileName = `WAKA_I_${fmtTag}_${monthObj.name}${tingkatPart}_${activeYearId}`;
+        documentTitle = `WAKA I ${fmtTag.replace(/_/g, ' ')} Bulan ${monthObj.name} (${activeYearId})`;
+      } else {
+        const scopeTag =
+          printConfig.globalScope === 'khusus_only'
+            ? 'Perhatian_Khusus'
+            : printConfig.globalScope === 'all_students'
+            ? 'Seluruh_Santri'
+            : 'Kena_Takziran';
+        fileName = `WAKA_I_Global_${scopeTag}${tingkatPart}_${activeYearId}`;
+      }
+
+      await exportFormalDocumentToWord({
+        documentId: 'print-doc-waka1',
+        fileName,
+        documentTitle,
+      });
+      setIsPrintModalOpen(false);
+    } catch (err) {
+      console.error('Ekspor Word WAKA I gagal:', err);
+      if (typeof window !== 'undefined') {
+        window.alert(err?.message || 'Gagal menyiapkan dokumen Word (.doc).');
+      }
+    } finally {
+      setIsExportingWord(false);
     }
   };
 
@@ -202,11 +246,13 @@ export default function Waka1Client({
         )}
       </div>
 
-      {/* Modal Opsi Cetak Resmi WAKA I (Global / Pilih Bulan) */}
+      {/* Modal Opsi Cetak Resmi WAKA I (Global / Pilih Bulan • Word / PDF) */}
       <Waka1PrintModal
         isOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
         onConfirmPrint={handleConfirmPrint}
+        onConfirmWord={handleConfirmWord}
+        isExportingWord={isExportingWord}
         printConfig={printConfig}
         onChangeConfig={setPrintConfig}
         bulanList={bulanList}

@@ -15,6 +15,7 @@ export default function KalenderPrintDocument({
 
   return (
     <FormalPrintDocument
+      id="print-doc-kalender"
       title="KALENDER KERJA MAJLIS MUSYAWAROH DARUSSALAM (MMD)"
       subtitle="MADRASAH ISLAMIYAH DARUSSALAMAH"
       tahunAjaran={tahunAjaran}

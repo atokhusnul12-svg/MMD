@@ -8,8 +8,9 @@ import { getAnggotaData, getBahsuData } from '@/lib/fetchCSV';
 import { DEFAULT_ACADEMIC_YEAR_ID, getAcademicYear } from '@/lib/academicYears';
 import AnggotaTable from '@/components/AnggotaTable';
 import AdminButton from '@/components/AdminButton';
+import PrintExportMenu from '@/components/PrintExportMenu';
 import { useAcademicYear } from '@/components/AcademicYearContext';
-import { RefreshCw, AlertCircle, ArrowLeft, Printer, Info } from 'lucide-react';
+import { RefreshCw, AlertCircle, ArrowLeft, Info } from 'lucide-react';
 
 const SYNC_INTERVAL_MS = 180_000;
 const REFOCUS_COOLDOWN_MS = 60_000;
@@ -130,17 +131,13 @@ export default function AnggotaClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
-          <button
-            onClick={() => {
-              if (typeof window !== 'undefined') window.print();
-            }}
+          <PrintExportMenu
+            label="Cetak / Simpan"
             disabled={!data || data?.anggota?.length === 0}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 shadow-xs cursor-pointer"
-            title="Cetak Laporan Data Anggota atau Simpan sebagai PDF"
-          >
-            <Printer className="w-4 h-4 text-[#1D7A6F]" />
-            <span>Cetak Laporan</span>
-          </button>
+            documentId="print-doc-anggota"
+            fileName={`Data_Anggota_LBM_${activeYearId}`}
+            documentTitle={`Data Anggota LBM (${activeYearId})`}
+          />
           <button
             onClick={handleManualRefresh}
             disabled={spinning}

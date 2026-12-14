@@ -33,6 +33,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
+import PrintExportMenu from '@/components/PrintExportMenu';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
@@ -236,6 +237,7 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
     <>
       {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
       <FormalPrintDocument
+        id="print-doc-waka3"
         title="LAPORAN EKSEKUTIF ADMINISTRASI WAKA III"
         subtitle="LEMBAGA BAHTSUL MASAIL (LBM) DARUSSALAMAH"
         tahunAjaran={activeYearId}
@@ -378,16 +380,14 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
           </div>
 
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Tombol Cetak Laporan */}
-            <button
-              onClick={handlePrint}
+            {/* Tombol Cetak / Simpan Word & PDF */}
+            <PrintExportMenu
+              label="Cetak / Simpan"
               disabled={loading || isRefreshing}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 shadow-2xs cursor-pointer"
-              title="Cetak Laporan Eksekutif Administrasi WAKA III atau Simpan sebagai PDF"
-            >
-              <Printer className="w-4 h-4 text-[#1D7A6F]" />
-              <span>Cetak Laporan</span>
-            </button>
+              documentId="print-doc-waka3"
+              fileName={`Laporan_WAKA_III_${activeYearId}`}
+              documentTitle={`Laporan Administrasi WAKA III (${activeYearId})`}
+            />
             <button
               onClick={() => loadData(true)}
               disabled={loading || isRefreshing}

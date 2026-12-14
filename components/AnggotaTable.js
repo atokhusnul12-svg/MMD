@@ -106,6 +106,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
     <div className="space-y-4">
       {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
       <FormalPrintDocument
+        id="print-doc-anggota"
         title="DATA ANGGOTA LEMBAGA BAHTSUL MASAIL (LBM)"
         subtitle="WAKA III MAJLIS MUSYAWAROH DARUSSALAM"
         tahunAjaran={tahunAjaran}

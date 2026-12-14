@@ -70,6 +70,7 @@ export default function Waka2PrintDocument({
 
     return (
       <FormalPrintDocument
+        id="print-doc-waka2"
         title={docTitle}
         subtitle={`BULAN ${selectedMonthObj.name.toUpperCase()}`}
         tahunAjaran={tahunAjaran}
@@ -184,6 +185,7 @@ export default function Waka2PrintDocument({
   // =========================================================================
   return (
     <FormalPrintDocument
+      id="print-doc-waka2"
       title={`REKAPITULASI PRESENSI ${program.name.toUpperCase()}`}
       subtitle={`WAKA II BIDANG PENGEMBANGAN (${availableMonths.length} BULAN TERDATA)`}
       tahunAjaran={tahunAjaran}

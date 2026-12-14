@@ -20,6 +20,7 @@ import AdminButton from '@/components/AdminButton';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
 import { smartScrollTo } from '@/lib/scrollTo';
+import { exportFormalDocumentToWord } from '@/lib/exportWordDoc';
 
 export default function ProgramDetailClient({
   tahunAjaran,
@@ -42,6 +43,7 @@ export default function ProgramDetailClient({
   const error = serverError;
   const data = initialData;
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [isExportingWord, setIsExportingWord] = useState(false);
   const defaultMonthId =
     data?.availableMonths?.[data.availableMonths.length - 1]?.id || '';
   const [printConfig, setPrintConfig] = useState({
@@ -74,6 +76,34 @@ export default function ProgramDetailClient({
       window.setTimeout(() => {
         window.print();
       }, 120);
+    }
+  };
+
+  const handleConfirmWord = async () => {
+    setIsExportingWord(true);
+    try {
+      const monthObj = (data?.availableMonths || []).find((m) => m.id === printConfig.monthId);
+      const kelasPart = printConfig.kelas !== 'ALL' ? `_Kelas_${printConfig.kelas}` : '';
+      let fileName = `WAKA_II_${program.name}_Global${kelasPart}_${activeYearId}`;
+      let documentTitle = `Rekapitulasi Presensi ${program.name} (${activeYearId})`;
+      if (printConfig.mode === 'month' && monthObj) {
+        const fmtTag = printConfig.monthFormat === 'blanko' ? 'Blanko_Absensi' : 'Presensi';
+        fileName = `WAKA_II_${program.name}_${fmtTag}_${monthObj.name}${kelasPart}_${activeYearId}`;
+        documentTitle = `${fmtTag.replace(/_/g, ' ')} ${program.name} Bulan ${monthObj.name} (${activeYearId})`;
+      }
+      await exportFormalDocumentToWord({
+        documentId: 'print-doc-waka2',
+        fileName,
+        documentTitle,
+      });
+      setIsPrintModalOpen(false);
+    } catch (err) {
+      console.error('Ekspor Word WAKA II gagal:', err);
+      if (typeof window !== 'undefined') {
+        window.alert(err?.message || 'Gagal menyiapkan dokumen Word (.doc).');
+      }
+    } finally {
+      setIsExportingWord(false);
     }
   };
 
@@ -254,11 +284,13 @@ export default function ProgramDetailClient({
         </div>
       </div>
 
-      {/* Modal Opsi Cetak Resmi WAKA II (Global / Per Bulan / Blanko) */}
+      {/* Modal Opsi Cetak Resmi WAKA II (Global / Per Bulan / Blanko • Word / PDF) */}
       <Waka2PrintModal
         isOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
         onConfirmPrint={handleConfirmPrint}
+        onConfirmWord={handleConfirmWord}
+        isExportingWord={isExportingWord}
         printConfig={printConfig}
         onChangeConfig={setPrintConfig}
         programName={program.name}

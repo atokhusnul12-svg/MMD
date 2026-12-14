@@ -13,6 +13,7 @@ import { getAcademicYear } from '@/lib/academicYears';
  * Kop Surat & Footer muncul otomatis di setiap halaman F4 tanpa menimpa isi.
  */
 export function FormalPrintDocument({
+  id,
   title,
   subtitle,
   tahunAjaran,
@@ -43,7 +44,7 @@ export function FormalPrintDocument({
   }, []);
 
   return (
-    <div className="print-only print-doc-root">
+    <div id={id} className="print-only print-doc-root">
       <table className="print-doc-shell">
         <thead>
           <tr>

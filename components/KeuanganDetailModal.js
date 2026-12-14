@@ -25,6 +25,7 @@ import { getDataLinksForYear } from '@/lib/dataLinks';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '@/lib/academicYears';
 import { formatRupiah, fetchDetailSheetData } from '@/lib/fetchCSV';
 import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
+import PrintExportMenu from '@/components/PrintExportMenu';
 
 // Varian animasi modal container
 const modalVariants = {
@@ -284,6 +285,7 @@ export default function KeuanganDetailModal({
     <>
       {/* DOKUMEN CETAK RESMI RINCIAN KEUANGAN F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
       <FormalPrintDocument
+        id="print-doc-keuangan-modal"
         title={`RINCIAN ANGGARAN & REALISASI — ${String(displayTitle || '').toUpperCase()}`}
         subtitle={sheetData?.title || 'BENDAHARA MAJLIS MUSYAWAROH DARUSSALAM (MMD)'}
         tahunAjaran={tahunAjaran}
@@ -387,15 +389,13 @@ export default function KeuanganDetailModal({
           <div className="relative px-4 sm:px-6 pt-5 sm:pt-6 pb-4 sm:pb-5 bg-[#FAF6EF]/60 border-b border-[#DCE5E0] shrink-0">
             {/* Tombol Aksi di Sudut Kanan Atas */}
             <div className="absolute top-4 right-4 flex items-center gap-1.5 no-print">
-              <button
-                type="button"
-                onClick={handlePrintModal}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FAF6EF] text-[#26332E] hover:text-[#1D7A6F] border border-[#DCE5E0] text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
-                title="Cetak Rincian Keuangan"
-              >
-                <Printer className="w-3.5 h-3.5 text-[#1D7A6F]" />
-                <span className="hidden sm:inline">Cetak</span>
-              </button>
+              <PrintExportMenu
+                label="Cetak"
+                compact
+                documentId="print-doc-keuangan-modal"
+                fileName={`Rincian_Keuangan_${displayTitle}_${tahunAjaran}`}
+                documentTitle={`Rincian Keuangan ${displayTitle} (${tahunAjaran})`}
+              />
               <button
                 type="button"
                 onClick={onClose}

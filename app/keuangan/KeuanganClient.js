@@ -29,6 +29,7 @@ import KeuanganAccessDenied from '@/components/KeuanganAccessDenied';
 import AdminButton from '@/components/AdminButton';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
+import PrintExportMenu from '@/components/PrintExportMenu';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
@@ -141,6 +142,7 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
       {/* DOKUMEN CETAK RESMI KEUANGAN F4 PORTRAIT • BOOK ANTIQUA (Hanya saat modal rincian tertutup) */}
       {!isEmptyPeriod && !effectiveDetailItem && (
         <FormalPrintDocument
+          id="print-doc-keuangan-main"
           title="LAPORAN RINGKASAN KEUANGAN RAB & LPJ"
           subtitle="BENDAHARA MAJLIS MUSYAWAROH DARUSSALAM (MMD)"
           tahunAjaran={activeYearId}
@@ -263,17 +265,13 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <button
-            onClick={() => {
-              if (typeof window !== 'undefined') window.print();
-            }}
+          <PrintExportMenu
+            label="Cetak / Simpan"
             disabled={isEmptyPeriod}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
-            title="Cetak Laporan Keuangan atau Simpan sebagai PDF"
-          >
-            <Printer className="w-4 h-4 text-[#1D7A6F]" />
-            <span>Cetak Laporan</span>
-          </button>
+            documentId="print-doc-keuangan-main"
+            fileName={`Laporan_Keuangan_MMD_${activeYearId}`}
+            documentTitle={`Laporan Ringkasan Keuangan MMD (${activeYearId})`}
+          />
           <button
             onClick={handleManualRefresh}
             disabled={spinning}

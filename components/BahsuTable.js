@@ -107,6 +107,7 @@ export default function BahsuTable({
         <>
       {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
       <FormalPrintDocument
+        id="print-doc-bahsu"
         title="JADWAL PEMBERANGKATAN & DELEGASI BAHTSUL MASAIL"
         subtitle="LEMBAGA BAHTSUL MASAIL (LBM) WAKA III"
         tahunAjaran={tahunAjaran}

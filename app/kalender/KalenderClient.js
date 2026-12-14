@@ -9,7 +9,8 @@ import { getKalenderData } from '@/lib/fetchCSV';
 import KalenderView from '@/components/KalenderView';
 import KalenderPrintDocument from '@/components/KalenderPrintDocument';
 import AdminButton from '@/components/AdminButton';
-import { RefreshCw, AlertCircle, ArrowLeft, Printer } from 'lucide-react';
+import PrintExportMenu from '@/components/PrintExportMenu';
+import { RefreshCw, AlertCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
@@ -88,18 +89,13 @@ export default function KalenderClient({ tahunAjaran, initialData, serverError =
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined') window.print();
-              }}
+            <PrintExportMenu
+              label="Cetak / Simpan"
               disabled={!data?.allActivities?.length}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
-              title="Cetak Jadwal Kalender Kerja (F4)"
-            >
-              <Printer className="w-4 h-4 text-[#1D7A6F]" />
-              <span>Cetak Kalender</span>
-            </button>
+              documentId="print-doc-kalender"
+              fileName={`Kalender_Kerja_MMD_${activeYearId}`}
+              documentTitle={`Kalender Kerja MMD (${activeYearId})`}
+            />
             <button
               onClick={handleManualRefresh}
               disabled={spinning}

@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useMemo } from 'react';
-import { X, Printer, FileText, Calendar, Layers, CheckCircle2 } from 'lucide-react';
+import { X, Printer, FileText, Calendar, Layers, FileDown, Loader2 } from 'lucide-react';
 
 export default function Waka2PrintModal({
   isOpen,
   onClose,
   onConfirmPrint,
+  onConfirmWord,
+  isExportingWord = false,
   printConfig,
   onChangeConfig,
   programName,
@@ -232,22 +234,35 @@ export default function Waka2PrintModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-[#DCE5E0] bg-[#FAF6EF]/40 flex items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-[#DCE5E0] bg-[#FAF6EF]/40 flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-[#DCE5E0] bg-white text-xs font-semibold text-[#5C6E66] hover:bg-[#F7F5EF] cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-[#DCE5E0] bg-white text-xs font-semibold text-[#5C6E66] hover:bg-[#F7F5EF] cursor-pointer"
           >
             Batal
           </button>
           <button
             type="button"
-            onClick={onConfirmPrint}
-            disabled={previewCount === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1D7A6F] hover:bg-[#155D54] disabled:opacity-50 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+            onClick={onConfirmWord}
+            disabled={previewCount === 0 || isExportingWord}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D4E89] hover:bg-[#163B68] disabled:opacity-50 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
           >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Cetak / Simpan PDF (F4)</span>
+            {isExportingWord ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileDown className="w-4 h-4" />
+            )}
+            <span>{isExportingWord ? 'Menyiapkan Word...' : 'Simpan Word (.doc)'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onConfirmPrint}
+            disabled={previewCount === 0 || isExportingWord}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D7A6F] hover:bg-[#155D54] disabled:opacity-50 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Cetak / Simpan PDF</span>
           </button>
         </div>
       </div>

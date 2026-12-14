@@ -8,10 +8,11 @@ import { getAcademicYear } from '@/lib/academicYears';
 import { getBahsuData, getAnggotaData, parseStatusKeberangkatan } from '@/lib/fetchCSV';
 import BahsuTable from '@/components/BahsuTable';
 import AdminButton from '@/components/AdminButton';
+import PrintExportMenu from '@/components/PrintExportMenu';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { useAuth } from '@/lib/auth';
-import { RefreshCw, AlertCircle, ArrowLeft, Printer, Plus } from 'lucide-react';
+import { RefreshCw, AlertCircle, ArrowLeft, Plus } from 'lucide-react';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
 export default function BahsuClient({
@@ -282,17 +283,13 @@ export default function BahsuClient({
               <span>Tambah Agenda ({yearMeta.name})</span>
             </button>
           )}
-          <button
-            onClick={() => {
-              if (typeof window !== 'undefined') window.print();
-            }}
+          <PrintExportMenu
+            label="Cetak / Simpan"
             disabled={!data || data?.events?.length === 0}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 shadow-xs cursor-pointer"
-            title="Cetak Laporan Bahtsul Masail atau Simpan sebagai PDF"
-          >
-            <Printer className="w-4 h-4 text-[#1D7A6F]" />
-            <span>Cetak Laporan</span>
-          </button>
+            documentId="print-doc-bahsu"
+            fileName={`Jadwal_Bahtsul_Masail_${activeYearId}`}
+            documentTitle={`Jadwal & Delegasi Bahtsul Masail (${activeYearId})`}
+          />
           <button
             onClick={handleManualRefresh}
             disabled={spinning}
