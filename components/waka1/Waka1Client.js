@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import Waka1SummaryCards from './Waka1SummaryCards';
+import Waka1TakziranCharts from './Waka1TakziranCharts';
 import Waka1Table from './Waka1Table';
 import Waka1Aggregations from './Waka1Aggregations';
 import Waka1PrintModal from './Waka1PrintModal';
@@ -24,6 +25,7 @@ import { useAcademicYear } from '@/components/AcademicYearContext';
 import { useAuth } from '@/lib/auth';
 import { getAcademicYear } from '@/lib/academicYears';
 import { exportFormalDocumentToWord } from '@/lib/exportWordDoc';
+import { smartScrollTo } from '@/lib/scrollTo';
 
 export default function Waka1Client({
   tahunAjaran,
@@ -46,6 +48,7 @@ export default function Waka1Client({
   const error = serverError;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [tableFilterRequest, setTableFilterRequest] = useState(null);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isExportingWord, setIsExportingWord] = useState(false);
   const [adminModalState, setAdminModalState] = useState({
@@ -117,6 +120,30 @@ export default function Waka1Client({
       router.refresh();
       setIsRefreshing(false);
     });
+  };
+
+  const handleChartFilterByKelas = ({ tingkat, kelas, bulanId }) => {
+    setStatusFilter('TAKZIR');
+    setTableFilterRequest({
+      nonce: Date.now(),
+      tingkat: tingkat || 'ALL',
+      kelas: kelas || 'ALL',
+      domisili: 'ALL',
+      bulanId: bulanId || 'ALL',
+    });
+    smartScrollTo('waka1-table-top', { force: true });
+  };
+
+  const handleChartFilterByDomisili = ({ domisili, tingkat, bulanId }) => {
+    setStatusFilter('TAKZIR');
+    setTableFilterRequest({
+      nonce: Date.now(),
+      tingkat: tingkat || 'ALL',
+      kelas: 'ALL',
+      domisili: domisili || 'ALL',
+      bulanId: bulanId || 'ALL',
+    });
+    smartScrollTo('waka1-table-top', { force: true });
   };
 
   const handleOpenPrintModal = () => {
@@ -354,6 +381,14 @@ export default function Waka1Client({
               onSelectStatusFilter={setStatusFilter}
             />
 
+            {/* Diagram Interaktif: Persentase Takziran per Kelas & Domisili */}
+            <Waka1TakziranCharts
+              students={data?.students || []}
+              bulanList={bulanList}
+              onFilterByKelas={handleChartFilterByKelas}
+              onFilterByDomisili={handleChartFilterByDomisili}
+            />
+
             {/* Tabel Data Utama Siswa & Pelanggaran */}
             <Waka1Table
               students={data?.students || []}
@@ -363,6 +398,7 @@ export default function Waka1Client({
               sourceUrl={data?.sourceUrl}
               statusFilter={statusFilter}
               onSelectStatusFilter={setStatusFilter}
+              externalFilterRequest={tableFilterRequest}
               isAdmin={Boolean(isLoaded && isAdmin)}
               onEditTakziran={(student) =>
                 setAdminModalState({

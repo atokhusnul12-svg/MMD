@@ -29,6 +29,7 @@ export default function Waka1Table({
   isAdmin = false,
   onEditTakziran,
   onDeleteStudent,
+  externalFilterRequest = null,
 }) {
   const [selectedTingkat, setSelectedTingkat] = useState('ALL');
   const [selectedBulan, setSelectedBulan] = useState('ALL');
@@ -36,6 +37,18 @@ export default function Waka1Table({
   const [selectedKelas, setSelectedKelas] = useState('ALL');
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Sinkronisasi permintaan filter dari klik Diagram Kelas / Domisili (React 19 pattern)
+  const [prevExtNonce, setPrevExtNonce] = useState(null);
+  if (externalFilterRequest && externalFilterRequest.nonce !== prevExtNonce) {
+    setPrevExtNonce(externalFilterRequest.nonce);
+    setSelectedTingkat(externalFilterRequest.tingkat || 'ALL');
+    setSelectedKelas(externalFilterRequest.kelas || 'ALL');
+    setSelectedDomisili(externalFilterRequest.domisili || 'ALL');
+    setSelectedBulan(externalFilterRequest.bulanId || 'ALL');
+    setSearch('');
+    setCurrentPage(1);
+  }
 
   // Helper untuk memisahkan kelas dan domisili jika menempel di data sumber (misal: "MTs 1 APPDS" -> "MTs 1 A", "PPDS")
   const parseClassAndDomisili = (rawKelas, rawDomisili) => {
