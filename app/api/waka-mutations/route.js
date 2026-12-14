@@ -7,8 +7,11 @@ import {
 } from '@/lib/academicYears';
 import { makeWaka1StudentKey } from '@/lib/waka1JumadalUla2026';
 import {
+  fetchAnggotaLbmChanges,
+  makeAnggotaLbmKey,
   makeWaka2StudentKey,
   slugifyMonthId,
+  upsertAnggotaLbmChange,
   upsertWaka1CustomMonth,
   upsertWaka1StudentChange,
   upsertWaka1TakziranOverrides,
@@ -18,6 +21,13 @@ import {
 } from '@/lib/supabaseWaka';
 import { getWaka1Data } from '@/lib/fetchWaka1';
 import { getWaka2Absensi } from '@/lib/fetchWaka2';
+import { getAnggotaServerData } from '@/lib/sheets';
+
+const ACTIVE_WAKA3_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwgPIXDzEMJAyzbnp2mTnOhaIuVIhFGOKnY5DQVSV_ZA1IeRaOV0iYT6-4zITbTijvc/exec';
+
+const DEFAULT_WAKA3_SHEETS_TOKEN =
+  'waka3_sec_8f92e4c107b36a1829e5d41f0bc98a3e72154d89601f3bc8a7e492015c7e14ab';
 
 const VALID_TINGKAT = new Set(['MI', 'MTs', 'MA']);
 const VALID_PROGRAMS = new Set(['aliyah', 'tsanawiyah', 'mubahitsin']);
@@ -30,6 +40,14 @@ function cleanText(val, maxLen = 150) {
     .slice(0, maxLen);
 }
 
+function sanitizeSheetFormula(val) {
+  const str = String(val ?? '').trim();
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
 function parseOptionalInt(val, min = 0, max = 365) {
   if (val === null || val === undefined || val === '') return null;
   const n = parseInt(val, 10);
@@ -39,13 +57,104 @@ function parseOptionalInt(val, min = 0, max = 365) {
 
 function revalidateWakaPaths() {
   try {
+    revalidatePath('/');
     revalidatePath('/waka-i');
     revalidatePath('/waka-ii');
     revalidatePath('/waka-ii/aliyah');
     revalidatePath('/waka-ii/tsanawiyah');
     revalidatePath('/waka-ii/mubahitsin');
+    revalidatePath('/waka-iii');
+    revalidatePath('/anggota');
+    revalidatePath('/bahsu');
   } catch (err) {
     console.warn('[API /api/waka-mutations] revalidatePath warning:', err?.message);
+  }
+}
+
+/**
+ * Best-effort dual-write Anggota LBM ke Google Apps Script WAKA III (Tab PERKEMBANGAN).
+ * Jika Apps Script belum di-update ke versi v3.1.0+ yang mendukung `upsertAnggotaLbm`,
+ * fungsi ini mengembalikan `{ synced: false }` tanpa menggagalkan penyimpanan utama di Supabase.
+ */
+async function trySyncAnggotaLbmToSheets(actionName, memberPayload) {
+  try {
+    const scriptUrl = (
+      process.env.GOOGLE_SHEETS_SCRIPT_URL ||
+      process.env.GOOGLE_APPS_SCRIPT_URL ||
+      ACTIVE_WAKA3_APPS_SCRIPT_URL
+    ).trim();
+    const token = (
+      process.env.SHEETS_API_SECRET_TOKEN || DEFAULT_WAKA3_SHEETS_TOKEN
+    ).trim();
+
+    if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com')) {
+      return { synced: false, reason: 'URL Apps Script tidak tersedia' };
+    }
+
+    const targetUrl = `${scriptUrl}${scriptUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+    const res = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: actionName,
+        token,
+        member: memberPayload,
+      }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+
+    const txt = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(txt);
+    } catch {}
+
+    if (res.ok && json?.success) {
+      return { synced: true, message: json.message || 'Tersinkron ke Google Sheets' };
+    }
+    return {
+      synced: false,
+      reason: json?.error || json?.message || `HTTP ${res.status}`,
+    };
+  } catch (err) {
+    return { synced: false, reason: err?.message || 'Timeout koneksi Google Sheets' };
+  }
+}
+
+/**
+ * GET Handler Publik (Read-Only):
+ * Digunakan oleh client refresh Anggota LBM untuk membaca overlay perubahan dari Supabase
+ * tanpa mengekspos kredensial apa pun ke browser.
+ */
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const resource = cleanText(searchParams.get('resource'), 40);
+
+    if (resource === 'anggota_lbm') {
+      const changes = await fetchAnggotaLbmChanges();
+      return NextResponse.json(
+        { success: true, changes },
+        {
+          status: 200,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+          },
+        }
+      );
+    }
+
+    return NextResponse.json(
+      { success: false, error: 'Parameter resource tidak dikenali.' },
+      { status: 400 }
+    );
+  } catch (err) {
+    console.error('[API /api/waka-mutations GET] error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Gagal membaca data.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -482,6 +591,146 @@ export async function POST(request) {
         success: true,
         message: `${records.length} catatan presensi berhasil disimpan dan seluruh persentase kehadiran telah diperbarui.`,
         data: updatedData,
+      });
+    }
+
+    // =========================================================================
+    // I. ANGGOTA LBM (WAKA III) — TAMBAH / EDIT SANTRI, DOMISILI & STATUS
+    // =========================================================================
+    if (action === 'anggota_lbm_upsert') {
+      const mode = body?.mode === 'edit' ? 'edit' : 'create';
+      const nama = cleanText(body?.nama, 150);
+      const kelas = cleanText(body?.kelas, 60) || '-';
+      const domisili = cleanText(body?.domisili, 80) || '-';
+      const perkembangan = cleanText(body?.perkembangan, 80) || 'ADAPTASI TOTAL';
+      const ttl = cleanText(body?.ttl, 120) || '-';
+      const alamat = cleanText(body?.alamat, 260) || '-';
+      const ayahIbu = cleanText(body?.ayahIbu, 160) || '-';
+      const jabatan = cleanText(body?.jabatan, 80) || '-';
+
+      if (!nama) {
+        return NextResponse.json(
+          { success: false, error: 'Nama lengkap santri wajib diisi.' },
+          { status: 400 }
+        );
+      }
+
+      let memberId = cleanText(body?.memberId, 40).toUpperCase();
+      let memberKey = cleanText(body?.memberKey, 160).toLowerCase();
+
+      // Jika tambah santri baru tanpa ID manual, hitung ID berurutan berikutnya (LBM-026, dst.)
+      if (!memberId && mode === 'create') {
+        const currentSnapshot = await getAnggotaServerData({ tahunAjaran, revalidate: 0 });
+        const list = currentSnapshot?.data?.anggota || [];
+        let maxNum = 0;
+        for (const a of list) {
+          const m = String(a?.id || '').match(/(\d+)/);
+          const n = m ? parseInt(m[1], 10) : Number(a?.noOriginal) || 0;
+          if (n > maxNum) maxNum = n;
+        }
+        memberId = `LBM-${String(maxNum + 1).padStart(3, '0')}`;
+      }
+
+      if (!memberKey) {
+        memberKey = makeAnggotaLbmKey(memberId, nama);
+      }
+
+      await upsertAnggotaLbmChange({
+        member_key: memberKey,
+        member_id: memberId || null,
+        change_type: 'upsert',
+        nama,
+        kelas,
+        domisili,
+        perkembangan,
+        ttl,
+        alamat,
+        ayah_ibu: ayahIbu,
+        jabatan,
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      // Best-effort dual-write ke tab PERKEMBANGAN Google Sheets WAKA III
+      const sheetsSync = await trySyncAnggotaLbmToSheets('upsertAnggotaLbm', {
+        mode,
+        id: sanitizeSheetFormula(memberId),
+        nama: sanitizeSheetFormula(nama),
+        kelas: sanitizeSheetFormula(kelas),
+        domisili: sanitizeSheetFormula(domisili),
+        perkembangan: sanitizeSheetFormula(perkembangan),
+        ttl: sanitizeSheetFormula(ttl),
+        alamat: sanitizeSheetFormula(alamat),
+        ayahIbu: sanitizeSheetFormula(ayahIbu),
+        jabatan: sanitizeSheetFormula(jabatan),
+      });
+
+      revalidateWakaPaths();
+      const updatedRes = await getAnggotaServerData({ tahunAjaran, revalidate: 0 });
+
+      const baseMsg =
+        mode === 'edit'
+          ? `Data santri "${nama}" berhasil diperbarui.`
+          : `Santri "${nama}" (${memberId || 'Anggota LBM'}) berhasil ditambahkan.`;
+
+      return NextResponse.json({
+        success: true,
+        message: sheetsSync.synced
+          ? `${baseMsg} (Tersinkron ke Database & Google Sheets)`
+          : baseMsg,
+        sheetsSynced: sheetsSync.synced,
+        memberId,
+        data: updatedRes.data,
+      });
+    }
+
+    // =========================================================================
+    // J. ANGGOTA LBM (WAKA III) — HAPUS SANTRI
+    // =========================================================================
+    if (action === 'anggota_lbm_delete') {
+      const nama = cleanText(body?.nama, 150);
+      const memberId = cleanText(body?.memberId, 40).toUpperCase();
+      const memberKey =
+        cleanText(body?.memberKey, 160).toLowerCase() || makeAnggotaLbmKey(memberId, nama);
+
+      if (!nama || !memberKey) {
+        return NextResponse.json(
+          { success: false, error: 'Data santri yang akan dihapus tidak lengkap.' },
+          { status: 400 }
+        );
+      }
+
+      await upsertAnggotaLbmChange({
+        member_key: memberKey,
+        member_id: memberId || null,
+        change_type: 'delete',
+        nama,
+        kelas: cleanText(body?.kelas, 60) || '-',
+        domisili: cleanText(body?.domisili, 80) || '-',
+        perkembangan: cleanText(body?.perkembangan, 80) || 'TERANCAM KELUAR',
+        ttl: cleanText(body?.ttl, 120) || '-',
+        alamat: cleanText(body?.alamat, 260) || '-',
+        ayah_ibu: cleanText(body?.ayahIbu, 160) || '-',
+        jabatan: cleanText(body?.jabatan, 80) || '-',
+        updated_by: updatedBy,
+        updated_at: nowIso,
+      });
+
+      const sheetsSync = await trySyncAnggotaLbmToSheets('deleteAnggotaLbm', {
+        id: sanitizeSheetFormula(memberId),
+        nama: sanitizeSheetFormula(nama),
+      });
+
+      revalidateWakaPaths();
+      const updatedRes = await getAnggotaServerData({ tahunAjaran, revalidate: 0 });
+
+      return NextResponse.json({
+        success: true,
+        message: sheetsSync.synced
+          ? `Santri "${nama}" berhasil dihapus dari Database & Google Sheets.`
+          : `Santri "${nama}" berhasil dihapus dari daftar Anggota LBM.`,
+        sheetsSynced: sheetsSync.synced,
+        data: updatedRes.data,
       });
     }
 

@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Search, Filter, RotateCcw, User, GraduationCap, Activity, FileSpreadsheet, Info, ChevronRight, Printer } from 'lucide-react';
+import {
+  Search,
+  RotateCcw,
+  GraduationCap,
+  Home,
+  Info,
+  ChevronRight,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { STATUS_COLORS } from './PieChart';
 import AdminButton from './AdminButton';
@@ -22,16 +31,26 @@ const CLASS_ORDER = [
   '1 Tsanawiyah',
 ];
 
-export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRefresh }) {
+export default function AnggotaTable({
+  anggota = [],
+  editUrl,
+  tahunAjaran,
+  onRefresh,
+  onEditMember,
+  onDeleteMember,
+  deletingKey = '',
+}) {
   const { isAdmin } = useAuth();
   const [search, setSearch] = useState('');
   const [selectedKelas, setSelectedKelas] = useState('');
+  const [selectedDomisili, setSelectedDomisili] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [selectedAnggota, setSelectedAnggota] = useState(null);
 
-  // Ekstrak daftar unik Kelas & Status untuk filter dropdown
-  const { kelasList, statusList, hasTanpaKelas } = useMemo(() => {
+  // Ekstrak daftar unik Kelas, Domisili, & Status untuk filter dropdown
+  const { kelasList, domisiliList, statusList, hasTanpaKelas } = useMemo(() => {
     const kSet = new Set();
+    const dSet = new Set();
     const sSet = new Set();
     let tanpaKelas = false;
 
@@ -41,6 +60,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
       } else {
         tanpaKelas = true;
       }
+      if (item.domisili && item.domisili !== '-') dSet.add(item.domisili);
       if (item.perkembangan) sSet.add(item.perkembangan);
     });
 
@@ -56,51 +76,55 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
 
     return {
       kelasList: sortedKelas,
+      domisiliList: Array.from(dSet).sort((a, b) => a.localeCompare(b)),
       statusList: Array.from(sSet).sort(),
       hasTanpaKelas: tanpaKelas,
     };
   }, [anggota]);
 
-  // Filter anggota berdasarkan pencarian, kelas, dan status
+  // Filter anggota berdasarkan pencarian, kelas, domisili, dan status
   const filteredAnggota = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return anggota.filter((item) => {
       const matchSearch =
-        search === '' ||
-        item.nama.toLowerCase().includes(search.toLowerCase());
+        q === '' ||
+        item.nama.toLowerCase().includes(q) ||
+        (item.domisili && item.domisili.toLowerCase().includes(q)) ||
+        (item.alamat && item.alamat.toLowerCase().includes(q));
 
       const matchKelas =
         selectedKelas === '' ||
         (selectedKelas === '-' ? item.kelas === '-' : item.kelas === selectedKelas);
 
+      const matchDomisili =
+        selectedDomisili === '' || item.domisili === selectedDomisili;
+
       const matchStatus =
         selectedStatus === '' ||
         item.perkembangan === selectedStatus;
 
-      return matchSearch && matchKelas && matchStatus;
+      return matchSearch && matchKelas && matchDomisili && matchStatus;
     });
-  }, [anggota, search, selectedKelas, selectedStatus]);
+  }, [anggota, search, selectedKelas, selectedDomisili, selectedStatus]);
 
   const handleReset = () => {
     setSearch('');
     setSelectedKelas('');
+    setSelectedDomisili('');
     setSelectedStatus('');
   };
 
-  const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
-  };
-
-  const isFiltering = search !== '' || selectedKelas !== '' || selectedStatus !== '';
+  const isFiltering =
+    search !== '' || selectedKelas !== '' || selectedDomisili !== '' || selectedStatus !== '';
 
   const filterDescription = useMemo(() => {
     const parts = [];
     if (search) parts.push(`Pencarian: "${search}"`);
     if (selectedKelas) parts.push(`Kelas: ${selectedKelas}`);
+    if (selectedDomisili) parts.push(`Domisili: ${selectedDomisili}`);
     if (selectedStatus) parts.push(`Status: ${selectedStatus}`);
     return parts.length > 0 ? parts.join(' | ') : 'Semua Anggota Terdaftar';
-  }, [search, selectedKelas, selectedStatus]);
+  }, [search, selectedKelas, selectedDomisili, selectedStatus]);
 
   return (
     <div className="space-y-4">
@@ -126,12 +150,13 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
           <table className="print-formal-table">
             <thead>
               <tr>
-                <th style={{ width: '6%' }}>NO</th>
-                <th style={{ width: '10%' }}>ID</th>
-                <th style={{ width: '36%' }}>NAMA SANTRI</th>
-                <th style={{ width: '18%' }}>KELAS</th>
+                <th style={{ width: '5%' }}>NO</th>
+                <th style={{ width: '9%' }}>ID</th>
+                <th style={{ width: '31%' }}>NAMA SANTRI</th>
+                <th style={{ width: '15%' }}>KELAS</th>
+                <th style={{ width: '12%' }}>DOMISILI</th>
                 <th style={{ width: '19%' }}>STATUS EVALUASI</th>
-                <th style={{ width: '11%' }}>FORUM BM</th>
+                <th style={{ width: '9%' }}>BM</th>
               </tr>
             </thead>
             <tbody>
@@ -141,6 +166,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                   <td style={{ textAlign: 'center' }}>{item.id || '-'}</td>
                   <td style={{ fontWeight: 700 }}>{item.nama}</td>
                   <td style={{ textAlign: 'center' }}>{item.kelas || '-'}</td>
+                  <td style={{ textAlign: 'center' }}>{item.domisili || '-'}</td>
                   <td style={{ textAlign: 'center' }}>{item.perkembangan || '-'}</td>
                   <td style={{ textAlign: 'center' }}>
                     {item.bahtsuList && item.bahtsuList.length > 0
@@ -161,12 +187,12 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
         <div className="p-4 sm:p-5 bg-white border-b border-[#DCE5E0] space-y-3 no-print">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           
-          {/* Input Search Nama */}
-          <div className="sm:col-span-5 relative">
+          {/* Input Search Nama / Domisili */}
+          <div className="sm:col-span-4 relative">
             <Search className="w-4 h-4 text-[#5C6E66] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Cari nama santri..."
+              placeholder="Cari nama santri / domisili..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] placeholder-[#5C6E66]/60 bg-white"
@@ -174,7 +200,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
           </div>
 
           {/* Filter Kelas */}
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-2">
             <select
               value={selectedKelas}
               onChange={(e) => setSelectedKelas(e.target.value)}
@@ -187,6 +213,22 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                 </option>
               ))}
               {hasTanpaKelas && <option value="-">Tanpa Kelas (-)</option>}
+            </select>
+          </div>
+
+          {/* Filter Domisili */}
+          <div className="sm:col-span-2">
+            <select
+              value={selectedDomisili}
+              onChange={(e) => setSelectedDomisili(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] bg-white cursor-pointer"
+            >
+              <option value="">Semua Domisili</option>
+              {domisiliList.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -222,10 +264,11 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
 
         {/* Info tag filter aktif */}
         {isFiltering && (
-          <div className="flex items-center gap-2 text-xs text-[#5C6E66] pt-0.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C6E66] pt-0.5">
             <span>Filter aktif:</span>
             {search && <span className="bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] px-2 py-0.5 rounded font-medium">&ldquo;{search}&rdquo;</span>}
             {selectedKelas && <span className="bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] px-2 py-0.5 rounded font-medium">Kelas: {selectedKelas}</span>}
+            {selectedDomisili && <span className="bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] px-2 py-0.5 rounded font-medium">Domisili: {selectedDomisili}</span>}
             {selectedStatus && <span className="bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] px-2 py-0.5 rounded font-medium">{selectedStatus}</span>}
           </div>
         )}
@@ -236,11 +279,12 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="bg-[#F7F5EF] border-b border-[#DCE5E0] text-[11px] font-bold text-[#5C6E66] uppercase tracking-wider">
-              <th className="py-3 px-4 sm:px-6 w-14 text-center">No</th>
-              <th className="py-3 px-4 sm:px-6">Nama Santri</th>
-              <th className="py-3 px-4 sm:px-6 w-32">Kelas</th>
-              <th className="py-3 px-4 sm:px-6">Status Perkembangan</th>
-              <th className="py-3 px-4 sm:px-6 w-24 text-center no-print">Aksi</th>
+              <th className="py-3 px-4 sm:px-5 w-14 text-center">No</th>
+              <th className="py-3 px-4 sm:px-5">Nama Santri</th>
+              <th className="py-3 px-4 sm:px-5 w-32">Kelas</th>
+              <th className="py-3 px-4 sm:px-5 w-28">Domisili</th>
+              <th className="py-3 px-4 sm:px-5">Status Perkembangan</th>
+              <th className="py-3 px-4 sm:px-5 text-center no-print">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DCE5E0]/60">
@@ -252,18 +296,20 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                   textBadge: 'text-[#26332E]',
                   border: 'border-[#DCE5E0]',
                 };
+                const itemKey = item.memberKey || item.id || String(idx);
+                const isDeletingThis = deletingKey === itemKey;
 
                 return (
                   <tr
                     key={item.id || idx}
                     className="hover:bg-[#F7F5EF]/50 transition-colors group/row"
                   >
-                    <td className="py-3.5 px-4 sm:px-6 text-center font-mono text-xs text-[#5C6E66]">
+                    <td className="py-3.5 px-4 sm:px-5 text-center font-mono text-xs text-[#5C6E66]">
                       {idx + 1}
                     </td>
 
                     {/* Kolom Nama Santri Clickable */}
-                    <td className="py-3.5 px-4 sm:px-6">
+                    <td className="py-3.5 px-4 sm:px-5">
                       <motion.button
                         type="button"
                         onClick={() => setSelectedAnggota(item)}
@@ -289,7 +335,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                     </td>
 
                     {/* Kolom Kelas */}
-                    <td className="py-3.5 px-4 sm:px-6">
+                    <td className="py-3.5 px-4 sm:px-5">
                       {item.kelas && item.kelas !== '-' ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-[#1D7A6F] bg-[#E8F5F3] px-2 py-0.5 rounded text-xs border border-[#C8E3DC]">
                           <GraduationCap className="w-3.5 h-3.5 text-[#1D7A6F]" />
@@ -300,8 +346,20 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                       )}
                     </td>
 
+                    {/* Kolom Domisili */}
+                    <td className="py-3.5 px-4 sm:px-5">
+                      {item.domisili && item.domisili !== '-' ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#26332E] bg-[#F7F5EF] px-2 py-0.5 rounded text-xs border border-[#DCE5E0]">
+                          <Home className="w-3 h-3 text-[#C6A66B]" />
+                          {item.domisili}
+                        </span>
+                      ) : (
+                        <span className="text-[#5C6E66] text-xs italic">-</span>
+                      )}
+                    </td>
+
                     {/* Kolom Status Perkembangan */}
-                    <td className="py-3.5 px-4 sm:px-6">
+                    <td className="py-3.5 px-4 sm:px-5">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold border ${styling.bgBadge} ${styling.textBadge} ${styling.border}`}
                       >
@@ -313,8 +371,8 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                       </span>
                     </td>
 
-                    {/* Kolom Aksi / Tombol Detail & Edit */}
-                    <td className="py-3.5 px-4 sm:px-6 text-center no-print">
+                    {/* Kolom Aksi / Tombol Detail & Admin Edit/Hapus */}
+                    <td className="py-3.5 px-4 sm:px-5 text-center no-print">
                       <div className="flex items-center justify-center gap-1.5">
                         <motion.button
                           type="button"
@@ -327,6 +385,29 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                           <span>Detail</span>
                           <ChevronRight className="w-3 h-3" />
                         </motion.button>
+
+                        {isAdmin && onEditMember && (
+                          <button
+                            type="button"
+                            onClick={() => onEditMember(item)}
+                            className="p-1.5 text-xs font-semibold text-[#8C6D23] bg-[#FAF3E6] hover:bg-[#C6A66B] hover:text-white rounded border border-[#E8D5A7] transition-colors cursor-pointer"
+                            title={`Edit biodata & status ${item.nama}`}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+
+                        {isAdmin && onDeleteMember && (
+                          <button
+                            type="button"
+                            disabled={isDeletingThis}
+                            onClick={() => onDeleteMember(item)}
+                            className="p-1.5 text-xs font-semibold text-[#8A2F1B] bg-[#FAF0ED] hover:bg-[#A8382B] hover:text-white rounded border border-[#E8BCB0] transition-colors cursor-pointer disabled:opacity-50"
+                            title={`Hapus ${item.nama}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -334,7 +415,7 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
               })
             ) : (
               <tr>
-                <td colSpan={5} className="py-12 text-center text-[#5C6E66] text-sm">
+                <td colSpan={6} className="py-12 text-center text-[#5C6E66] text-sm">
                   Tidak ada anggota yang sesuai dengan pencarian atau filter.
                 </td>
               </tr>
@@ -353,6 +434,8 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
               textBadge: 'text-[#26332E]',
               border: 'border-[#DCE5E0]',
             };
+            const itemKey = item.memberKey || item.id || String(idx);
+            const isDeletingThis = deletingKey === itemKey;
 
             return (
               <div
@@ -381,8 +464,8 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-0.5">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between text-xs pt-0.5 gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {item.kelas && item.kelas !== '-' ? (
                       <span className="inline-flex items-center gap-1 font-semibold text-[#1D7A6F] bg-[#E8F5F3] px-2 py-0.5 rounded text-[11px] border border-[#C8E3DC]">
                         <GraduationCap className="w-3 h-3 text-[#1D7A6F]" />
@@ -392,6 +475,13 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                       <span className="text-[#5C6E66] text-xs italic">-</span>
                     )}
 
+                    {item.domisili && item.domisili !== '-' && (
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#26332E] bg-[#F7F5EF] px-2 py-0.5 rounded text-[11px] border border-[#DCE5E0]">
+                        <Home className="w-3 h-3 text-[#C6A66B]" />
+                        {item.domisili}
+                      </span>
+                    )}
+
                     {item.bahtsuList && item.bahtsuList.length > 0 && (
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7] font-mono">
                         {item.bahtsuList.length} BM
@@ -399,10 +489,39 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
                     )}
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D7A6F]">
-                    <span>Profil</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isAdmin && onEditMember && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditMember(item);
+                        }}
+                        className="p-1.5 rounded bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]"
+                        aria-label={`Edit ${item.nama}`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {isAdmin && onDeleteMember && (
+                      <button
+                        type="button"
+                        disabled={isDeletingThis}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteMember(item);
+                        }}
+                        className="p-1.5 rounded bg-[#FAF0ED] text-[#8A2F1B] border border-[#E8BCB0] disabled:opacity-50"
+                        aria-label={`Hapus ${item.nama}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#1D7A6F]">
+                      <span>Profil</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </div>
               </div>
             );
@@ -429,6 +548,8 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
       <AnggotaDetailModal
         anggota={selectedAnggota}
         onClose={() => setSelectedAnggota(null)}
+        isAdmin={isAdmin}
+        onEdit={onEditMember}
       />
 
     </div>

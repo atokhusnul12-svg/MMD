@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Award,
+  Pencil,
 } from 'lucide-react';
 import { STATUS_COLORS } from './PieChart';
 import { useAcademicYear } from '@/components/AcademicYearContext';
@@ -77,7 +78,7 @@ const itemVariants = {
   },
 };
 
-export default function AnggotaDetailModal({ anggota, onClose }) {
+export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, onEdit }) {
   const { academicYear } = useAcademicYear();
   // Tutup modal jika tombol Escape ditekan & kunci scroll halaman
   useEffect(() => {
@@ -362,6 +363,19 @@ export default function AnggotaDetailModal({ anggota, onClose }) {
               Data terhubung langsung ke Google Sheets WAKA III
             </span>
             <div className="flex items-center gap-2">
+              {isAdmin && onEdit && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onEdit(anggota);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#C8E3DC] bg-white hover:bg-[#E8F5F3] text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Data</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}

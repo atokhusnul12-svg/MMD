@@ -7,10 +7,20 @@ import { getDataLinksForYear } from '@/lib/dataLinks';
 import { getAnggotaData, getBahsuData } from '@/lib/fetchCSV';
 import { DEFAULT_ACADEMIC_YEAR_ID, getAcademicYear } from '@/lib/academicYears';
 import AnggotaTable from '@/components/AnggotaTable';
+import AnggotaAdminModal from '@/components/AnggotaAdminModal';
 import AdminButton from '@/components/AdminButton';
 import PrintExportMenu from '@/components/PrintExportMenu';
 import { useAcademicYear } from '@/components/AcademicYearContext';
-import { RefreshCw, AlertCircle, ArrowLeft, Info } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
+import {
+  RefreshCw,
+  AlertCircle,
+  ArrowLeft,
+  Info,
+  UserPlus,
+  CheckCircle2,
+  X,
+} from 'lucide-react';
 
 const SYNC_INTERVAL_MS = 180_000;
 const REFOCUS_COOLDOWN_MS = 60_000;
@@ -21,6 +31,7 @@ export default function AnggotaClient({
   serverError = null,
 }) {
   const router = useRouter();
+  const { isAdmin } = useAuth();
   const { academicYearId, withYear } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
   const yearMeta = getAcademicYear(activeYearId);
@@ -30,7 +41,17 @@ export default function AnggotaClient({
   const [data, setData] = useState(initialData || null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(serverError || null);
+  const [adminModal, setAdminModal] = useState({ open: false, mode: 'create', member: null });
+  const [deletingKey, setDeletingKey] = useState('');
+  const [toast, setToast] = useState(null);
   const lastFetchRef = useRef(0);
+
+  const showToast = useCallback((type, message) => {
+    setToast({ type, message });
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev));
+    }, 6000);
+  }, []);
 
   useEffect(() => {
     lastFetchRef.current = Date.now();
@@ -83,6 +104,72 @@ export default function AnggotaClient({
     fetchAnggota(true);
   }, [router, fetchAnggota]);
 
+  const handleMutationSuccess = useCallback(
+    (updatedData, message) => {
+      if (updatedData) {
+        setData(updatedData);
+        lastFetchRef.current = Date.now();
+      }
+      if (message) showToast('success', message);
+      startTransition(() => {
+        router.refresh();
+      });
+    },
+    [router, showToast]
+  );
+
+  const handleOpenAdd = useCallback(() => {
+    setAdminModal({ open: true, mode: 'create', member: null });
+  }, []);
+
+  const handleOpenEdit = useCallback((member) => {
+    setAdminModal({ open: true, mode: 'edit', member });
+  }, []);
+
+  const handleDeleteMember = useCallback(
+    async (member) => {
+      if (!isAdmin || !member) return;
+      const confirmed = window.confirm(
+        `Hapus santri "${member.nama}" (${member.kelas || '-'} • ${member.domisili || '-'}) dari daftar Anggota LBM?\n\nJumlah total & grafik distribusi status perkembangan akan diperbarui otomatis.`
+      );
+      if (!confirmed) return;
+
+      const key = member.memberKey || member.id || member.nama;
+      setDeletingKey(key);
+      try {
+        const res = await fetch('/api/waka-mutations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            action: 'anggota_lbm_delete',
+            tahunAjaran: activeYearId,
+            memberKey: member.memberKey || member.id,
+            memberId: member.id,
+            nama: member.nama,
+            kelas: member.kelas,
+            domisili: member.domisili,
+            perkembangan: member.perkembangan,
+            ttl: member.ttl,
+            alamat: member.alamat,
+            ayahIbu: member.ayahIbu,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json?.success) {
+          showToast('error', json?.error || 'Gagal menghapus santri Anggota LBM.');
+          return;
+        }
+        handleMutationSuccess(json.data, json.message);
+      } catch (err) {
+        showToast('error', err?.message || 'Terjadi gangguan saat menghapus santri.');
+      } finally {
+        setDeletingKey('');
+      }
+    },
+    [isAdmin, activeYearId, showToast, handleMutationSuccess]
+  );
+
   useEffect(() => {
     const timer = setInterval(() => fetchAnggota(false), SYNC_INTERVAL_MS);
 
@@ -131,6 +218,16 @@ export default function AnggotaClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleOpenAdd}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Tambah Santri</span>
+            </button>
+          )}
           <PrintExportMenu
             label="Cetak / Simpan"
             disabled={!data || data?.anggota?.length === 0}
@@ -155,6 +252,34 @@ export default function AnggotaClient({
           />
         </div>
       </div>
+
+      {/* Notifikasi Toast Hasil Simpan / Hapus */}
+      {toast && (
+        <div
+          className={`rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm border shadow-xs no-print ${
+            toast.type === 'error'
+              ? 'bg-[#FAF0ED] border-[#E8BCB0] text-[#8A2F1B]'
+              : 'bg-[#E8F5F3] border-[#C8E3DC] text-[#155D54]'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            {toast.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1D7A6F]" />
+            )}
+            <span className="font-medium">{toast.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="p-1 rounded hover:bg-black/5 cursor-pointer"
+            aria-label="Tutup notifikasi"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Informasi Master Data saat di Periode Baru */}
       {!isDefaultPeriod && (
@@ -190,7 +315,23 @@ export default function AnggotaClient({
         editUrl={links.anggota.editUrl}
         tahunAjaran={activeYearId}
         onRefresh={() => fetchAnggota(false)}
+        onEditMember={handleOpenEdit}
+        onDeleteMember={handleDeleteMember}
+        deletingKey={deletingKey}
       />
+
+      {/* Modal Tambah / Edit Santri Anggota LBM (Khusus Admin) */}
+      {isAdmin && adminModal.open && (
+        <AnggotaAdminModal
+          key={`${adminModal.mode}-${adminModal.member?.memberKey || adminModal.member?.id || 'new'}`}
+          mode={adminModal.mode}
+          targetMember={adminModal.member}
+          tahunAjaran={activeYearId}
+          existingMembers={data?.anggota || []}
+          onClose={() => setAdminModal({ open: false, mode: 'create', member: null })}
+          onSuccess={handleMutationSuccess}
+        />
+      )}
     </div>
   );
 }

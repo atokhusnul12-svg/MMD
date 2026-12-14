@@ -28,7 +28,7 @@
  *    - Umpan balik langsung via SpreadsheetApp.toast() dan Logger.log.
  */
 
-var SCRIPT_VERSION = "3.0.0-MULTI-YEAR";
+var SCRIPT_VERSION = "3.1.0-ANGGOTA-SYNC";
 var SPREADSHEET_ID = "1WzcN4eAqKNfGQVIO-WyT17J-FVwWcon-Zt5ewbhjGv4";
 var GID_ANGGOTA = 211010401;
 var GID_BAHSU = 1165916830;
@@ -282,6 +282,14 @@ function doPost(e) {
 
     if (action === "syncBahsuEvent" || payload.event) {
       return handleSyncBahsuEvent(ss, payload);
+    }
+
+    if (action === "upsertAnggotaLbm" && payload.member) {
+      return handleUpsertAnggotaLbm(ss, payload.member);
+    }
+
+    if (action === "deleteAnggotaLbm" && payload.member) {
+      return handleDeleteAnggotaLbm(ss, payload.member);
     }
 
     if (action === "getPushSubscriptions") {
@@ -1552,5 +1560,162 @@ function handleDeletePushSubscription(ss, endpoint) {
   }
 
   return createJsonResponse(true, "Endpoint tidak ditemukan atau sudah terhapus.", 200);
+}
+
+/**
+ * ==============================================================================
+ * MODUL ANGGOTA LBM: TAMBAH / EDIT / HAPUS SANTRI PADA TAB PERKEMBANGAN
+ * ==============================================================================
+ * Menulis otomatis data santri baru/perubahan (Nama, Kelas, Status Perkembangan,
+ * TTL, Alamat, Domisili, Ayah/Ibu) tanpa menyentuh Kolom J (BAHTSU YANG DIDATANGI).
+ */
+function findAnggotaLbmCols(headerRow) {
+  var cols = {
+    no: 0,
+    nama: 1,
+    kelas: 2,
+    id: 3,
+    perkembangan: 4,
+    ttl: 5,
+    alamat: 6,
+    domisili: 7,
+    ayahIbu: 8
+  };
+  for (var c = 0; c < headerRow.length; c++) {
+    var h = String(headerRow[c] || "").trim().toUpperCase();
+    if (h === "NO." || h === "NO") cols.no = c;
+    else if (h === "NAMA" || h.indexOf("NAMA") !== -1) cols.nama = c;
+    else if (h.indexOf("KELAS") !== -1) cols.kelas = c;
+    else if (h === "ID" || h === "ID_ANGGOTA" || h === "ID ANGGOTA") cols.id = c;
+    else if (h.indexOf("PERKEMBANGAN") !== -1 || h.indexOf("STATUS") !== -1) cols.perkembangan = c;
+    else if (h.indexOf("TTL") !== -1 || h.indexOf("LAHIR") !== -1) cols.ttl = c;
+    else if (h.indexOf("ALAMAT") !== -1) cols.alamat = c;
+    else if (h.indexOf("DOMISILI") !== -1) cols.domisili = c;
+    else if (h.indexOf("AYAH") !== -1 || h.indexOf("IBU") !== -1 || h.indexOf("ORANG TUA") !== -1) cols.ayahIbu = c;
+  }
+  return cols;
+}
+
+function normAnggotaNameGAS(raw) {
+  return String(raw || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function handleUpsertAnggotaLbm(ss, member) {
+  var sheet = getSheetByGidOrName(ss, GID_ANGGOTA, "PERKEMBANGAN");
+  if (!sheet) {
+    return createJsonResponse(false, "Tab 'PERKEMBANGAN' tidak ditemukan.", 404);
+  }
+
+  var nama = String(member.nama || "").trim();
+  if (!nama) {
+    return createJsonResponse(false, "Nama santri wajib diisi.", 400);
+  }
+
+  var lastRow = Math.max(sheet.getLastRow(), 1);
+  var lastCol = Math.max(sheet.getLastColumn(), 10);
+  var values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+
+  var headerRowIdx = 0;
+  for (var r = 0; r < Math.min(5, values.length); r++) {
+    var joined = values[r].map(function (v) { return String(v || "").trim().toUpperCase(); });
+    if (joined.indexOf("NAMA") !== -1) {
+      headerRowIdx = r;
+      break;
+    }
+  }
+
+  var cols = findAnggotaLbmCols(values[headerRowIdx] || []);
+  var targetId = String(member.id || "").trim().toUpperCase();
+  var targetNameNorm = normAnggotaNameGAS(nama);
+
+  var matchRow = -1; // 1-indexed
+  var maxNo = 0;
+  for (var i = headerRowIdx + 1; i < values.length; i++) {
+    var row = values[i];
+    var rNo = parseInt(row[cols.no], 10);
+    if (!isNaN(rNo) && rNo > maxNo) maxNo = rNo;
+
+    var rName = String(row[cols.nama] || "").trim();
+    var rId = String(row[cols.id] || "").trim().toUpperCase();
+    var fallbackId = !isNaN(rNo) ? ("LBM-" + ("000" + rNo).slice(-3)) : "";
+
+    if ((targetId && (rId === targetId || fallbackId === targetId)) || (rName && normAnggotaNameGAS(rName) === targetNameNorm)) {
+      matchRow = i + 1;
+      break;
+    }
+  }
+
+  var kelasVal = String(member.kelas || "-").trim() || "-";
+  var perkVal = String(member.perkembangan || "ADAPTASI TOTAL").trim() || "ADAPTASI TOTAL";
+  var ttlVal = String(member.ttl || "").trim();
+  var alamatVal = String(member.alamat || "").trim();
+  var domVal = String(member.domisili || "").trim();
+  var ayahVal = String(member.ayahIbu || "").trim();
+  if (ttlVal === "-") ttlVal = "";
+  if (alamatVal === "-") alamatVal = "";
+  if (domVal === "-") domVal = "";
+  if (ayahVal === "-") ayahVal = "";
+
+  if (matchRow > 0) {
+    // Update kolom biodata & status tanpa menyentuh Kolom J (BAHTSU YANG DIDATANGI)
+    sheet.getRange(matchRow, cols.nama + 1).setValue(nama);
+    sheet.getRange(matchRow, cols.kelas + 1).setValue(kelasVal);
+    sheet.getRange(matchRow, cols.perkembangan + 1).setValue(perkVal);
+    sheet.getRange(matchRow, cols.ttl + 1).setValue(ttlVal);
+    sheet.getRange(matchRow, cols.alamat + 1).setValue(alamatVal);
+    sheet.getRange(matchRow, cols.domisili + 1).setValue(domVal);
+    sheet.getRange(matchRow, cols.ayahIbu + 1).setValue(ayahVal);
+    SpreadsheetApp.flush();
+    return createJsonResponse(true, "Biodata & status '" + nama + "' diperbarui di tab PERKEMBANGAN.", 200);
+  }
+
+  // Baris baru di akhir tab PERKEMBANGAN
+  var nextNo = maxNo + 1;
+  var newRow = [];
+  for (var c = 0; c < Math.max(lastCol, 10); c++) newRow.push("");
+  newRow[cols.no] = nextNo;
+  newRow[cols.nama] = nama;
+  newRow[cols.kelas] = kelasVal;
+  newRow[cols.id] = targetId || ("LBM-" + ("000" + nextNo).slice(-3));
+  newRow[cols.perkembangan] = perkVal;
+  newRow[cols.ttl] = ttlVal;
+  newRow[cols.alamat] = alamatVal;
+  newRow[cols.domisili] = domVal;
+  newRow[cols.ayahIbu] = ayahVal;
+
+  sheet.appendRow(newRow);
+  SpreadsheetApp.flush();
+  return createJsonResponse(true, "Santri baru '" + nama + "' berhasil ditambahkan ke tab PERKEMBANGAN.", 200);
+}
+
+function handleDeleteAnggotaLbm(ss, member) {
+  var sheet = getSheetByGidOrName(ss, GID_ANGGOTA, "PERKEMBANGAN");
+  if (!sheet) {
+    return createJsonResponse(false, "Tab 'PERKEMBANGAN' tidak ditemukan.", 404);
+  }
+
+  var lastRow = Math.max(sheet.getLastRow(), 1);
+  var lastCol = Math.max(sheet.getLastColumn(), 10);
+  var values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var cols = findAnggotaLbmCols(values[0] || []);
+
+  var targetId = String(member.id || "").trim().toUpperCase();
+  var targetNameNorm = normAnggotaNameGAS(member.nama || "");
+
+  for (var i = 1; i < values.length; i++) {
+    var row = values[i];
+    var rNo = parseInt(row[cols.no], 10);
+    var rName = String(row[cols.nama] || "").trim();
+    var rId = String(row[cols.id] || "").trim().toUpperCase();
+    var fallbackId = !isNaN(rNo) ? ("LBM-" + ("000" + rNo).slice(-3)) : "";
+
+    if ((targetId && (rId === targetId || fallbackId === targetId)) || (targetNameNorm && normAnggotaNameGAS(rName) === targetNameNorm)) {
+      sheet.deleteRow(i + 1);
+      SpreadsheetApp.flush();
+      return createJsonResponse(true, "Santri '" + (member.nama || rName) + "' dihapus dari tab PERKEMBANGAN.", 200);
+    }
+  }
+
+  return createJsonResponse(true, "Santri tidak ditemukan di tab PERKEMBANGAN (mungkin sudah terhapus).", 200);
 }
 
