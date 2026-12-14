@@ -19,6 +19,7 @@ import {
   UserCheck,
   Layers,
   Home,
+  Database,
 } from 'lucide-react';
 import JamIstiwaTopBar from '@/components/JamIstiwaTopBar';
 import Waka3SubNav from '@/components/waka3/Waka3SubNav';
@@ -32,12 +33,13 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const mainNavItems = [
-    { name: 'HOME', href: '/', icon: Home },
+    { name: 'Home', mobileName: 'HOME', href: '/', icon: Home },
     { name: 'WAKA I', href: '/waka-i', icon: UserCheck },
     { name: 'WAKA II', href: '/waka-ii', icon: GraduationCap },
     { name: 'WAKA III', href: '/waka-iii', icon: Layers },
+    { name: 'Data Santri', shortName: 'Santri', mobileName: 'Database Santri', href: '/database-santri', icon: Database },
     ...(isAdmin ? [{ name: 'Keuangan', href: '/keuangan', icon: Wallet, adminOnly: true }] : []),
-    { name: 'Kalender MMD', href: '/kalender-mmd', icon: CalendarDays },
+    { name: 'Kalender', fullName: 'Kalender MMD', mobileName: 'Kalender MMD', href: '/kalender-mmd', icon: CalendarDays },
   ];
 
   const waka3SubItems = [
@@ -77,10 +79,10 @@ export default function Navbar() {
       {/* TopBar Jam Istiwa' Real-Time Tampil di Semua Halaman */}
       <JamIstiwaTopBar />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 xl:px-8">
+        <div className="flex items-center justify-between h-16 gap-3">
           {/* Logo & Judul Organisasi (Kiri) */}
-          <Link href={withYear('/')} className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0">
+          <Link href={withYear('/')} className="flex items-center gap-2.5 group shrink-0 min-w-0">
             <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EF] p-1 flex items-center justify-center border border-[#DCE5E0] shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
               <Image
                 src="/logo.png"
@@ -91,32 +93,32 @@ export default function Navbar() {
                 className="w-full h-full object-contain filter drop-shadow-2xs shrink-0"
               />
             </div>
-            <div className="min-w-0 max-w-[130px] sm:max-w-[180px] lg:max-w-[150px] xl:max-w-[240px] 2xl:max-w-none">
+            <div className="min-w-0 max-w-[140px] sm:max-w-[190px] lg:max-w-[145px] xl:max-w-[185px] 2xl:max-w-[230px]">
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm sm:text-base xl:text-lg text-[#1D7A6F] tracking-tight transition-colors whitespace-nowrap">
+                <span className="font-extrabold text-sm sm:text-base text-[#1D7A6F] tracking-tight whitespace-nowrap">
                   MMD
                 </span>
-                <span className="hidden sm:inline-block text-[11px] font-semibold text-[#8C6D23] bg-[#FAF3E6] border border-[#ECD8A5]/40 px-1.5 py-0.5 rounded">
-                  HOME
-                </span>
                 {isAdmin && (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-xs bg-[#FAF3E6] text-[#8C6D23] border border-[#C6A66B]/30 shrink-0 whitespace-nowrap">
-                    <ShieldCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C6A66B] shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#FAF3E6] text-[#8C6D23] border border-[#E5C989]/70 shrink-0 whitespace-nowrap">
+                    <ShieldCheck className="w-2.5 h-2.5 text-[#C6A66B] shrink-0" aria-hidden="true" />
                     Admin
                   </span>
                 )}
               </div>
               <p
-                className="text-[11px] xl:text-xs text-[#5C6B64] hidden sm:block truncate leading-tight mt-0.5"
+                className="text-[11px] text-[#5C6B64] hidden sm:block truncate leading-tight mt-0.5"
                 title="Majlis Musyawaroh Darussalam • Madrasah Islamiyah Darussalamah"
               >
-                <span>Majlis Musyawaroh Darussalam</span>
+                Majlis Musyawaroh Darussalam
               </p>
             </div>
           </Link>
 
-          {/* Navigasi Desktop (Tengah & Kanan) */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
+          {/* Navigasi Desktop (Tengah — Pill Rail Terpadu) */}
+          <nav
+            aria-label="Navigasi Utama"
+            className="hidden lg:flex items-center bg-[#F7F5EF]/85 border border-[#DCE5E0] rounded-xl p-1 gap-0.5 shadow-2xs"
+          >
             {mainNavItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -124,45 +126,70 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={withYear(item.href)}
-                  title={item.adminOnly ? 'Halaman Keuangan (Khusus Admin)' : undefined}
-                  className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  title={
+                    item.adminOnly
+                      ? 'Halaman Keuangan (Khusus Admin)'
+                      : item.mobileName || item.name
+                  }
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium whitespace-nowrap shrink-0 transition-all ${
                     active
-                      ? 'bg-[#1D7A6F] text-white shadow-2xs font-semibold'
-                      : 'text-[#26332E] hover:text-[#1D7A6F] hover:bg-[#F7F5EF]'
+                      ? 'bg-[#1D7A6F] text-white shadow-xs font-semibold'
+                      : 'text-[#33423C] hover:text-[#1D7A6F] hover:bg-white/90'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.name}</span>
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      active ? 'text-white' : item.adminOnly ? 'text-[#8C6D23]' : 'text-[#5C6E66]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {item.shortName ? (
+                    <>
+                      <span className="xl:hidden">{item.shortName}</span>
+                      <span className="hidden xl:inline">{item.name}</span>
+                    </>
+                  ) : item.fullName ? (
+                    <>
+                      <span className="2xl:hidden">{item.name}</span>
+                      <span className="hidden 2xl:inline">{item.fullName}</span>
+                    </>
+                  ) : (
+                    <span>{item.name}</span>
+                  )}
                 </Link>
               );
             })}
-
-            {/* Dropdown Pilihan Tahun Ajaran & Login/Logout Desktop */}
-            <div className="ml-1 pl-2 border-l border-[#DCE5E0] flex items-center gap-1.5 shrink-0">
-              <AcademicYearSelector variant="navbar" />
-
-              {isAdmin ? (
-                <button
-                  onClick={logout}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 text-rose-700 bg-rose-50/70 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
-                  title="Keluar dari mode admin"
-                >
-                  <LogOut className="w-3.5 h-3.5 shrink-0" />
-                  <span>Logout</span>
-                </button>
-              ) : (
-                <Link
-                  href={withYear('/login')}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 border border-[#1D7A6F]/30 text-[#1D7A6F] hover:bg-[#1D7A6F] hover:text-white transition-colors ${
-                    pathname === '/login' ? 'bg-[#1D7A6F] text-white' : 'bg-transparent'
-                  }`}
-                >
-                  <LogIn className="w-3.5 h-3.5 shrink-0" />
-                  <span>Login</span>
-                </Link>
-              )}
-            </div>
           </nav>
+
+          {/* Dropdown Tahun Ajaran & Login/Logout Desktop (Kanan) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <AcademicYearSelector variant="navbar" />
+
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-rose-700 bg-rose-50/80 hover:bg-rose-100 border border-rose-200/90 transition-colors cursor-pointer"
+                title="Keluar dari mode admin"
+                aria-label="Logout dari mode admin"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden xl:inline">Logout</span>
+              </button>
+            ) : (
+              <Link
+                href={withYear('/login')}
+                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors ${
+                  pathname === '/login'
+                    ? 'bg-[#1D7A6F] text-white border-[#1D7A6F]'
+                    : 'border-[#1D7A6F]/35 text-[#1D7A6F] bg-white hover:bg-[#1D7A6F] hover:text-white'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Login</span>
+              </Link>
+            )}
+          </div>
 
           {/* Dropdown Tahun Ajaran Cepat + Tombol Hamburger Mobile (di bawah lg) */}
           <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
@@ -208,7 +235,7 @@ export default function Navbar() {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.name}</span>
+                <span>{item.mobileName || item.name}</span>
                 {item.adminOnly && (
                   <span
                     className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded border ${

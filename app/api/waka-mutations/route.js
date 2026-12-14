@@ -67,6 +67,7 @@ function revalidateWakaPaths() {
     revalidatePath('/waka-iii');
     revalidatePath('/anggota');
     revalidatePath('/bahsu');
+    revalidatePath('/database-santri');
   } catch (err) {
     console.warn('[API /api/waka-mutations] revalidatePath warning:', err?.message);
   }

@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Sparkles,
   CheckCircle2,
+  Database,
 } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
 import { useAuth } from '@/lib/auth';
@@ -91,6 +92,24 @@ export default function PortalWakaCards({ tahunAjaran }) {
       accentGradient: 'from-[#0A192F] to-[#162E56]',
     },
     {
+      id: 'database-santri',
+      title: 'DATABASE SANTRI',
+      subtitle: 'Direktori per Angkatan & Riwayat Terpadu',
+      badge: 'Terpadu • Lintas WAKA',
+      badgeColor: 'bg-[#E8F5F3] text-[#155D54] border-[#C8E3DC]',
+      description:
+        'Direktori seluruh santri terkelompok berdasarkan angkatan (MI, MTs, MA) lengkap dengan pencarian cepat serta riwayat presensi Tafaqquh/Mubahitsin, LBM, Bahtsul Masail, dan takziran.',
+      icon: Database,
+      href: '/database-santri',
+      buttonText: 'Buka Database Santri',
+      features: [
+        'Kelompok Angkatan (5–6 MI, 1–3 MTs, 1–3 MA)',
+        'Profil Riwayat Presensi, LBM & Bahtsu',
+        'Catatan Riwayat Takziran Musyawaroh',
+      ],
+      accentGradient: 'from-[#1D7A6F] to-[#224A63]',
+    },
+    {
       id: 'keuangan',
       title: 'KEUANGAN',
       subtitle: 'Transparansi Kas, RAB & LPJ Terpadu',
@@ -157,7 +176,9 @@ export default function PortalWakaCards({ tahunAjaran }) {
       <div
         data-gsap="stagger-group"
         className={`grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 ${
-          visibleItems.length === 5
+          visibleItems.length >= 6
+            ? 'lg:grid-cols-3'
+            : visibleItems.length === 5
             ? 'lg:grid-cols-3 xl:grid-cols-5'
             : 'lg:grid-cols-4'
         }`}

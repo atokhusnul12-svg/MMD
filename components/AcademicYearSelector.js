@@ -100,7 +100,7 @@ export default function AcademicYearSelector({
         aria-expanded={open}
         aria-label={`Pilih Tahun Ajaran, saat ini ${academicYear.name}`}
         title={`Periode aktif: ${academicYear.fullLabel}. Klik untuk berpindah Tahun Ajaran.`}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shadow-2xs ${
+        className={`inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shadow-2xs ${
           isUpcoming
             ? 'bg-[#FAF3E6] text-[#8C6D23] border-[#E5C989] hover:bg-[#F5E8CB]'
             : variant === 'inline'
@@ -111,7 +111,7 @@ export default function AcademicYearSelector({
         <CalendarRange
           className={`w-3.5 h-3.5 shrink-0 ${isUpcoming ? 'text-[#8C6D23]' : 'text-[#1D7A6F]'}`}
         />
-        <span className="hidden xl:inline text-[11px] opacity-75 font-medium">TA</span>
+        <span className="hidden 2xl:inline text-[11px] opacity-75 font-medium">TA</span>
         <span className="font-bold">{academicYear.name}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
