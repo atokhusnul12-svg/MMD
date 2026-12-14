@@ -391,28 +391,26 @@ export default function Waka1Client({
               />
             </div>
 
-            {/* Tabel Data Utama Siswa & Pelanggaran */}
-            <div data-gsap="reveal">
-              <Waka1Table
-                students={data?.students || []}
-                bulanList={bulanList}
-                classes={data?.classes || []}
-                domisiliList={data?.domisiliList || []}
-                sourceUrl={data?.sourceUrl}
-                statusFilter={statusFilter}
-                onSelectStatusFilter={setStatusFilter}
-                externalFilterRequest={tableFilterRequest}
-                isAdmin={Boolean(isLoaded && isAdmin)}
-                onEditTakziran={(student) =>
-                  setAdminModalState({
-                    open: true,
-                    mode: 'single_takziran',
-                    targetStudent: student,
-                  })
-                }
-                onDeleteStudent={handleDeleteStudent}
-              />
-            </div>
+            {/* Tabel Data Utama Siswa & Pelanggaran (langsung tampil tanpa jeda animasi) */}
+            <Waka1Table
+              students={data?.students || []}
+              bulanList={bulanList}
+              classes={data?.classes || []}
+              domisiliList={data?.domisiliList || []}
+              sourceUrl={data?.sourceUrl}
+              statusFilter={statusFilter}
+              onSelectStatusFilter={setStatusFilter}
+              externalFilterRequest={tableFilterRequest}
+              isAdmin={Boolean(isLoaded && isAdmin)}
+              onEditTakziran={(student) =>
+                setAdminModalState({
+                  open: true,
+                  mode: 'single_takziran',
+                  targetStudent: student,
+                })
+              }
+              onDeleteStudent={handleDeleteStudent}
+            />
 
             {/* Panel Agregasi: Distribusi Tingkat & Tren Bulanan */}
             <div data-gsap="reveal">

@@ -12,7 +12,7 @@ export default function PortalClient({ tahunAjaran }) {
       <PortalHeader tahunAjaran={tahunAjaran} />
 
       {/* 2. Kartu Jam Istiwa' (WIS) & Panel Jadwal Sholat Berdampingan */}
-      <div data-gsap="reveal" data-gsap-delay="0.06">
+      <div>
         <PortalJamIstiwaCard />
       </div>
 

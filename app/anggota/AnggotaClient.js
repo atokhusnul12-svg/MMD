@@ -309,18 +309,16 @@ export default function AnggotaClient({
         </div>
       )}
 
-      {/* Konten Utama */}
-      <div data-gsap="reveal">
-        <AnggotaTable
-          anggota={data?.anggota || []}
-          editUrl={links.anggota.editUrl}
-          tahunAjaran={activeYearId}
-          onRefresh={() => fetchAnggota(false)}
-          onEditMember={handleOpenEdit}
-          onDeleteMember={handleDeleteMember}
-          deletingKey={deletingKey}
-        />
-      </div>
+      {/* Konten Utama (langsung tampil tanpa jeda animasi) */}
+      <AnggotaTable
+        anggota={data?.anggota || []}
+        editUrl={links.anggota.editUrl}
+        tahunAjaran={activeYearId}
+        onRefresh={() => fetchAnggota(false)}
+        onEditMember={handleOpenEdit}
+        onDeleteMember={handleDeleteMember}
+        deletingKey={deletingKey}
+      />
 
       {/* Modal Tambah / Edit Santri Anggota LBM (Khusus Admin) */}
       {isAdmin && adminModal.open && (

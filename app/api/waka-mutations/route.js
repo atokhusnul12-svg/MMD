@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyServerSession, validateSameOrigin } from '@/lib/serverAuth';
 import {
   isValidAcademicYearId,
@@ -57,6 +57,7 @@ function parseOptionalInt(val, min = 0, max = 365) {
 
 function revalidateWakaPaths() {
   try {
+    revalidateTag('waka-mutations', { expire: 0 });
     revalidatePath('/');
     revalidatePath('/waka-i');
     revalidatePath('/waka-ii');

@@ -10,12 +10,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 /**
  * SmoothScrollProvider
- * Mengintegrasikan Lenis Smooth Scroll dengan GSAP + ScrollTrigger secara presisi:
+ * Mengintegrasikan Lenis Smooth Scroll dengan GSAP + ScrollTrigger secara presisi & anti-blank:
  * - Sinkronisasi frame tunggal via gsap.ticker (lagSmoothing(0)).
  * - Otomatis menghormati container scroll internal (modal, panel scroll diagram, tabel overflow).
- * - Otomatis nonaktif saat prefers-reduced-motion: reduce atau saat mencetak (beforeprint).
- * - Menggerakkan animasi deklaratif ringan [data-gsap="reveal" | "stagger-group" | "hero-line" | "parallax"]
- *   termasuk konten yang baru masuk melalui React Suspense streaming (Next.js App Router).
+ * - TIDAK PERNAH menyembunyikan konten pada opacity: 0 menunggu scroll:
+ *   - Elemen di dalam viewport langsung tampil & bergerak halus seketika saat halaman terbuka.
+ *   - Elemen di bawah layar (below the fold) menggunakan ScrollTrigger onEnter tanpa pre-hide opacity: 0,
+ *     sehingga setiap perpindahan halaman selalu tampil instan dan tidak pernah kosong.
  */
 export default function SmoothScrollProvider({ children }) {
   const pathname = usePathname();
@@ -31,8 +32,8 @@ export default function SmoothScrollProvider({ children }) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
-      duration: 1.15,
+      lerp: 0.09,
+      duration: 1.05,
       smoothWheel: true,
       wheelMultiplier: 0.95,
       touchMultiplier: 1.35,
@@ -90,7 +91,7 @@ export default function SmoothScrollProvider({ children }) {
         bodyResizeTimer = window.setTimeout(() => {
           lenis.resize();
           ScrollTrigger.refresh();
-        }, 120);
+        }, 140);
       });
       bodyRo.observe(document.body);
     }
@@ -110,7 +111,7 @@ export default function SmoothScrollProvider({ children }) {
     };
   }, []);
 
-  // 2. Choreografi GSAP ScrollTrigger setiap perpindahan halaman + dukungan Suspense streaming
+  // 2. Choreografi GSAP + ScrollTrigger ringan setiap perpindahan halaman (anti-stuck, langsung tampil)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
@@ -119,8 +120,12 @@ export default function SmoothScrollProvider({ children }) {
       return undefined;
     }
 
-    if (!window.location.hash && lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
+    // Reset posisi gulir seketika ke atas saat pindah halaman (kecuali ada #hash)
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true, force: true });
+      }
     }
 
     const boundNodes = new Set();
@@ -130,6 +135,7 @@ export default function SmoothScrollProvider({ children }) {
 
     const bindUnboundElements = () => {
       let addedAny = false;
+      const vh = window.innerHeight || 800;
 
       ctx.add(() => {
         // A. Garis aksen emas/emerald menyapu halus dari kiri
@@ -142,67 +148,105 @@ export default function SmoothScrollProvider({ children }) {
             { scaleX: 0, transformOrigin: 'left center' },
             {
               scaleX: 1,
-              duration: 0.9,
+              duration: 0.75,
               ease: 'power3.out',
               clearProps: 'transform',
             }
           );
         });
 
-        // B. Reveal halus saat elemen masuk viewport
+        // B. Reveal halus — elemen di viewport langsung animasi seketika,
+        //    elemen di bawah layar animasi saat masuk (tanpa pernah membeku di opacity: 0)
         document.querySelectorAll('[data-gsap="reveal"]').forEach((el) => {
           if (boundNodes.has(el)) return;
           boundNodes.add(el);
           addedAny = true;
           const delay = parseFloat(el.getAttribute('data-gsap-delay') || '0') || 0;
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.72,
-              delay,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 90%',
-                once: true,
+          const rect = el.getBoundingClientRect();
+
+          if (rect.top < vh * 0.96) {
+            gsap.fromTo(
+              el,
+              { y: 12, opacity: 0.45 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.42,
+                delay,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+              }
+            );
+          } else {
+            ScrollTrigger.create({
+              trigger: el,
+              start: 'top 95%',
+              once: true,
+              onEnter: () => {
+                gsap.fromTo(
+                  el,
+                  { y: 20, opacity: 0.25 },
+                  {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.55,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                  }
+                );
               },
-            }
-          );
+            });
+          }
         });
 
-        // C. Stagger cascade halus untuk kumpulan kartu
+        // C. Stagger cascade halus untuk kumpulan kartu (HOME, dll.)
         document.querySelectorAll('[data-gsap="stagger-group"]').forEach((group) => {
           if (boundNodes.has(group)) return;
           const items = group.querySelectorAll('[data-gsap="stagger-item"]');
           if (!items || items.length === 0) return;
           boundNodes.add(group);
           addedAny = true;
+          const rect = group.getBoundingClientRect();
 
-          gsap.fromTo(
-            items,
-            { opacity: 0, y: 26, scale: 0.985 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.68,
-              stagger: 0.075,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-              scrollTrigger: {
-                trigger: group,
-                start: 'top 89%',
-                once: true,
+          if (rect.top < vh * 0.96) {
+            gsap.fromTo(
+              items,
+              { y: 16, opacity: 0.4, scale: 0.99 },
+              {
+                y: 0,
+                opacity: 1,
+                scale: 1,
+                duration: 0.48,
+                stagger: 0.055,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              }
+            );
+          } else {
+            ScrollTrigger.create({
+              trigger: group,
+              start: 'top 94%',
+              once: true,
+              onEnter: () => {
+                gsap.fromTo(
+                  items,
+                  { y: 22, opacity: 0.25, scale: 0.985 },
+                  {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.55,
+                    stagger: 0.06,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                  }
+                );
               },
-            }
-          );
+            });
+          }
         });
 
-        // D. Parallax dekoratif super lembut pada elemen ornamen latar
+        // D. Parallax dekoratif lembut pada ornamen latar (tidak menggeser teks)
         document.querySelectorAll('[data-gsap="parallax"]').forEach((el) => {
           if (boundNodes.has(el)) return;
           boundNodes.add(el);
@@ -225,22 +269,30 @@ export default function SmoothScrollProvider({ children }) {
       });
 
       if (addedAny) {
+        if (lenisRef.current) lenisRef.current.resize();
         ScrollTrigger.refresh();
       }
     };
 
-    const initTimer = window.setTimeout(bindUnboundElements, 50);
+    // Jalankan seketika pada frame berikutnya tanpa jeda lama
+    const rafId = window.requestAnimationFrame(bindUnboundElements);
 
-    // Pantau perubahan DOM hasil Suspense streaming agar halaman async ikut teranimasi mulus
+    // Pantau streaming Suspense selama 3 detik pertama pasca navigasi
     let observer = null;
     const mainEl = document.querySelector('main') || document.body;
     if (typeof MutationObserver !== 'undefined' && mainEl) {
       observer = new MutationObserver(() => {
         window.clearTimeout(scanTimer);
-        scanTimer = window.setTimeout(bindUnboundElements, 90);
+        scanTimer = window.setTimeout(bindUnboundElements, 40);
       });
       observer.observe(mainEl, { childList: true, subtree: true });
     }
+    const stopObserveTimer = window.setTimeout(() => {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    }, 3000);
 
     const handleResize = () => {
       window.clearTimeout(refreshTimer);
@@ -249,8 +301,9 @@ export default function SmoothScrollProvider({ children }) {
     window.addEventListener('resize', handleResize);
 
     return () => {
-      window.clearTimeout(initTimer);
+      window.cancelAnimationFrame(rafId);
       window.clearTimeout(scanTimer);
+      window.clearTimeout(stopObserveTimer);
       window.clearTimeout(refreshTimer);
       if (observer) observer.disconnect();
       window.removeEventListener('resize', handleResize);

@@ -102,7 +102,6 @@ async function Waka2Content({ searchParamsPromise }) {
       {/* Grid 3 Kartu Program */}
       <section
         id="program-cards"
-        data-gsap="reveal"
         className="space-y-4 scroll-mt-28 sm:scroll-mt-36"
       >
         <div>

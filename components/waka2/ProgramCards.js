@@ -44,13 +44,12 @@ export default function ProgramCards({
         return (
           <motion.div
             key={prog.id}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
+            initial={shouldReduceMotion ? false : { opacity: 0.4, y: 12 }}
+            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={
               shouldReduceMotion
                 ? { duration: 0 }
-                : { duration: 0.45, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }
             }
             whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
             className="group relative bg-white rounded-2xl border border-[#DCE5E0] hover:border-[#1D7A6F]/40 shadow-xs hover:shadow-lg transition-shadow duration-300 flex flex-col justify-between overflow-hidden"

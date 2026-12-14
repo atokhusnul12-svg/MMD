@@ -130,16 +130,15 @@ export default function StatCard({
       ? `Gulir ke bagian ${title}`
       : undefined);
 
-  // Pengaturan animasi entrance dan hover dengan Framer Motion
+  // Pengaturan animasi entrance dan hover dengan Framer Motion (langsung tampil tanpa menunggu scroll)
   const motionProps = shouldReduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 16 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.2 },
+        initial: { opacity: 0.4, y: 12 },
+        animate: { opacity: 1, y: 0 },
         transition: {
-          duration: 0.45,
-          delay: (index || 0) * 0.08,
+          duration: 0.38,
+          delay: (index || 0) * 0.05,
           ease: [0.25, 0.1, 0.25, 1.0],
         },
         whileHover: isInteractive

@@ -96,12 +96,11 @@ export default function Waka1SummaryCards({
             key={c.id}
             role="button"
             tabIndex={0}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            initial={shouldReduceMotion ? false : { opacity: 0.4, y: 12 }}
+            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{
-              duration: 0.5,
-              delay: idx * 0.08,
+              duration: 0.38,
+              delay: idx * 0.05,
               ease: 'easeOut',
             }}
             whileHover={

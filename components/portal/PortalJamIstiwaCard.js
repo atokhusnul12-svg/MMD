@@ -255,11 +255,10 @@ export default function PortalJamIstiwaCard() {
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-20px' }}
+      initial={shouldReduceMotion ? false : { opacity: 0.4, y: 12 }}
+      animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
       transition={
-        shouldReduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.16, 1, 0.3, 1] }
+        shouldReduceMotion ? { duration: 0 } : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
       }
       className="relative rounded-2xl bg-gradient-to-br from-[#124B44] via-[#1D7A6F] to-[#165E55] text-white p-3.5 sm:p-4 lg:p-5 shadow-md hover:shadow-lg transition-shadow duration-300 border border-white/10 z-20"
     >
