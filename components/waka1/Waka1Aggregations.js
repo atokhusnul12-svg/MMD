@@ -106,10 +106,16 @@ export default function Waka1Aggregations({
             <BarChart3 className="w-4 h-4 text-[#8C6D23]" />
             <span>Jumlah Santri Takzir per Bulan</span>
           </h3>
-          <span className="text-xs text-[#5C6E66]">6 Periode Terdata</span>
+          <span className="text-xs text-[#5C6E66]">{bulanList.length} Periode Terdata</span>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+        <div
+          className={`grid gap-2 text-center ${
+            bulanList.length <= 6
+              ? 'grid-cols-3 sm:grid-cols-6'
+              : 'grid-cols-2 sm:grid-cols-4'
+          }`}
+        >
           {bulanList.map((b, idx) => {
             const count = monthlyCounts[b.id] || 0;
             const progressRatio = Math.min(Math.max(count / maxMonthlyCount, 0), 1);

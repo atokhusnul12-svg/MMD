@@ -111,11 +111,23 @@ async function main() {
   const l26 = getDataLinksForYear('2026-2027');
   const l27 = getDataLinksForYear('2027-2028');
 
-  await test('WAKA I: 2026-2027 memuat data lama penuh, 2027-2028 kosong bersih', async () => {
+  await test('WAKA I: 2026-2027 memuat data lama + 84 santri Jumadal Ula (7 bulan), 2027-2028 kosong bersih', async () => {
     const d26 = await getWaka1Data({ tahunAjaran: '2026-2027' });
     const d27 = await getWaka1Data({ tahunAjaran: '2027-2028' });
     assert.ok(d26.summary.totalSiswa > 1000, `Expected >1000 students, got ${d26.summary.totalSiswa}`);
+    assert.ok(d26.bulanList.some((b) => b.id === 'jula' && b.name === 'Jumadal Ula'));
+    assert.equal(d26.monthlyCounts.jula, 84);
+    assert.equal(d26.summary.totalKenaTakziran, 263);
+    assert.equal(d26.summary.totalBebasTakziran, 835);
+    assert.equal(d26.summary.totalPerhatianKhusus, 81);
+    const sample = d26.students.find((s) => s.nama === 'Artsanindra Faizal Rahman');
+    assert.ok(sample, 'Sample student Artsanindra Faizal Rahman not found');
+    assert.equal(sample.takziranBulanan.jula, true);
+    assert.equal(sample.totalTakziran, sample.jmlBulanTakziran);
+    assert.equal(sample.totalTakziran, 2); // Dzulhijjah + Jumadal Ula
+
     assert.equal(d27.summary.totalSiswa, 0);
+    assert.equal(d27.monthlyCounts.jula, 0);
     assert.equal(d27.isEmptyPeriod, true);
   });
 

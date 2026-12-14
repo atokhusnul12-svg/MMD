@@ -359,12 +359,12 @@ export default function Waka1Table({
                       ) : isWarningRow ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAF0ED] text-[#8A2F1B] border border-[#E8BCB0]">
                           <ShieldAlert className="w-3.5 h-3.5" />
-                          <span>{s.totalTakziran} Bulan</span>
+                          <span>{s.totalTakziran ?? s.jmlBulanTakziran ?? 0} Bulan</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5]">
                           <AlertTriangle className="w-3.5 h-3.5" />
-                          <span>{s.totalTakziran} Bulan</span>
+                          <span>{s.totalTakziran ?? s.jmlBulanTakziran ?? 0} Bulan</span>
                         </span>
                       )}
                     </td>
@@ -378,9 +378,14 @@ export default function Waka1Table({
                           {bulanList.map((b) => {
                             const kena = Boolean(s.takziranBulanan && s.takziranBulanan[b.id]);
                             if (!kena) return null;
+                            const detail = s.takziranDetail?.[b.id];
+                            const badgeTitle = detail
+                              ? `${b.name}: Abstain ${detail.abstain} hari, Hadir ${detail.kehadiran}/${detail.hari} hari`
+                              : b.name;
                             return (
                               <span
                                 key={b.id}
+                                title={badgeTitle}
                                 className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                                   isWarningRow
                                     ? 'bg-[#FAF0ED] text-[#8A2F1B] border-[#E8BCB0]'

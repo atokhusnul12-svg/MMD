@@ -51,7 +51,7 @@ export default function PortalWakaCards({ tahunAjaran }) {
         ) : (
           `Periode ${academicYear.name} (Data Terpisah)`
         ),
-        'Rekap Takziran 6 Bulan Hijriyah',
+        'Rekap Takziran Bulanan Hijriyah',
         'Filter Status Disiplin Santri',
       ],
       accentGradient: 'from-[#1D7A6F] to-[#124B44]',
