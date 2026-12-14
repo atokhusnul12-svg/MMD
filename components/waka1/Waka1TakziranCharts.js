@@ -6,8 +6,6 @@ import {
   PieChart as PieChartIcon,
   GraduationCap,
   Home,
-  ChevronDown,
-  ChevronUp,
   Filter,
   CheckCircle2,
 } from 'lucide-react';
@@ -57,7 +55,6 @@ export default function Waka1TakziranCharts({
   const [selectedMonthId, setSelectedMonthId] = useState('ALL');
   const [selectedTingkat, setSelectedTingkat] = useState('ALL');
   const [metricMode, setMetricMode] = useState('share'); // 'share' (% dari total takziran) | 'rate' (% rasio di kelas/domisili)
-  const [showAllKelas, setShowAllKelas] = useState(false);
   const [hoveredDomIndex, setHoveredDomIndex] = useState(null);
 
   const selectedMonthObj = useMemo(
@@ -232,9 +229,8 @@ export default function Waka1TakziranCharts({
     return { size, strokeWidth, radius, circumference, segments };
   }, [analytics]);
 
-  const visibleKelas = showAllKelas
-    ? analytics.activeKelas
-    : analytics.activeKelas.slice(0, 12);
+  const useMatchedScroll =
+    analytics.activeKelas.length >= 8 || analytics.activeDomisili.length >= 5;
 
   const maxKelasMetric = useMemo(() => {
     if (analytics.activeKelas.length === 0) return 1;
@@ -490,31 +486,34 @@ export default function Waka1TakziranCharts({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           {/* ============================================================== */}
           {/* DIAGRAM 1: BAR CHART HORIZONTAL — KELAS PALING BANYAK TAKZIRAN */}
           {/* ============================================================== */}
-          <div className="xl:col-span-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DCE5E0]">
-                <div>
-                  <h3 className="text-base font-bold text-[#26332E] font-serif flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-[#8A2F1B] shrink-0" aria-hidden="true" />
-                    <span>Diagram Takziran per Kelas</span>
-                  </h3>
-                  <p className="text-xs text-[#5C6E66] mt-0.5">
-                    {metricMode === 'rate'
-                      ? 'Diurutkan dari rasio tertinggi di masing-masing kelas'
-                      : 'Diurutkan dari jumlah & kontribusi terbanyak terhadap total takziran'}
-                  </p>
-                </div>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F7F5EF] text-[#5C6E66] border border-[#DCE5E0] shrink-0">
-                  {analytics.activeKelas.length} / {analytics.allKelas.length} Kelas
-                </span>
+          <div
+            className={`xl:col-span-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-5 sm:p-6 flex flex-col gap-4 ${
+              useMatchedScroll ? 'xl:h-[660px]' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DCE5E0] shrink-0">
+              <div>
+                <h3 className="text-base font-bold text-[#26332E] font-serif flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-[#8A2F1B] shrink-0" aria-hidden="true" />
+                  <span>Diagram Takziran per Kelas</span>
+                </h3>
+                <p className="text-xs text-[#5C6E66] mt-0.5">
+                  {metricMode === 'rate'
+                    ? 'Diurutkan dari rasio tertinggi di masing-masing kelas'
+                    : 'Diurutkan dari jumlah & kontribusi terbanyak terhadap total takziran'}
+                </p>
               </div>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F7F5EF] text-[#5C6E66] border border-[#DCE5E0] shrink-0">
+                {analytics.activeKelas.length} / {analytics.allKelas.length} Kelas
+              </span>
+            </div>
 
-              <div className="space-y-2">
-                {visibleKelas.map((item, idx) => {
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[480px] xl:max-h-none space-y-2">
+              {analytics.activeKelas.map((item, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? item.ratePercent : item.sharePercent;
                   const secondaryPct =
@@ -605,35 +604,17 @@ export default function Waka1TakziranCharts({
                       </div>
                     </button>
                   );
-                })}
-              </div>
+              })}
             </div>
 
-            {/* Footer / Toggle Tampilkan Semua Kelas */}
-            <div className="pt-3 border-t border-[#DCE5E0] flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-[#5C6E66] inline-flex items-center gap-1.5">
+            {/* Footer Kartu Kelas */}
+            <div className="pt-3 border-t border-[#DCE5E0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C6E66] shrink-0">
+              <span className="inline-flex items-center gap-1.5">
                 <Filter className="w-3.5 h-3.5 text-[#C6A66B]" aria-hidden="true" />
                 <span>Klik baris kelas untuk menyaring tabel santri</span>
               </span>
-
-              {analytics.activeKelas.length > 12 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllKelas((prev) => !prev)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCE5E0] bg-[#F7F5EF] hover:bg-[#E8F5F3] text-xs font-semibold text-[#1D7A6F] transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
-                >
-                  {showAllKelas ? (
-                    <>
-                      <span>Tampilkan Top 12</span>
-                      <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                    </>
-                  ) : (
-                    <>
-                      <span>Lihat Semua ({analytics.activeKelas.length} Kelas)</span>
-                      <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                    </>
-                  )}
-                </button>
+              {analytics.activeKelas.length > 6 && (
+                <span>Gulir untuk lihat semua ({analytics.activeKelas.length} kelas)</span>
               )}
             </div>
           </div>
@@ -641,25 +622,28 @@ export default function Waka1TakziranCharts({
           {/* ============================================================== */}
           {/* DIAGRAM 2: DONUT SVG + BAR — DOMISILI PALING BANYAK TAKZIRAN   */}
           {/* ============================================================== */}
-          <div className="xl:col-span-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DCE5E0]">
-                <div>
-                  <h3 className="text-base font-bold text-[#26332E] font-serif flex items-center gap-2">
-                    <PieChartIcon className="w-4 h-4 text-[#8C6D23] shrink-0" aria-hidden="true" />
-                    <span>Diagram Takziran per Domisili</span>
-                  </h3>
-                  <p className="text-xs text-[#5C6E66] mt-0.5">
-                    Proporsi kontribusi (diagram lingkaran) dan rasio per asrama/pondok
-                  </p>
-                </div>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F7F5EF] text-[#5C6E66] border border-[#DCE5E0] shrink-0">
-                  {analytics.activeDomisili.length} Domisili Aktif
-                </span>
+          <div
+            className={`xl:col-span-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-5 sm:p-6 flex flex-col gap-4 ${
+              useMatchedScroll ? 'xl:h-[660px]' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DCE5E0] shrink-0">
+              <div>
+                <h3 className="text-base font-bold text-[#26332E] font-serif flex items-center gap-2">
+                  <PieChartIcon className="w-4 h-4 text-[#8C6D23] shrink-0" aria-hidden="true" />
+                  <span>Diagram Takziran per Domisili</span>
+                </h3>
+                <p className="text-xs text-[#5C6E66] mt-0.5">
+                  Proporsi kontribusi (diagram lingkaran) dan rasio per asrama/pondok
+                </p>
               </div>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F7F5EF] text-[#5C6E66] border border-[#DCE5E0] shrink-0">
+                {analytics.activeDomisili.length} Domisili Aktif
+              </span>
+            </div>
 
-              {/* Donut Chart Interaktif + Legenda Ringkas Top 6 */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-[#F7F5EF]/60 rounded-xl p-4 border border-[#DCE5E0]/80">
+            {/* Donut Chart Interaktif + Legenda Ringkas Top 6 */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-[#F7F5EF]/60 rounded-xl p-3.5 border border-[#DCE5E0]/80 shrink-0">
                 <div className="sm:col-span-5 flex justify-center">
                   <div className="relative" style={{ width: donutConfig.size, height: donutConfig.size }}>
                     <svg
@@ -797,8 +781,8 @@ export default function Waka1TakziranCharts({
                 </div>
               </div>
 
-              {/* Daftar Lengkap Peringkat Domisili + Bar Perbandingan (tanpa potong scroll) */}
-              <div className="space-y-1.5">
+              {/* Daftar Lengkap Peringkat Domisili + Bar Perbandingan (mengisi penuh sisa tinggi kartu dengan scroll halus) */}
+              <div className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[380px] xl:max-h-none space-y-1.5">
                 {analytics.activeDomisili.map((dom, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? dom.ratePercent : dom.sharePercent;
@@ -863,9 +847,8 @@ export default function Waka1TakziranCharts({
                   );
                 })}
               </div>
-            </div>
 
-            <div className="pt-3 border-t border-[#DCE5E0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C6E66]">
+            <div className="pt-3 border-t border-[#DCE5E0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C6E66] shrink-0">
               <span className="inline-flex items-center gap-1.5">
                 <Filter className="w-3.5 h-3.5 text-[#C6A66B]" aria-hidden="true" />
                 <span>Klik domisili pada diagram untuk menyaring tabel santri</span>
