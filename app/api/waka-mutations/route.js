@@ -123,6 +123,50 @@ async function trySyncAnggotaLbmToSheets(actionName, memberPayload) {
 }
 
 /**
+ * Best-effort dual-write WAKA I / WAKA II ke Google Apps Script masing-masing.
+ * - Jika env var (WAKA1_SHEETS_SCRIPT_URL / WAKA2_SHEETS_SCRIPT_URL) belum diatur,
+ *   langsung selesai tanpa delay & penyimpanan tetap sukses penuh di Supabase.
+ * - Jika sudah diatur, otomatis menulis juga ke Spreadsheet WAKA I / WAKA II.
+ */
+async function trySyncWakaModuleToSheets(envKey, payload) {
+  try {
+    const scriptUrl = (process.env[envKey] || '').trim();
+    if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com')) {
+      return { synced: false, configured: false };
+    }
+
+    const token = (
+      process.env.SHEETS_API_SECRET_TOKEN || DEFAULT_WAKA3_SHEETS_TOKEN
+    ).trim();
+    const targetUrl = `${scriptUrl}${scriptUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+    const res = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, token }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20000),
+    });
+
+    const txt = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(txt);
+    } catch {}
+
+    if (res.ok && json?.success) {
+      return { synced: true, configured: true, message: json.message || 'Tersinkron ke Google Sheets' };
+    }
+    return {
+      synced: false,
+      configured: true,
+      reason: json?.error || json?.message || `HTTP ${res.status}`,
+    };
+  } catch (err) {
+    return { synced: false, configured: true, reason: err?.message || 'Timeout koneksi Google Sheets' };
+  }
+}
+
+/**
  * GET Handler Publik (Read-Only):
  * Digunakan oleh client refresh Anggota LBM untuk membaca overlay perubahan dari Supabase
  * tanpa mengekspos kredensial apa pun ke browser.
@@ -250,9 +294,19 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA1_SHEETS_SCRIPT_URL', {
+        action: 'waka1_add_student',
+        tahunAjaran,
+        tingkat: sanitizeSheetFormula(tingkat),
+        kelas: sanitizeSheetFormula(kelas),
+        nama: sanitizeSheetFormula(nama),
+        domisili: sanitizeSheetFormula(domisili),
+      });
+      const baseMsg = `Santri "${nama}" (${tingkat} ${kelas}) berhasil ditambahkan.`;
       return NextResponse.json({
         success: true,
-        message: `Santri "${nama}" (${tingkat} ${kelas}) berhasil ditambahkan.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
@@ -289,9 +343,18 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA1_SHEETS_SCRIPT_URL', {
+        action: 'waka1_delete_student',
+        tahunAjaran,
+        tingkat: sanitizeSheetFormula(tingkat),
+        kelas: sanitizeSheetFormula(kelas || '-'),
+        nama: sanitizeSheetFormula(nama),
+      });
+      const baseMsg = `Santri "${nama}" berhasil dihapus dari periode ${tahunAjaran}.`;
       return NextResponse.json({
         success: true,
-        message: `Santri "${nama}" berhasil dihapus dari periode ${tahunAjaran}.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
@@ -322,9 +385,18 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA1_SHEETS_SCRIPT_URL', {
+        action: 'waka1_add_month',
+        tahunAjaran,
+        monthId,
+        monthName: sanitizeSheetFormula(monthName),
+        shortName: sanitizeSheetFormula(shortName),
+      });
+      const baseMsg = `Bulan "${monthName}" berhasil ditambahkan ke WAKA I.`;
       return NextResponse.json({
         success: true,
-        message: `Bulan "${monthName}" berhasil ditambahkan ke WAKA I.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         monthId,
         data: updatedData,
       });
@@ -383,9 +455,43 @@ export async function POST(request) {
       await upsertWaka1TakziranOverrides(records);
       revalidateWakaPaths();
       const updatedData = await getWaka1Data({ tahunAjaran, revalidate: 0 });
+
+      const studentByKey = new Map(
+        (updatedData?.students || []).map((s) => [s.studentKey, s])
+      );
+      const monthById = new Map(
+        (updatedData?.months || []).map((m) => [m.id, m])
+      );
+      const sheetEntries = records
+        .map((rec) => {
+          const st = studentByKey.get(rec.student_key);
+          const mo = monthById.get(rec.month_id);
+          if (!st) return null;
+          return {
+            tingkat: sanitizeSheetFormula(st.tingkat),
+            kelas: sanitizeSheetFormula(st.kelas),
+            nama: sanitizeSheetFormula(st.nama),
+            domisili: sanitizeSheetFormula(st.domisili || '-'),
+            monthId: rec.month_id,
+            monthName: sanitizeSheetFormula(mo?.name || body?.monthMeta?.monthName || rec.month_id),
+            shortName: sanitizeSheetFormula(mo?.shortName || body?.monthMeta?.shortName || rec.month_id),
+            isTakzir: rec.is_takzir,
+          };
+        })
+        .filter(Boolean);
+
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA1_SHEETS_SCRIPT_URL', {
+        action: 'waka1_update_takziran',
+        tahunAjaran,
+        monthMeta: body?.monthMeta || null,
+        entries: sheetEntries,
+      });
+
+      const baseMsg = `${records.length} catatan takziran berhasil disimpan dan persentase telah diperbarui.`;
       return NextResponse.json({
         success: true,
-        message: `${records.length} catatan takziran berhasil disimpan dan persentase telah diperbarui.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
@@ -427,9 +533,22 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      const latestMonth =
+        updatedData?.availableMonths?.[updatedData.availableMonths.length - 1]?.name || '';
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA2_SHEETS_SCRIPT_URL', {
+        action: 'waka2_add_student',
+        tahunAjaran,
+        programId,
+        nama: sanitizeSheetFormula(nama),
+        kelas: sanitizeSheetFormula(kelas),
+        domisili: sanitizeSheetFormula(domisili),
+        defaultMonthName: sanitizeSheetFormula(latestMonth),
+      });
+      const baseMsg = `Santri "${nama}" berhasil ditambahkan ke program ini.`;
       return NextResponse.json({
         success: true,
-        message: `Santri "${nama}" berhasil ditambahkan ke program ini.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
@@ -466,9 +585,17 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA2_SHEETS_SCRIPT_URL', {
+        action: 'waka2_delete_student',
+        tahunAjaran,
+        programId,
+        nama: sanitizeSheetFormula(nama),
+      });
+      const baseMsg = `Santri "${nama}" berhasil dihapus dan seluruh persentase kehadiran telah diperbarui.`;
       return NextResponse.json({
         success: true,
-        message: `Santri "${nama}" berhasil dihapus dan seluruh persentase kehadiran telah diperbarui.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
@@ -500,9 +627,19 @@ export async function POST(request) {
 
       revalidateWakaPaths();
       const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA2_SHEETS_SCRIPT_URL', {
+        action: 'waka2_add_month',
+        tahunAjaran,
+        programId,
+        monthId,
+        monthName: sanitizeSheetFormula(monthName),
+        pertemuanCount,
+      });
+      const baseMsg = `Bulan "${monthName}" berhasil ditambahkan.`;
       return NextResponse.json({
         success: true,
-        message: `Bulan "${monthName}" berhasil ditambahkan.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         monthId,
         data: updatedData,
       });
@@ -587,9 +724,45 @@ export async function POST(request) {
       await upsertWaka2PresensiOverrides(records);
       revalidateWakaPaths();
       const updatedData = await getWaka2Absensi(programId, { tahunAjaran, revalidate: 0 });
+
+      const memberByKey = new Map(
+        (updatedData?.members || []).map((m) => [m.studentKey, m])
+      );
+      const monthById = new Map(
+        (updatedData?.availableMonths || []).map((m) => [m.id, m])
+      );
+      const sheetEntries = records
+        .map((rec) => {
+          const mem = memberByKey.get(rec.student_key);
+          const mo = monthById.get(rec.month_id);
+          if (!mem) return null;
+          return {
+            nama: sanitizeSheetFormula(mem.nama),
+            kelas: sanitizeSheetFormula(mem.kelas || '-'),
+            domisili: sanitizeSheetFormula(mem.domisili || '-'),
+            monthId: rec.month_id,
+            monthName: sanitizeSheetFormula(mo?.name || rec.month_name || rec.month_id),
+            u1: rec.u1,
+            u2: rec.u2,
+            u3: rec.u3,
+            u4: rec.u4,
+            pertemuanCount: rec.pertemuan_count,
+          };
+        })
+        .filter(Boolean);
+
+      const sheetsSync = await trySyncWakaModuleToSheets('WAKA2_SHEETS_SCRIPT_URL', {
+        action: 'waka2_update_presensi',
+        tahunAjaran,
+        programId,
+        entries: sheetEntries,
+      });
+
+      const baseMsg = `${records.length} catatan presensi berhasil disimpan dan seluruh persentase kehadiran telah diperbarui.`;
       return NextResponse.json({
         success: true,
-        message: `${records.length} catatan presensi berhasil disimpan dan seluruh persentase kehadiran telah diperbarui.`,
+        sheetsSynced: sheetsSync.synced,
+        message: sheetsSync.synced ? `${baseMsg} (Tersinkron ke Database & Google Sheets)` : baseMsg,
         data: updatedData,
       });
     }
