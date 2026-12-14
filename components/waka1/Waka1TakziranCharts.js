@@ -172,8 +172,8 @@ export default function Waka1TakziranCharts({
   const donutConfig = useMemo(() => {
     const active = analytics.activeDomisili;
     const total = analytics.totalTakzirScope;
-    const size = 216;
-    const strokeWidth = 30;
+    const size = 188;
+    const strokeWidth = 26;
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
 
@@ -234,7 +234,7 @@ export default function Waka1TakziranCharts({
 
   const visibleKelas = showAllKelas
     ? analytics.activeKelas
-    : analytics.activeKelas.slice(0, 10);
+    : analytics.activeKelas.slice(0, 12);
 
   const maxKelasMetric = useMemo(() => {
     if (analytics.activeKelas.length === 0) return 1;
@@ -490,7 +490,7 @@ export default function Waka1TakziranCharts({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* ============================================================== */}
           {/* DIAGRAM 1: BAR CHART HORIZONTAL — KELAS PALING BANYAK TAKZIRAN */}
           {/* ============================================================== */}
@@ -513,7 +513,7 @@ export default function Waka1TakziranCharts({
                 </span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {visibleKelas.map((item, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? item.ratePercent : item.sharePercent;
@@ -536,10 +536,10 @@ export default function Waka1TakziranCharts({
                           bulanId: selectedMonthId,
                         })
                       }
-                      className="w-full text-left group p-2.5 rounded-xl border border-transparent hover:border-[#DCE5E0] hover:bg-[#F7F5EF]/70 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+                      className="w-full text-left group p-2 rounded-xl border border-transparent hover:border-[#DCE5E0] hover:bg-[#F7F5EF]/70 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
                       title={`Klik untuk melihat daftar santri kena takziran di ${item.label}`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <div className="flex items-center gap-2 min-w-0">
                           <span
                             className={`w-6 h-6 rounded-md text-[11px] font-bold font-mono flex items-center justify-center shrink-0 ${
@@ -616,7 +616,7 @@ export default function Waka1TakziranCharts({
                 <span>Klik baris kelas untuk menyaring tabel santri</span>
               </span>
 
-              {analytics.activeKelas.length > 10 && (
+              {analytics.activeKelas.length > 12 && (
                 <button
                   type="button"
                   onClick={() => setShowAllKelas((prev) => !prev)}
@@ -624,7 +624,7 @@ export default function Waka1TakziranCharts({
                 >
                   {showAllKelas ? (
                     <>
-                      <span>Tampilkan Top 10</span>
+                      <span>Tampilkan Top 12</span>
                       <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
                     </>
                   ) : (
@@ -797,8 +797,8 @@ export default function Waka1TakziranCharts({
                 </div>
               </div>
 
-              {/* Daftar Lengkap Peringkat Domisili + Bar Perbandingan */}
-              <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+              {/* Daftar Lengkap Peringkat Domisili + Bar Perbandingan (tanpa potong scroll) */}
+              <div className="space-y-1.5">
                 {analytics.activeDomisili.map((dom, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? dom.ratePercent : dom.sharePercent;
@@ -821,7 +821,7 @@ export default function Waka1TakziranCharts({
                           bulanId: selectedMonthId,
                         })
                       }
-                      className="w-full text-left group p-2 rounded-xl border border-transparent hover:border-[#DCE5E0] hover:bg-[#F7F5EF]/70 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+                      className="w-full text-left group py-1.5 px-2 rounded-xl border border-transparent hover:border-[#DCE5E0] hover:bg-[#F7F5EF]/70 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
                       title={`Klik untuk melihat santri takziran dari domisili ${dom.label}`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
