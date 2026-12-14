@@ -11,7 +11,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import EditBahsuModal from './EditBahsuModal';
-import { PrintHeader, PrintSignatures } from './PrintHeaderFooter';
+import { FormalPrintDocument } from './PrintHeaderFooter';
 import { useAuth } from '@/lib/auth';
 import { findAnggotaByDelegasiName } from '@/lib/fetchCSV';
 
@@ -105,19 +105,73 @@ export default function BahsuTable({
     <div className="space-y-6">
       {!hideTableWhenEmpty && (
         <>
-      {/* KOP SURAT RESMI CETAK (HANYA MUNCUL DI PRINT / PDF) */}
-      <PrintHeader
-        title="Laporan Jadwal Pemberangkatan & Delegasi Bahtsul Masail"
-        subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
+      {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
+      <FormalPrintDocument
+        title="JADWAL PEMBERANGKATAN & DELEGASI BAHTSUL MASAIL"
+        subtitle="LEMBAGA BAHTSUL MASAIL (LBM) WAKA III"
         tahunAjaran={tahunAjaran}
         filterInfo={filterDescription}
         totalInfo={
           filterStatus === 'ALL'
-            ? `${totalForum} Forum (${totalBelumBerangkat} Belum Berangkat, ${totalSudahBerangkat} Selesai, ${totalIzin} Izin)`
-            : `Menampilkan ${filteredEvents.length} dari ${totalForum} Forum (${filterDescription})`
+            ? `${totalForum} Forum (${totalSudahBerangkat} Selesai, ${totalBelumBerangkat} Belum, ${totalIzin} Izin)`
+            : `${filteredEvents.length} dari ${totalForum} Forum`
         }
-      />
+        signatures={{
+          leftTitle: 'Mengetahui,',
+          leftRole: 'Kepala MMD Darussalamah',
+          rightRole: 'WAKA III / Koordinator Bahtsul Masail',
+        }}
+      >
+        {filteredEvents.length === 0 ? (
+          <p style={{ textAlign: 'center', padding: '10mm 0', fontStyle: 'italic' }}>
+            Tidak ada agenda Bahtsul Masail yang cocok dengan filter terpilih.
+          </p>
+        ) : (
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '6%' }}>NO</th>
+                <th style={{ width: '16%' }}>TANGGAL</th>
+                <th style={{ width: '31%' }}>ACARA / FORUM BAHTSUL MASAIL</th>
+                <th style={{ width: '34%' }}>UTUSAN DELEGASI</th>
+                <th style={{ width: '13%' }}>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredEvents.map((item, idx) => {
+                const statusLabel =
+                  item.statusKeberangkatan === 'IZIN'
+                    ? item.keterangan || 'Izin'
+                    : item.statusKeberangkatan === 'BELUM_BERANGKAT'
+                    ? 'Belum Berangkat'
+                    : item.keterangan || 'Sudah Berangkat';
+                return (
+                  <tr key={item.id || idx}>
+                    <td style={{ textAlign: 'center' }}>{item.no || idx + 1}</td>
+                    <td style={{ textAlign: 'center' }}>{item.tanggal || '-'}</td>
+                    <td style={{ fontWeight: 700 }}>{item.acara}</td>
+                    <td>
+                      {item.delegasi && item.delegasi.length > 0 ? (
+                        <div style={{ lineHeight: 1.35 }}>
+                          {item.delegasi.map((d, dIdx) => (
+                            <div key={dIdx}>{d}</div>
+                          ))}
+                        </div>
+                      ) : (
+                        '-'
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'center', fontWeight: 700 }}>{statusLabel}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </FormalPrintDocument>
 
+      {/* TAMPILAN WEB INTERAKTIF (DISEMBUNYIKAN SAAT CETAK) */}
+      <div className="space-y-6 print-screen-only">
       {/* 4 Kartu Ringkasan Atas */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 no-print">
         
@@ -564,9 +618,7 @@ export default function BahsuTable({
         </div>
 
       </div>
-
-      {/* Tanda Tangan Resmi Pengesahan Laporan */}
-      <PrintSignatures rightRole="WAKA III / Koordinator Bahtsul Masail" />
+      </div>
         </>
       )}
 

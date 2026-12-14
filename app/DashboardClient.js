@@ -32,7 +32,7 @@ import {
   XCircle,
   Printer,
 } from 'lucide-react';
-import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
+import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
@@ -227,16 +227,134 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
     return bahsuData.events;
   }, [bahsuData, bahsuFilter]);
 
+  const statusEntries = useMemo(() => {
+    const counts = anggotaData?.statusCounts || {};
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  }, [anggotaData]);
+
   return (
-    <div className="space-y-7">
-      {/* KOP SURAT RESMI CETAK (HANYA MUNCUL DI PRINT / PDF) */}
-      <PrintHeader
-        title="Laporan Administrasi WAKA III — Lembaga Bahtsul Masail (LBM)"
-        subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
+    <>
+      {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
+      <FormalPrintDocument
+        title="LAPORAN EKSEKUTIF ADMINISTRASI WAKA III"
+        subtitle="LEMBAGA BAHTSUL MASAIL (LBM) DARUSSALAMAH"
         tahunAjaran={activeYearId}
-        filterInfo={yearMeta.fullLabel}
-        totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} Santri LBM (Master) | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? '…'} Forum Bahtsul Masail (${yearMeta.name}) | ${bahsuData?.totalSudahBerangkat ?? '…'} Selesai | ${bahsuData?.totalBelumBerangkat ?? '…'} Mendatang | ${bahsuData?.totalIzin ?? '…'} Izin`}
-      />
+        filterInfo={`Ringkasan Operasional ${yearMeta.name}`}
+        totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? 0} Anggota LBM | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} Forum Bahsu`}
+        signatures={{
+          leftTitle: 'Mengetahui,',
+          leftRole: 'Kepala MMD Darussalamah',
+          rightRole: 'WAKA III MMD Darussalamah',
+        }}
+      >
+        <div className="print-avoid-break">
+          <h3 className="print-section-heading">I. Ringkasan Operasional WAKA III</h3>
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '22%' }}>Master Anggota LBM</th>
+                <th style={{ width: '20%' }}>Total Forum Bahsu</th>
+                <th style={{ width: '20%' }}>Selesai Berangkat</th>
+                <th style={{ width: '20%' }}>Agenda Mendatang</th>
+                <th style={{ width: '18%' }}>Izin / Batal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                  {anggotaData?.total ?? initialData?.anggotaTotal ?? 0} Santri
+                </td>
+                <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                  {bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} Forum
+                </td>
+                <td style={{ textAlign: 'center' }}>{bahsuData?.totalSudahBerangkat ?? 0} Forum</td>
+                <td style={{ textAlign: 'center' }}>{bahsuData?.totalBelumBerangkat ?? 0} Forum</td>
+                <td style={{ textAlign: 'center' }}>{bahsuData?.totalIzin ?? 0} Forum</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {statusEntries.length > 0 && (
+          <div className="print-avoid-break">
+            <h3 className="print-section-heading">II. Distribusi Status Evaluasi Anggota LBM</h3>
+            <table className="print-formal-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '8%' }}>NO</th>
+                  <th style={{ width: '54%' }}>STATUS EVALUASI / PERKEMBANGAN</th>
+                  <th style={{ width: '19%' }}>JUMLAH SANTRI</th>
+                  <th style={{ width: '19%' }}>PERSENTASE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statusEntries.map(([label, count], idx) => {
+                  const total = anggotaData?.total || 1;
+                  const pct = ((count / total) * 100).toFixed(1);
+                  return (
+                    <tr key={label}>
+                      <td style={{ textAlign: 'center' }}>{idx + 1}</td>
+                      <td>{label}</td>
+                      <td style={{ textAlign: 'center', fontWeight: 700 }}>{count}</td>
+                      <td style={{ textAlign: 'center' }}>{pct}%</td>
+                    </tr>
+                  );
+                })}
+                <tr className="print-total-row">
+                  <td colSpan={2} style={{ textAlign: 'center' }}>TOTAL MASTER ANGGOTA LBM</td>
+                  <td style={{ textAlign: 'center' }}>{anggotaData?.total || 0}</td>
+                  <td style={{ textAlign: 'center' }}>100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <h3 className="print-section-heading">
+          III. Daftar Agenda &amp; Delegasi Bahtsul Masail ({bahsuData?.events?.length || 0} Forum)
+        </h3>
+        {(bahsuData?.events?.length || 0) === 0 ? (
+          <p style={{ textAlign: 'center', padding: '8mm 0', fontStyle: 'italic' }}>
+            Belum ada agenda Bahtsul Masail tercatat pada {yearMeta.fullLabel}.
+          </p>
+        ) : (
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '6%' }}>NO</th>
+                <th style={{ width: '16%' }}>TANGGAL</th>
+                <th style={{ width: '32%' }}>ACARA / FORUM</th>
+                <th style={{ width: '33%' }}>UTUSAN DELEGASI</th>
+                <th style={{ width: '13%' }}>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bahsuData.events.map((evt, idx) => (
+                <tr key={evt.id || idx}>
+                  <td style={{ textAlign: 'center' }}>{evt.no || idx + 1}</td>
+                  <td style={{ textAlign: 'center' }}>{evt.tanggal || '-'}</td>
+                  <td style={{ fontWeight: 700 }}>{evt.acara}</td>
+                  <td>
+                    {evt.delegasi && evt.delegasi.length > 0
+                      ? evt.delegasi.join('; ')
+                      : '-'}
+                  </td>
+                  <td style={{ textAlign: 'center' }}>
+                    {evt.statusKeberangkatan === 'BELUM_BERANGKAT'
+                      ? 'Belum'
+                      : evt.statusKeberangkatan === 'IZIN'
+                      ? evt.keterangan || 'Izin'
+                      : evt.keterangan || 'Sudah'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </FormalPrintDocument>
+
+      {/* TAMPILAN WEB INTERAKTIF (DISEMBUNYIKAN SAAT CETAK) */}
+      <div className="space-y-7 print-screen-only">
 
       {/* ============================================================== */}
       {/* 1. BANNER SAMBUTAN, STATUS LIVE REAL-TIME & SINKRONISASI         */}
@@ -652,8 +770,7 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
 
 
 
-      {/* Tanda Tangan Resmi Pengesahan Laporan */}
-      <PrintSignatures leftRole="Kepala MMD Darussalamah" rightRole="WAKA III MMD Darussalamah" />
-    </div>
+      </div>
+    </>
   );
 }

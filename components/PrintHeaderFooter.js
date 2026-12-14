@@ -1,16 +1,139 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
 
 /**
  * ==============================================================================
- * KOMPONEN: KOP SURAT RESMI CETAK LAPORAN (PRINT-ONLY)
+ * SHELL DOKUMEN CETAK RESMI MMD (F4 PORTRAIT • MARGIN NARROW • BOOK ANTIQUA)
  * ==============================================================================
- * Komponen ini hanya muncul saat dicetak ke printer atau disimpan sebagai PDF.
- * Menampilkan periode Tahun Ajaran aktif secara dinamis pada setiap dokumen cetak.
+ * Membungkus konten dokumen formal ke dalam struktur tabel cetak
+ * (<thead> Kop resmi + <tbody> Konten + <tfoot> Footer resmi) sehingga
+ * Kop Surat & Footer muncul otomatis di setiap halaman F4 tanpa menimpa isi.
+ */
+export function FormalPrintDocument({
+  title,
+  subtitle,
+  tahunAjaran,
+  filterInfo,
+  totalInfo,
+  showMetaBar = true,
+  signatures = null,
+  children,
+}) {
+  const { academicYearId } = useAcademicYear();
+  const activeYearMeta = getAcademicYear(tahunAjaran || academicYearId);
+  const [printTimestamp, setPrintTimestamp] = React.useState('');
+
+  React.useEffect(() => {
+    queueMicrotask(() => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setPrintTimestamp(`${dateStr}, ${timeStr} WIB`);
+    });
+  }, []);
+
+  return (
+    <div className="print-only print-doc-root">
+      <table className="print-doc-shell">
+        <thead>
+          <tr>
+            <td>
+              <div className="print-kop-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/print-kop.jpg"
+                  alt="Kop Resmi Majlis Musyawarah Darussalamah"
+                  className="print-kop-img"
+                />
+              </div>
+            </td>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>
+              <div className="print-body-wrap">
+                {/* Judul Dokumen Resmi */}
+                {(title || subtitle) && (
+                  <div className="print-doc-title-block">
+                    {title && <h1 className="print-doc-title">{title}</h1>}
+                    {subtitle && <h2 className="print-doc-subtitle">{subtitle}</h2>}
+                    <p className="print-doc-period">{activeYearMeta.fullLabel}</p>
+                  </div>
+                )}
+
+                {/* Baris Informasi Ringkas Dokumen */}
+                {showMetaBar && (filterInfo || totalInfo || printTimestamp) && (
+                  <div className="print-doc-meta-bar">
+                    <div>
+                      {filterInfo && (
+                        <span>
+                          <strong>Keterangan:</strong> {filterInfo}
+                        </span>
+                      )}
+                      {filterInfo && totalInfo && <span> &nbsp;|&nbsp; </span>}
+                      {totalInfo && (
+                        <span>
+                          <strong>Ringkasan:</strong> {totalInfo}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      {printTimestamp ? `Dicetak: ${printTimestamp}` : ''}
+                    </div>
+                  </div>
+                )}
+
+                {/* Konten Dokumen Formal */}
+                {children}
+
+                {/* Blok Tanda Tangan Pengesahan */}
+                {signatures && (
+                  <PrintSignatures
+                    leftTitle={signatures.leftTitle}
+                    leftRole={signatures.leftRole}
+                    leftName={signatures.leftName}
+                    rightRole={signatures.rightRole}
+                    rightName={signatures.rightName}
+                  />
+                )}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td>
+              <div className="print-footer-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/print-footer.png"
+                  alt="Footer Resmi Majlis Musyawarah Darussalamah"
+                  className="print-footer-img"
+                />
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Komponen Kop Surat Cetak (dipertahankan untuk kompatibilitas mundur)
  */
 export function PrintHeader({
   title,
@@ -21,107 +144,41 @@ export function PrintHeader({
 }) {
   const { academicYearId } = useAcademicYear();
   const activeYearMeta = getAcademicYear(tahunAjaran || academicYearId);
-  const resolvedSubtitle = subtitle || activeYearMeta.fullLabel;
-  const [printDate, setPrintDate] = React.useState('');
-  const [printTime, setPrintTime] = React.useState('');
-
-  React.useEffect(() => {
-    queueMicrotask(() => {
-      setPrintDate(
-        new Date().toLocaleDateString('id-ID', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })
-      );
-      setPrintTime(
-        new Date().toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      );
-    });
-  }, []);
 
   return (
-    <div className="print-only mb-6">
-      {/* KOP SURAT RESMI */}
-      <div className="flex items-center justify-center gap-4 pb-3 border-b-2 border-black">
-        <Image
-          src="/logo.png"
-          alt="Logo MIDA Sumbersari"
-          width={64}
-          height={64}
-          unoptimized
-          className="w-16 h-16 object-contain shrink-0"
+    <div className="print-only print-doc-root mb-4">
+      <div className="print-kop-wrap">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/print-kop.jpg"
+          alt="Kop Resmi Majlis Musyawarah Darussalamah"
+          className="print-kop-img"
         />
-        <div className="text-center flex-1">
-          <h1 className="text-lg font-black uppercase tracking-wider text-black">
-            MADRASAH ISLAMIYAH DARUSSALAMAH (MMD)
-          </h1>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-black">
-            PONDOK PESANTREN DARUSSALAM SUMBERSARI
-          </h2>
-          <p className="text-[11px] text-gray-700">
-            Alamat: Kencong, Kec. Pare, Kab. Kediri, Jawa Timur 64211
-          </p>
-          <p className="text-[10px] text-gray-600 font-medium">
-            Sistem Administrasi WAKA III — Lembaga Bahtsul Masail &amp; Keuangan
-          </p>
-        </div>
       </div>
-      {/* Garis Ganda Formal Kop Surat */}
-      <div className="border-b border-black mt-0.5 mb-4"></div>
-
-      {/* JUDUL LAPORAN & METADATA */}
-      <div className="text-center mb-3">
-        <h2 className="text-base font-black uppercase tracking-wide text-black">
-          {title}
-        </h2>
-        {resolvedSubtitle && (
-          <p className="text-xs text-gray-800 font-semibold mt-0.5">
-            {resolvedSubtitle}
-          </p>
-        )}
-        <p className="text-[11px] text-gray-700 font-medium mt-0.5">
-          Periode: {activeYearMeta.fullLabel}
-        </p>
+      <div className="print-doc-title-block">
+        {title && <h1 className="print-doc-title">{title}</h1>}
+        {subtitle && <h2 className="print-doc-subtitle">{subtitle}</h2>}
+        <p className="print-doc-period">{activeYearMeta.fullLabel}</p>
       </div>
-
-      {/* BARIS KETERANGAN FILTER & WAKTU CETAK */}
-      <div className="flex items-center justify-between text-[11px] text-gray-700 bg-gray-100 p-2 rounded border border-gray-300 mb-2">
-        <div>
-          {filterInfo ? (
-            <span><strong>Filter Aktif:</strong> {filterInfo}</span>
-          ) : (
-            <span><strong>Cakupan Data:</strong> Semua Data Terdaftar</span>
-          )}
-          {totalInfo && (
-            <span className="ml-3 border-l border-gray-400 pl-3">
-              <strong>Total:</strong> {totalInfo}
-            </span>
-          )}
+      {(filterInfo || totalInfo) && (
+        <div className="print-doc-meta-bar">
+          <span>{filterInfo}</span>
+          <span>{totalInfo}</span>
         </div>
-        <div className="text-right font-mono text-[10px]">
-          {printDate ? `Dicetak: ${printDate}, pk ${printTime} WIB` : 'Laporan Resmi WAKA III'}
-        </div>
-      </div>
+      )}
     </div>
   );
 }
 
 /**
- * ==============================================================================
- * KOMPONEN: TANDA TANGAN PENGESAHAN LAPORAN RESMI (PRINT-ONLY)
- * ==============================================================================
+ * Blok Tanda Tangan Pengesahan Resmi (Book Antiqua, tanpa footer teks lama)
  */
 export function PrintSignatures({
   leftTitle = 'Mengetahui,',
   leftRole = 'Kepala MMD Darussalamah',
-  leftName = '( ............................................ )',
-  rightRole = 'WAKA III Darussalamah',
-  rightName = '( ............................................ )',
+  leftName = '( .......................................... )',
+  rightRole = 'Pengurus MMD Darussalamah',
+  rightName = '( .......................................... )',
 }) {
   const [currentDate, setCurrentDate] = React.useState('');
 
@@ -138,29 +195,55 @@ export function PrintSignatures({
   }, []);
 
   return (
-    <div className="print-only mt-8 pt-4 print-avoid-break">
-      <div className="flex justify-between items-start text-xs text-center px-8">
-        {/* Pihak Mengetahui (Kiri) */}
-        <div className="w-56">
-          <p className="text-gray-700">{leftTitle}</p>
-          <p className="font-bold text-black mt-1">{leftRole}</p>
-          <div className="h-16"></div>
-          <p className="font-bold underline text-black">{leftName}</p>
-        </div>
-
-        {/* Pihak Pembuat Laporan (Kanan) */}
-        <div className="w-56">
-          <p className="text-gray-700">Kediri, {currentDate}</p>
-          <p className="font-bold text-black mt-1">{rightRole}</p>
-          <div className="h-16"></div>
-          <p className="font-bold underline text-black">{rightName}</p>
-        </div>
-      </div>
-
-      {/* Footer Hak Cipta Cetak */}
-      <div className="text-center text-[9px] text-gray-500 mt-8 border-t border-gray-200 pt-2 font-mono">
-        Dokumen resmi digenerate otomatis oleh Sistem Administrasi WAKA III MMD Darussalamah Sumbersari Pare.
-      </div>
+    <div
+      className="print-avoid-break"
+      style={{
+        marginTop: '9mm',
+        paddingTop: '2mm',
+        fontSize: '9.5pt',
+        color: '#000000',
+      }}
+    >
+      <table
+        style={{
+          width: '100%',
+          borderCollapse: 'collapse',
+          border: 'none',
+        }}
+      >
+        <tbody>
+          <tr>
+            <td
+              style={{
+                width: '50%',
+                textAlign: 'center',
+                verticalAlign: 'top',
+                border: 'none',
+                padding: '0 8mm',
+              }}
+            >
+              <p style={{ margin: 0 }}>{leftTitle}</p>
+              <p style={{ margin: '1mm 0 0 0', fontWeight: 700 }}>{leftRole}</p>
+              <div style={{ height: '18mm' }} />
+              <p style={{ margin: 0, fontWeight: 700 }}>{leftName}</p>
+            </td>
+            <td
+              style={{
+                width: '50%',
+                textAlign: 'center',
+                verticalAlign: 'top',
+                border: 'none',
+                padding: '0 8mm',
+              }}
+            >
+              <p style={{ margin: 0 }}>Kediri, {currentDate || '........................'}</p>
+              <p style={{ margin: '1mm 0 0 0', fontWeight: 700 }}>{rightRole}</p>
+              <div style={{ height: '18mm' }} />
+              <p style={{ margin: 0, fontWeight: 700 }}>{rightName}</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }

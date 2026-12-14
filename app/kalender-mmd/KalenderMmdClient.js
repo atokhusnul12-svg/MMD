@@ -7,9 +7,9 @@ import { getDataLinksForYear } from '@/lib/dataLinks';
 import { getAcademicYear } from '@/lib/academicYears';
 import { getKalenderData } from '@/lib/fetchCSV';
 import KalenderView from '@/components/KalenderView';
+import KalenderPrintDocument from '@/components/KalenderPrintDocument';
 import AdminButton from '@/components/AdminButton';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
-import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import {
   CalendarDays,
@@ -165,14 +165,19 @@ export default function KalenderMmdClient({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Kop Surat Cetak Kalender Kerja */}
-      <PrintHeader
-        title="Kalender Kerja Majlis Musyawaroh Darussalam (MMD)"
-        tahunAjaran={activeYearId}
-        filterInfo={yearMeta.fullLabel}
-        totalInfo={`${data?.totalKegiatan || 0} Agenda dalam ${data?.bulanList?.length || 0} Bulan`}
-      />
+    <>
+      {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
+      {!isEmptyPeriod && (
+        <KalenderPrintDocument
+          tahunAjaran={activeYearId}
+          bulanList={data?.bulanList || []}
+          allActivities={data?.allActivities || []}
+          totalKegiatan={data?.totalKegiatan || 0}
+        />
+      )}
+
+      {/* TAMPILAN WEB INTERAKTIF (DISEMBUNYIKAN SAAT CETAK) */}
+      <div className="space-y-6 print-screen-only">
 
       {/* Header Halaman Kalender MMD */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
@@ -338,10 +343,10 @@ export default function KalenderMmdClient({
           kordinatorList={data?.kordinatorList || []}
           editUrl={links.kalender.editUrl}
         />
-      </div>
-      <PrintSignatures rightRole="Sekretaris MMD Darussalamah" />
+        </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

@@ -28,7 +28,7 @@ import KeuanganDetailModal from '@/components/KeuanganDetailModal';
 import KeuanganAccessDenied from '@/components/KeuanganAccessDenied';
 import AdminButton from '@/components/AdminButton';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
-import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
+import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { smartScrollTo } from '@/lib/scrollTo';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
@@ -137,14 +137,105 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
   }
 
   return (
-    <div className="space-y-6">
-      {/* Kop Surat Cetak Laporan Keuangan */}
-      <PrintHeader
-        title="Laporan Ringkasan Keuangan RAB & LPJ MMD"
-        tahunAjaran={activeYearId}
-        filterInfo={`Periode Dipilih: ${activeKeuangan.label}`}
-        totalInfo={`RAB: ${formatRupiah(activeKeuangan.subsidi)} | LPJ: ${formatRupiah(activeKeuangan.pengeluaran)} | Saldo: ${formatRupiah(activeKeuangan.saldo)}`}
-      />
+    <>
+      {/* DOKUMEN CETAK RESMI KEUANGAN F4 PORTRAIT • BOOK ANTIQUA (Hanya saat modal rincian tertutup) */}
+      {!isEmptyPeriod && !effectiveDetailItem && (
+        <FormalPrintDocument
+          title="LAPORAN RINGKASAN KEUANGAN RAB & LPJ"
+          subtitle="BENDAHARA MAJLIS MUSYAWAROH DARUSSALAM (MMD)"
+          tahunAjaran={activeYearId}
+          filterInfo={`Periode Dipilih: ${activeKeuangan.label}`}
+          totalInfo={`Saldo Kas: ${formatRupiah(activeKeuangan.saldo)}`}
+          signatures={{
+            leftTitle: 'Mengetahui,',
+            leftRole: 'Kepala MMD Darussalamah',
+            rightRole: 'Bendahara MMD Darussalamah',
+          }}
+        >
+          <div className="print-avoid-break">
+            <h3 className="print-section-heading">I. Ringkasan Posisi Kas ({activeKeuangan.label})</h3>
+            <table className="print-formal-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '27%' }}>Anggaran Masuk (RAB)</th>
+                  <th style={{ width: '27%' }}>Realisasi Keluar (LPJ)</th>
+                  <th style={{ width: '27%' }}>Saldo Kas (Sisa Dana)</th>
+                  <th style={{ width: '19%' }}>Serapan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(activeKeuangan.subsidi)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(activeKeuangan.pengeluaran)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(activeKeuangan.saldo)}</td>
+                  <td style={{ textAlign: 'center', fontWeight: 700 }}>{activeKeuangan.serap}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="print-section-heading">II. Rekapitulasi Anggaran &amp; Realisasi Bulanan</h3>
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '6%' }}>NO</th>
+                <th style={{ width: '22%' }}>BULAN / PERIODE</th>
+                <th style={{ width: '16%' }}>RAB (MASUK)</th>
+                <th style={{ width: '16%' }}>LPJ (KELUAR)</th>
+                <th style={{ width: '16%' }}>SALDO KAS</th>
+                <th style={{ width: '9%' }}>SERAP</th>
+                <th style={{ width: '15%' }}>KETERANGAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(effectiveData?.rekapitulasi || []).map((row, idx) => {
+                const serap = row.subsidi > 0 ? ((row.pengeluaran / row.subsidi) * 100).toFixed(1) : '0.0';
+                return (
+                  <tr key={idx}>
+                    <td style={{ textAlign: 'center' }}>{idx + 1}</td>
+                    <td style={{ fontWeight: 700 }}>{row.bulan}</td>
+                    <td style={{ textAlign: 'right' }}>{formatRupiah(row.subsidi)}</td>
+                    <td style={{ textAlign: 'right' }}>{formatRupiah(row.pengeluaran)}</td>
+                    <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(row.saldo)}</td>
+                    <td style={{ textAlign: 'center' }}>{serap}%</td>
+                    <td>{row.keterangan || '-'}</td>
+                  </tr>
+                );
+              })}
+              <tr className="print-total-row">
+                <td colSpan={2} style={{ textAlign: 'center' }}>TOTAL KESELURUHAN</td>
+                <td style={{ textAlign: 'right' }}>{formatRupiah(effectiveData?.total?.subsidi || 0)}</td>
+                <td style={{ textAlign: 'right' }}>{formatRupiah(effectiveData?.total?.pengeluaran || 0)}</td>
+                <td style={{ textAlign: 'right' }}>{formatRupiah(effectiveData?.total?.saldo || 0)}</td>
+                <td style={{ textAlign: 'center' }}>
+                  {effectiveData?.total?.subsidi > 0
+                    ? `${((effectiveData.total.pengeluaran / effectiveData.total.subsidi) * 100).toFixed(1)}%`
+                    : '0%'}
+                </td>
+                <td>{effectiveData?.total?.keterangan || 'Akumulasi'}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          {effectiveData?.catatanBerikutnya?.length > 0 && (
+            <div className="print-avoid-break">
+              <h3 className="print-section-heading">III. Catatan Bendahara</h3>
+              <ul style={{ margin: '1mm 0 0 5mm', padding: 0, fontSize: '9.2pt', lineHeight: 1.4 }}>
+                {effectiveData.catatanBerikutnya.map((note, idx) => (
+                  <li key={idx} style={{ marginBottom: '1mm' }}>{note}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <p style={{ fontSize: '8.5pt', fontStyle: 'italic', marginTop: '3mm' }}>
+            Catatan: Sisa saldo kas disetor kembali ke kas umum pondok sesuai ketentuan bendahara madrasah.
+          </p>
+        </FormalPrintDocument>
+      )}
+
+      {/* TAMPILAN WEB INTERAKTIF (DISEMBUNYIKAN SAAT CETAK) */}
+      <div className="space-y-6 print-screen-only">
 
       {/* Header Halaman Keuangan */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
@@ -622,7 +713,11 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
         </div>
       </div>
 
-      {/* Modal Dialog Rincian Keuangan Lengkap */}
+        </>
+      )}
+      </div>
+
+      {/* Modal Dialog Rincian Keuangan Lengkap (di luar print-screen-only agar cetak rincian modal tampil bersih) */}
       <KeuanganDetailModal
         isOpen={Boolean(effectiveDetailItem)}
         onClose={() => setSelectedDetailItem(null)}
@@ -633,9 +728,6 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
         detailSheets={links.keuangan.detailSheets || []}
         tahunAjaran={activeYearId}
       />
-      <PrintSignatures rightRole="Bendahara MMD Darussalamah" />
-        </>
-      )}
-    </div>
+    </>
   );
 }

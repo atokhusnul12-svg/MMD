@@ -74,24 +74,39 @@ body {
   background: #155D54;
 }
 
-/* Styling Cetak Laporan (Print / PDF) */
+/* Styling Cetak Laporan Resmi (F4 Portrait • Margin Narrow • Font Book Antiqua) */
 .print-only {
   display: none;
 }
 
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 12mm 15mm 15mm 15mm;
+    size: 215mm 330mm portrait;
+    margin: 12.7mm;
   }
-  
+
+  html,
   body {
     background-color: #FFFFFF !important;
     background: #FFFFFF !important;
-    color: #111827 !important;
+    color: #000000 !important;
+    font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, Georgia, serif !important;
+    font-size: 10pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  header, footer, nav, .no-print {
+  .print-doc-root,
+  .print-doc-root * {
+    font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, Georgia, serif !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .no-print,
+  .print-screen-only {
     display: none !important;
   }
 
@@ -101,40 +116,193 @@ body {
 
   main {
     max-width: 100% !important;
+    width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  .card-print {
-    box-shadow: none !important;
-    border: 1px solid #D1D5DB !important;
-    page-break-inside: avoid;
-  }
-
-  table {
+  /* Wrapper Tabel Pengulang Kop & Footer di Setiap Halaman F4 */
+  .print-doc-shell {
     width: 100% !important;
     border-collapse: collapse !important;
+    border: none !important;
+    table-layout: fixed !important;
   }
 
-  thead {
+  .print-doc-shell > thead {
     display: table-header-group !important;
   }
 
-  tr {
-    page-break-inside: avoid !important;
-    page-break-after: auto;
+  .print-doc-shell > tfoot {
+    display: table-footer-group !important;
   }
 
-  th, td {
-    border: 1px solid #D1D5DB !important;
-    padding: 6px 10px !important;
+  .print-doc-shell > thead > tr > td,
+  .print-doc-shell > tbody > tr > td,
+  .print-doc-shell > tfoot > tr > td {
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    vertical-align: top !important;
+  }
+
+  .print-kop-wrap {
+    padding-bottom: 3.5mm !important;
+    margin-bottom: 3mm !important;
+    border-bottom: 1.25pt solid #8C6D23 !important;
+  }
+
+  .print-kop-img {
+    width: 100% !important;
+    max-height: 29mm !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+    display: block !important;
+  }
+
+  .print-footer-wrap {
+    padding-top: 3mm !important;
+    margin-top: 4mm !important;
+    border-top: 0.75pt solid #C6A66B !important;
+  }
+
+  .print-footer-img {
+    width: 100% !important;
+    max-height: 19mm !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: left bottom !important;
+    display: block !important;
+  }
+
+  .print-body-wrap {
+    padding: 1mm 0 2mm 0 !important;
+  }
+
+  /* Judul & Subjudul Dokumen Resmi */
+  .print-doc-title-block {
+    text-align: center !important;
+    margin-bottom: 4.5mm !important;
+  }
+
+  .print-doc-title {
+    font-size: 13pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.03em !important;
     color: #000000 !important;
+    margin: 0 !important;
+    line-height: 1.25 !important;
   }
 
-  th {
-    background-color: #F3F4F6 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  .print-doc-subtitle {
+    font-size: 11pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    color: #000000 !important;
+    margin: 1mm 0 0 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-doc-period {
+    font-size: 9.5pt !important;
+    font-weight: 400 !important;
+    color: #1F2937 !important;
+    margin: 1mm 0 0 0 !important;
+  }
+
+  .print-doc-meta-bar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8pt !important;
+    border-top: 0.5pt solid #6B7280 !important;
+    border-bottom: 0.5pt solid #6B7280 !important;
+    padding: 2.5pt 4pt !important;
+    margin-bottom: 4mm !important;
+    font-size: 8.5pt !important;
+    color: #111827 !important;
+  }
+
+  .print-section-heading {
+    font-size: 10.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    color: #000000 !important;
+    margin: 4.5mm 0 2mm 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .print-tingkat-heading {
+    text-align: center !important;
+    font-size: 11.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    color: #000000 !important;
+    margin: 4mm 0 2mm 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* Tabel Dokumen Formal (Persis Standar MS Word) */
+  .print-formal-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 4mm !important;
+    font-size: 9.2pt !important;
+    line-height: 1.28 !important;
+  }
+
+  .print-formal-table thead {
+    display: table-header-group !important;
+  }
+
+  .print-formal-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .print-formal-table th,
+  .print-formal-table td {
+    border: 0.75pt solid #000000 !important;
+    padding: 3pt 4.5pt !important;
+    color: #000000 !important;
+    vertical-align: middle !important;
+  }
+
+  .print-formal-table th {
+    background-color: #EFECE4 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 8.3pt !important;
+    text-align: center !important;
+  }
+
+  .print-formal-table tr.print-group-row td {
+    background-color: #F7F5EF !important;
+    font-weight: 700 !important;
+    font-size: 9.5pt !important;
+    text-align: left !important;
+    padding: 3.5pt 5pt !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  .print-formal-table tr.print-total-row td {
+    background-color: #EFECE4 !important;
+    font-weight: 700 !important;
+  }
+
+  .print-page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-show-block {
@@ -145,13 +313,14 @@ body {
     display: table !important;
   }
 
-  .print-avoid-break {
-    page-break-inside: avoid !important;
-  }
-
   .print\:hidden {
     display: none !important;
   }
+
+  .print\:block {
+    display: block !important;
+  }
+
   .print\:inline {
     display: inline !important;
     position: static !important;
@@ -161,9 +330,12 @@ body {
     overflow: visible !important;
   }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
+    box-shadow: none !important;
   }
 }
 

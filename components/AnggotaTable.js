@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { STATUS_COLORS } from './PieChart';
 import AdminButton from './AdminButton';
 import AnggotaDetailModal from './AnggotaDetailModal';
-import { PrintHeader, PrintSignatures } from './PrintHeaderFooter';
+import { FormalPrintDocument } from './PrintHeaderFooter';
 import { useAuth } from '@/lib/auth';
 
 // Urutan hierarki standar tingkatan kelas (Aliyah tertinggi ke Tsanawiyah terendah)
@@ -104,17 +104,56 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
 
   return (
     <div className="space-y-4">
-      
-      {/* KOP SURAT RESMI CETAK (HANYA MUNCUL DI PRINT / PDF) */}
-      <PrintHeader
-        title="Laporan Data Anggota Lembaga Bahtsul Masail (LBM)"
-        subtitle="Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri"
+      {/* DOKUMEN CETAK RESMI F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
+      <FormalPrintDocument
+        title="DATA ANGGOTA LEMBAGA BAHTSUL MASAIL (LBM)"
+        subtitle="WAKA III MAJLIS MUSYAWAROH DARUSSALAM"
         tahunAjaran={tahunAjaran}
         filterInfo={filterDescription}
-        totalInfo={`${filteredAnggota.length} Santri`}
-      />
+        totalInfo={`${filteredAnggota.length} dari ${anggota.length} Santri`}
+        signatures={{
+          leftTitle: 'Mengetahui,',
+          leftRole: 'Kepala MMD Darussalamah',
+          rightRole: 'WAKA III / Koordinator LBM',
+        }}
+      >
+        {filteredAnggota.length === 0 ? (
+          <p style={{ textAlign: 'center', padding: '10mm 0', fontStyle: 'italic' }}>
+            Tidak ada data anggota yang sesuai dengan filter.
+          </p>
+        ) : (
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '6%' }}>NO</th>
+                <th style={{ width: '10%' }}>ID</th>
+                <th style={{ width: '36%' }}>NAMA SANTRI</th>
+                <th style={{ width: '18%' }}>KELAS</th>
+                <th style={{ width: '19%' }}>STATUS EVALUASI</th>
+                <th style={{ width: '11%' }}>FORUM BM</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredAnggota.map((item, idx) => (
+                <tr key={item.id || idx}>
+                  <td style={{ textAlign: 'center' }}>{idx + 1}</td>
+                  <td style={{ textAlign: 'center' }}>{item.id || '-'}</td>
+                  <td style={{ fontWeight: 700 }}>{item.nama}</td>
+                  <td style={{ textAlign: 'center' }}>{item.kelas || '-'}</td>
+                  <td style={{ textAlign: 'center' }}>{item.perkembangan || '-'}</td>
+                  <td style={{ textAlign: 'center' }}>
+                    {item.bahtsuList && item.bahtsuList.length > 0
+                      ? `${item.bahtsuList.length}x`
+                      : '0'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </FormalPrintDocument>
 
-      <div className="bg-white rounded-xl shadow-xs border border-[#DCE5E0] overflow-hidden card-print">
+      <div className="bg-white rounded-xl shadow-xs border border-[#DCE5E0] overflow-hidden print-screen-only">
         
 
         {/* Baris Pencarian & Filter */}
@@ -384,13 +423,6 @@ export default function AnggotaTable({ anggota = [], editUrl, tahunAjaran, onRef
       </div>
 
       </div>
-
-      {/* Tanda Tangan Resmi Pengesahan (Hanya Muncul di Print / PDF) */}
-      <PrintSignatures
-        leftTitle="Mengetahui,"
-        leftRole="Kepala MMD Darussalamah"
-        rightRole="WAKA III / Koordinator LBM"
-      />
 
       {/* Modal Detail Anggota Santri */}
       <AnggotaDetailModal

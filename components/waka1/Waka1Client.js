@@ -12,9 +12,10 @@ import {
 import Waka1SummaryCards from './Waka1SummaryCards';
 import Waka1Table from './Waka1Table';
 import Waka1Aggregations from './Waka1Aggregations';
+import Waka1PrintModal from './Waka1PrintModal';
+import Waka1PrintDocument from './Waka1PrintDocument';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import AdminButton from '@/components/AdminButton';
-import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
 
@@ -33,6 +34,17 @@ export default function Waka1Client({
   const error = serverError;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const defaultMonthId =
+    data?.bulanList?.[data.bulanList.length - 1]?.id || 'jula';
+  const [printConfig, setPrintConfig] = useState({
+    mode: 'month',
+    monthId: defaultMonthId,
+    monthFormat: 'data',
+    globalScope: 'takzir_only',
+    tingkat: 'ALL',
+    pageBreakByTingkat: true,
+  });
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -42,9 +54,16 @@ export default function Waka1Client({
     });
   };
 
-  const handlePrint = () => {
+  const handleOpenPrintModal = () => {
+    setIsPrintModalOpen(true);
+  };
+
+  const handleConfirmPrint = () => {
+    setIsPrintModalOpen(false);
     if (typeof window !== 'undefined') {
-      window.print();
+      window.setTimeout(() => {
+        window.print();
+      }, 120);
     }
   };
 
@@ -56,126 +75,144 @@ export default function Waka1Client({
   const isEmptyPeriod = Boolean(data?.isEmptyPeriod || (data?.students && data.students.length === 0));
 
   return (
-    <div className="space-y-6">
-      {/* Kop Surat Cetak Laporan A4 (Dinamis per Tahun Ajaran) */}
-      <PrintHeader
-        title="Laporan Data Santri dan Kedisiplinan Takziran (WAKA I)"
-        tahunAjaran={activeYearId}
-        filterInfo={statusFilter === 'ALL' ? 'Semua Santri (MI, MTs, MA)' : `Filter Status: ${statusFilter}`}
-        totalInfo={`${summary.totalSiswa || 0} Santri | Bebas Takziran: ${summary.totalBebasTakziran || 0} | Kena Takziran: ${summary.totalKenaTakziran || 0}`}
-      />
+    <>
+      {/* Dokumen Cetak Formal F4 Portrait • Margin Narrow • Book Antiqua (Print-Only) */}
+      {!isEmptyPeriod && (
+        <Waka1PrintDocument
+          tahunAjaran={activeYearId}
+          students={data?.students || []}
+          bulanList={bulanList}
+          monthlyCounts={monthlyCounts}
+          tingkatStats={tingkatStats}
+          summary={summary}
+          printConfig={printConfig}
+        />
+      )}
 
-      {/* Header Halaman WAKA I */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-            <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
-              <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
-            </Link>
-            <span>/</span>
-            <span className="text-[#1D7A6F] font-bold">WAKA I MMD</span>
+      {/* Tampilan Web Interaktif (Disembunyikan saat cetak) */}
+      <div className="space-y-6 print-screen-only">
+        {/* Header Halaman WAKA I */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+          <div>
+            <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
+              <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
+                <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
+              </Link>
+              <span>/</span>
+              <span className="text-[#1D7A6F] font-bold">WAKA I MMD</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
+              <span>Data Santri dan Takziran</span>
+              <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
+                MI • MTs • MA
+              </span>
+            </h1>
+            <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
+              Pusat informasi data santri, evaluasi kedisiplinan, dan rekapitulasi takziran bulanan santri Madrasah Islamiyah Darussalamah ({yearMeta.fullLabel}).
+            </p>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
-            <span>Data Santri dan Takziran</span>
-            <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
-              MI • MTs • MA
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
-            Pusat informasi data santri, evaluasi kedisiplinan, dan rekapitulasi takziran bulanan santri Madrasah Islamiyah Darussalamah ({yearMeta.fullLabel}).
-          </p>
+          {/* Tombol Aksi Kanan */}
+          <div className="flex flex-wrap items-center gap-2 no-print">
+            <button
+              type="button"
+              onClick={handleOpenPrintModal}
+              disabled={isEmptyPeriod}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+            >
+              <Printer className="w-4 h-4 text-[#1D7A6F]" />
+              <span>Cetak Data</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={spinning}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+              title="Segarkan data dari Google Sheets"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
+              <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
+            </button>
+
+            <AdminButton
+              editUrl={data?.editUrl}
+              title="Edit di Sheets"
+              tahunAjaran={activeYearId}
+              missingEnvVars={data?.missingEnvVars || []}
+              showDiagnosticButton={false}
+            />
+          </div>
         </div>
 
-        {/* Tombol Aksi Kanan */}
-        <div className="flex flex-wrap items-center gap-2 no-print">
-          <button
-            type="button"
-            onClick={handlePrint}
-            disabled={isEmptyPeriod}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
-          >
-            <Printer className="w-4 h-4 text-[#1D7A6F]" />
-            <span>Cetak Data</span>
-          </button>
+        {/* Error State Banner */}
+        {error && (
+          <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm no-print">
+            <AlertCircle className="w-5 h-5 shrink-0 text-[#8A2F1B] mt-0.5" />
+            <div>
+              <p className="font-semibold">{error}</p>
+              <button
+                onClick={handleRefresh}
+                className="underline text-xs mt-1 cursor-pointer font-medium hover:text-[#5C1F12]"
+              >
+                Coba Muat Ulang
+              </button>
+            </div>
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={spinning}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
-            title="Segarkan data dari Google Sheets"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
-            <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
-          </button>
-
-          <AdminButton
-            editUrl={data?.editUrl}
-            title="Edit di Sheets"
+        {/* Empty State Periode Baru vs Data Aktif */}
+        {isEmptyPeriod && !error ? (
+          <PeriodEmptyState
             tahunAjaran={activeYearId}
+            moduleName="Data Santri & Takziran WAKA I"
+            isConfigured={Boolean(data?.isConfigured)}
+            editUrl={data?.editUrl}
             missingEnvVars={data?.missingEnvVars || []}
-            showDiagnosticButton={false}
+            description={`Belum ada catatan kelas maupun rekap takziran bulanan pada ${yearMeta.fullLabel}. Periode ini dimulai kosong agar data kedisiplinan Tahun Ajaran 2026–2027 tetap utuh dan tidak tercampur.`}
           />
-        </div>
+        ) : (
+          <>
+            {/* 4 Kartu Ringkasan Kedisiplinan Siswa */}
+            <Waka1SummaryCards
+              summary={summary}
+              statusFilter={statusFilter}
+              onSelectStatusFilter={setStatusFilter}
+            />
+
+            {/* Tabel Data Utama Siswa & Pelanggaran */}
+            <Waka1Table
+              students={data?.students || []}
+              bulanList={bulanList}
+              classes={data?.classes || []}
+              domisiliList={data?.domisiliList || []}
+              sourceUrl={data?.sourceUrl}
+              statusFilter={statusFilter}
+              onSelectStatusFilter={setStatusFilter}
+            />
+
+            {/* Panel Agregasi: Distribusi Tingkat & Tren Bulanan */}
+            <Waka1Aggregations
+              tingkatStats={tingkatStats}
+              monthlyCounts={monthlyCounts}
+              bulanList={bulanList}
+            />
+          </>
+        )}
       </div>
 
-      {/* Error State Banner */}
-      {error && (
-        <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm no-print">
-          <AlertCircle className="w-5 h-5 shrink-0 text-[#8A2F1B] mt-0.5" />
-          <div>
-            <p className="font-semibold">{error}</p>
-            <button
-              onClick={handleRefresh}
-              className="underline text-xs mt-1 cursor-pointer font-medium hover:text-[#5C1F12]"
-            >
-              Coba Muat Ulang
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Empty State Periode Baru vs Data Aktif */}
-      {isEmptyPeriod && !error ? (
-        <PeriodEmptyState
-          tahunAjaran={activeYearId}
-          moduleName="Data Santri & Takziran WAKA I"
-          isConfigured={Boolean(data?.isConfigured)}
-          editUrl={data?.editUrl}
-          missingEnvVars={data?.missingEnvVars || []}
-          description={`Belum ada catatan kelas maupun rekap takziran bulanan pada ${yearMeta.fullLabel}. Periode ini dimulai kosong agar data kedisiplinan Tahun Ajaran 2026–2027 tetap utuh dan tidak tercampur.`}
-        />
-      ) : (
-        <>
-          {/* 4 Kartu Ringkasan Kedisiplinan Siswa */}
-          <Waka1SummaryCards
-            summary={summary}
-            statusFilter={statusFilter}
-            onSelectStatusFilter={setStatusFilter}
-          />
-
-          {/* Tabel Data Utama Siswa & Pelanggaran */}
-          <Waka1Table
-            students={data?.students || []}
-            bulanList={bulanList}
-            classes={data?.classes || []}
-            domisiliList={data?.domisiliList || []}
-            sourceUrl={data?.sourceUrl}
-            statusFilter={statusFilter}
-            onSelectStatusFilter={setStatusFilter}
-          />
-
-          {/* Panel Agregasi: Distribusi Tingkat & Tren Bulanan */}
-          <Waka1Aggregations
-            tingkatStats={tingkatStats}
-            monthlyCounts={monthlyCounts}
-            bulanList={bulanList}
-          />
-
-          <PrintSignatures rightRole="WAKA I Darussalamah" />
-        </>
-      )}
-    </div>
+      {/* Modal Opsi Cetak Resmi WAKA I (Global / Pilih Bulan) */}
+      <Waka1PrintModal
+        isOpen={isPrintModalOpen}
+        onClose={() => setIsPrintModalOpen(false)}
+        onConfirmPrint={handleConfirmPrint}
+        printConfig={printConfig}
+        onChangeConfig={setPrintConfig}
+        bulanList={bulanList}
+        students={data?.students || []}
+        monthlyCounts={monthlyCounts}
+      />
+    </>
   );
 }

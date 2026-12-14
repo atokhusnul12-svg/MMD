@@ -24,6 +24,7 @@ import {
 import { getDataLinksForYear } from '@/lib/dataLinks';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '@/lib/academicYears';
 import { formatRupiah, fetchDetailSheetData } from '@/lib/fetchCSV';
+import { FormalPrintDocument } from '@/components/PrintHeaderFooter';
 
 // Varian animasi modal container
 const modalVariants = {
@@ -280,8 +281,80 @@ export default function KeuanganDetailModal({
       : '0';
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <>
+      {/* DOKUMEN CETAK RESMI RINCIAN KEUANGAN F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
+      <FormalPrintDocument
+        title={`RINCIAN ANGGARAN & REALISASI — ${String(displayTitle || '').toUpperCase()}`}
+        subtitle={sheetData?.title || 'BENDAHARA MAJLIS MUSYAWAROH DARUSSALAM (MMD)'}
+        tahunAjaran={tahunAjaran}
+        filterInfo={sheetData?.docNumber || `Periode: ${displayTitle}`}
+        totalInfo={`RAB: ${formatRupiah(item.subsidi)} | LPJ: ${formatRupiah(item.pengeluaran)} | Saldo: ${formatRupiah(item.saldo)}`}
+        signatures={{
+          leftTitle: 'Mengetahui,',
+          leftRole: 'Kepala MMD Darussalamah',
+          rightRole: 'Bendahara MMD Darussalamah',
+        }}
+      >
+        <div className="print-avoid-break">
+          <table className="print-formal-table">
+            <thead>
+              <tr>
+                <th style={{ width: '27%' }}>Anggaran Masuk (RAB)</th>
+                <th style={{ width: '27%' }}>Realisasi Keluar (LPJ)</th>
+                <th style={{ width: '27%' }}>Saldo Kas</th>
+                <th style={{ width: '19%' }}>Serapan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(item.subsidi)}</td>
+                <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(item.pengeluaran)}</td>
+                <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatRupiah(item.saldo)}</td>
+                <td style={{ textAlign: 'center', fontWeight: 700 }}>{persenSerap}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {filteredSections.length > 0 ? (
+          <table className="print-formal-table">
+            <tbody>
+              {filteredSections.map((section, sIdx) => (
+                <React.Fragment key={sIdx}>
+                  <tr className="print-group-row">
+                    <td colSpan={6}>{String(section.title || `BAGIAN ${sIdx + 1}`).toUpperCase()}</td>
+                  </tr>
+                  <tr>
+                    <th style={{ width: '6%' }}>NO</th>
+                    <th style={{ width: '36%' }}>URAIAN / KETERANGAN</th>
+                    <th style={{ width: '10%' }}>JUMLAH</th>
+                    <th style={{ width: '16%' }}>HARGA SATUAN</th>
+                    <th style={{ width: '16%' }}>PLAFON RAB</th>
+                    <th style={{ width: '16%' }}>REALISASI LPJ</th>
+                  </tr>
+                  {(section.items || []).map((it, iIdx) => (
+                    <tr key={iIdx} className={it.isTotal ? 'print-total-row' : ''}>
+                      <td style={{ textAlign: 'center' }}>{it.no || '-'}</td>
+                      <td>{it.uraian || '-'}</td>
+                      <td style={{ textAlign: 'center' }}>{it.jumlah !== '-' ? it.jumlah : '-'}</td>
+                      <td style={{ textAlign: 'right' }}>{it.hargaSatuan !== '-' ? it.hargaSatuan : '-'}</td>
+                      <td style={{ textAlign: 'right' }}>{it.anggaran !== '-' ? it.anggaran : '-'}</td>
+                      <td style={{ textAlign: 'right' }}>{it.kenyataan !== '-' ? it.kenyataan : '-'}</td>
+                    </tr>
+                  ))}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p style={{ textAlign: 'center', padding: '10mm 0', fontStyle: 'italic' }}>
+            Belum ada rincian item belanja pada lembar ini.
+          </p>
+        )}
+      </FormalPrintDocument>
+
+      <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto print-screen-only">
         {/* Overlay backdrop dengan efek blur dan fade in/out */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -719,5 +792,6 @@ export default function KeuanganDetailModal({
         </motion.div>
       </div>
     </AnimatePresence>
+    </>
   );
 }
