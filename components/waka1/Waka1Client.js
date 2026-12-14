@@ -382,40 +382,46 @@ export default function Waka1Client({
             />
 
             {/* Diagram Interaktif: Persentase Takziran per Kelas & Domisili */}
-            <Waka1TakziranCharts
-              students={data?.students || []}
-              bulanList={bulanList}
-              onFilterByKelas={handleChartFilterByKelas}
-              onFilterByDomisili={handleChartFilterByDomisili}
-            />
+            <div data-gsap="reveal">
+              <Waka1TakziranCharts
+                students={data?.students || []}
+                bulanList={bulanList}
+                onFilterByKelas={handleChartFilterByKelas}
+                onFilterByDomisili={handleChartFilterByDomisili}
+              />
+            </div>
 
             {/* Tabel Data Utama Siswa & Pelanggaran */}
-            <Waka1Table
-              students={data?.students || []}
-              bulanList={bulanList}
-              classes={data?.classes || []}
-              domisiliList={data?.domisiliList || []}
-              sourceUrl={data?.sourceUrl}
-              statusFilter={statusFilter}
-              onSelectStatusFilter={setStatusFilter}
-              externalFilterRequest={tableFilterRequest}
-              isAdmin={Boolean(isLoaded && isAdmin)}
-              onEditTakziran={(student) =>
-                setAdminModalState({
-                  open: true,
-                  mode: 'single_takziran',
-                  targetStudent: student,
-                })
-              }
-              onDeleteStudent={handleDeleteStudent}
-            />
+            <div data-gsap="reveal">
+              <Waka1Table
+                students={data?.students || []}
+                bulanList={bulanList}
+                classes={data?.classes || []}
+                domisiliList={data?.domisiliList || []}
+                sourceUrl={data?.sourceUrl}
+                statusFilter={statusFilter}
+                onSelectStatusFilter={setStatusFilter}
+                externalFilterRequest={tableFilterRequest}
+                isAdmin={Boolean(isLoaded && isAdmin)}
+                onEditTakziran={(student) =>
+                  setAdminModalState({
+                    open: true,
+                    mode: 'single_takziran',
+                    targetStudent: student,
+                  })
+                }
+                onDeleteStudent={handleDeleteStudent}
+              />
+            </div>
 
             {/* Panel Agregasi: Distribusi Tingkat & Tren Bulanan */}
-            <Waka1Aggregations
-              tingkatStats={tingkatStats}
-              monthlyCounts={monthlyCounts}
-              bulanList={bulanList}
-            />
+            <div data-gsap="reveal">
+              <Waka1Aggregations
+                tingkatStats={tingkatStats}
+                monthlyCounts={monthlyCounts}
+                bulanList={bulanList}
+              />
+            </div>
           </>
         )}
       </div>

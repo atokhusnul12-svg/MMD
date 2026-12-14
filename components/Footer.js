@@ -26,7 +26,7 @@ export default function Footer() {
   const { academicYear } = useAcademicYear();
   return (
     <footer className="mt-auto border-t border-[#DCE5E0] bg-[#FFFFFF] py-6 sm:py-8 no-print">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <div data-gsap="reveal" className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
         {/* Baris Atas: Identitas Lembaga & Kontak Langsung */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">

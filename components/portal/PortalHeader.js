@@ -2,26 +2,24 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarRange } from 'lucide-react';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
 
 export default function PortalHeader({ tahunAjaran }) {
-  const shouldReduceMotion = useReducedMotion();
   const { academicYearId } = useAcademicYear();
   const academicYear = getAcademicYear(tahunAjaran || academicYearId);
 
   return (
-    <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
+    <div
+      data-gsap="reveal"
       className="bg-white rounded-2xl border border-[#DCE5E0] p-3.5 sm:p-4.5 lg:p-5 shadow-xs relative overflow-hidden"
     >
-      {/* Garis Aksen Emas & Emerald di Bagian Atas */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1D7A6F] via-[#C6A66B] to-[#124B44]" />
+      {/* Garis Aksen Emas & Emerald menyapu halus via GSAP */}
+      <div
+        data-gsap="hero-line"
+        className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1D7A6F] via-[#C6A66B] to-[#124B44]"
+      />
 
       <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-3 sm:gap-4 text-center md:text-left">
         {/* Kolom Kiri: Logo & Teks Identitas */}
@@ -72,6 +70,6 @@ export default function PortalHeader({ tahunAjaran }) {
           </p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

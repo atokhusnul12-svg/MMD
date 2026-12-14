@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   UserCheck,
   GraduationCap,
@@ -23,7 +22,6 @@ import {
 } from '@/lib/academicYears';
 
 export default function PortalWakaCards({ tahunAjaran }) {
-  const shouldReduceMotion = useReducedMotion();
   const { isAdmin } = useAuth();
   const { academicYearId } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
@@ -137,7 +135,10 @@ export default function PortalWakaCards({ tahunAjaran }) {
   return (
     <div className="space-y-4">
       {/* Header Judul Section Pilar Organisasi */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
+      <div
+        data-gsap="reveal"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2"
+      >
         <div>
           <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#26332E] tracking-tight">
             Pusat Kepengurusan &amp; Layanan Terpadu
@@ -152,34 +153,22 @@ export default function PortalWakaCards({ tahunAjaran }) {
         </div>
       </div>
 
-      {/* Grid Kartu Navigasi Utama */}
+      {/* Grid Kartu Navigasi Utama (GSAP ScrollTrigger Stagger Cascade) */}
       <div
+        data-gsap="stagger-group"
         className={`grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 ${
           visibleItems.length === 5
             ? 'lg:grid-cols-3 xl:grid-cols-5'
             : 'lg:grid-cols-4'
         }`}
       >
-        {visibleItems.map((item, idx) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           return (
-            <motion.div
+            <div
               key={item.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{
-                duration: 0.5,
-                delay: idx * 0.08,
-                ease: 'easeOut',
-              }}
-              whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }
-              }
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.99, y: -1 }}
-              className="group relative flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs hover:shadow-md hover:border-[#1D7A6F]/50 transition-colors duration-250 overflow-hidden"
+              data-gsap="stagger-item"
+              className="group relative flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs hover:shadow-md hover:-translate-y-1 hover:border-[#1D7A6F]/50 transition-all duration-300 ease-out motion-reduce:hover:translate-y-0 overflow-hidden"
             >
               {/* Garis Aksen Hijau Tosca saat Hover */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#1D7A6F] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250" />
@@ -233,7 +222,7 @@ export default function PortalWakaCards({ tahunAjaran }) {
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-250 group-hover:translate-x-[5px]" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>

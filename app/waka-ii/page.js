@@ -92,12 +92,19 @@ async function Waka2Content({ searchParamsPromise }) {
           </div>
         </div>
 
-        {/* Pola dekorasi background */}
-        <div className="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-white/5 blur-2xl pointer-events-none" />
+        {/* Pola dekorasi background dengan parallax GSAP ScrollTrigger lembut */}
+        <div
+          data-gsap="parallax"
+          className="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-white/5 blur-2xl pointer-events-none"
+        />
       </div>
 
       {/* Grid 3 Kartu Program */}
-      <section id="program-cards" className="space-y-4 scroll-mt-28 sm:scroll-mt-36">
+      <section
+        id="program-cards"
+        data-gsap="reveal"
+        className="space-y-4 scroll-mt-28 sm:scroll-mt-36"
+      >
         <div>
           <h2 className="text-xl font-black text-[#26332E] font-serif">
             Program Kegiatan Akademik ({yearMeta.name})
@@ -115,7 +122,10 @@ async function Waka2Content({ searchParamsPromise }) {
       </section>
 
       {/* Panel Informasi & Panduan Integrasi */}
-      <section className="p-5 sm:p-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 space-y-3">
+      <section
+        data-gsap="reveal"
+        className="p-5 sm:p-6 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 space-y-3"
+      >
         <h3 className="text-sm font-bold text-[#26332E] font-serif flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-[#1D7A6F]" />
           <span>Tentang Sumber Data &amp; Integrasi WAKA II MMD ({yearMeta.name})</span>

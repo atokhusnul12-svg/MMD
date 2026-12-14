@@ -7,6 +7,8 @@ import AutoScrollManager from '@/components/AutoScrollManager';
 import { AuthProvider } from '@/lib/auth';
 import { AcademicYearProvider } from '@/components/AcademicYearContext';
 import MotionProvider from '@/components/motion/MotionProvider';
+import SmoothScrollProvider from '@/components/motion/SmoothScrollProvider';
+import ScrollProgressBar from '@/components/motion/ScrollProgressBar';
 
 const lora = Lora({
   subsets: ['latin'],
@@ -40,18 +42,21 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" className={`h-full scroll-smooth ${lora.variable} ${inter.variable}`}>
+    <html lang="id" className={`h-full ${lora.variable} ${inter.variable}`}>
       <body className="min-h-full flex flex-col bg-[#F7F5EF] text-[#26332E] font-sans antialiased">
         <AuthProvider>
           <AcademicYearProvider>
             <MotionProvider>
-              <AutoScrollManager />
-              <Navbar />
-              <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 lg:py-6">
-                {children}
-              </main>
-              <Footer />
-              <ScrollToTop />
+              <SmoothScrollProvider>
+                <ScrollProgressBar />
+                <AutoScrollManager />
+                <Navbar />
+                <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 lg:py-6">
+                  {children}
+                </main>
+                <Footer />
+                <ScrollToTop />
+              </SmoothScrollProvider>
             </MotionProvider>
           </AcademicYearProvider>
         </AuthProvider>

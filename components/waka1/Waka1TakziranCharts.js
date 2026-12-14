@@ -512,7 +512,10 @@ export default function Waka1TakziranCharts({
               </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[480px] xl:max-h-none space-y-2">
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[480px] xl:max-h-none space-y-2"
+            >
               {analytics.activeKelas.map((item, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? item.ratePercent : item.sharePercent;
@@ -782,7 +785,10 @@ export default function Waka1TakziranCharts({
               </div>
 
               {/* Daftar Lengkap Peringkat Domisili + Bar Perbandingan (mengisi penuh sisa tinggi kartu dengan scroll halus) */}
-              <div className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[380px] xl:max-h-none space-y-1.5">
+              <div
+                data-lenis-prevent
+                className="flex-1 min-h-0 overflow-y-auto pr-1.5 max-h-[380px] xl:max-h-none space-y-1.5"
+              >
                 {analytics.activeDomisili.map((dom, idx) => {
                   const primaryPct =
                     metricMode === 'rate' ? dom.ratePercent : dom.sharePercent;
