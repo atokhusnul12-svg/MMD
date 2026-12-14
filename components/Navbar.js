@@ -36,7 +36,7 @@ export default function Navbar() {
     { name: 'WAKA I', href: '/waka-i', icon: UserCheck },
     { name: 'WAKA II', href: '/waka-ii', icon: GraduationCap },
     { name: 'WAKA III', href: '/waka-iii', icon: Layers },
-    { name: 'Keuangan', href: '/keuangan', icon: Wallet },
+    ...(isAdmin ? [{ name: 'Keuangan', href: '/keuangan', icon: Wallet, adminOnly: true }] : []),
     { name: 'Kalender MMD', href: '/kalender-mmd', icon: CalendarDays },
   ];
 
@@ -124,6 +124,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={withYear(item.href)}
+                  title={item.adminOnly ? 'Halaman Keuangan (Khusus Admin)' : undefined}
                   className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#1D7A6F] text-white shadow-2xs font-semibold'
@@ -208,6 +209,17 @@ export default function Navbar() {
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{item.name}</span>
+                {item.adminOnly && (
+                  <span
+                    className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                      active
+                        ? 'bg-white/15 text-white border-white/30'
+                        : 'bg-[#FAF3E6] text-[#8C6D23] border-[#ECD8A5]'
+                    }`}
+                  >
+                    Admin
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -231,6 +231,70 @@ async function main() {
       assert.equal(txt.trim(), '');
     });
 
+    await test('API /api/sheets menolak akses anonim data Keuangan (type=keuangan & URL langsung) dengan HTTP 403', async () => {
+      const rType = await fetch(`${base}/api/sheets?type=keuangan&tahunAjaran=2026-2027`);
+      assert.equal(rType.status, 403);
+      const rType27 = await fetch(`${base}/api/sheets?type=keuangan&tahunAjaran=2027-2028`);
+      assert.equal(rType27.status, 403);
+      const rUrl = await fetch(
+        `${base}/api/sheets?url=${encodeURIComponent(l26.keuangan.csvUrl)}`
+      );
+      assert.equal(rUrl.status, 403);
+    });
+
+    await test('Halaman /keuangan & /waka-iii tidak membocorkan data Keuangan ke pengunjung anonim', async () => {
+      const kAnon = await fetch(`${base}/keuangan?tahunAjaran=2026-2027`);
+      assert.equal(kAnon.status, 200);
+      const kHtml = await kAnon.text();
+      assert.ok(kHtml.includes('Halaman Keuangan Hanya untuk Admin'), 'Lock screen tidak muncul untuk anonim');
+      assert.equal(kHtml.includes('73.438.000'), false, 'Nominal keuangan bocor ke anonim di /keuangan!');
+      assert.equal(kHtml.includes('14.448.000'), false, 'Nominal keuangan bocor ke anonim di /keuangan!');
+
+      const w3Anon = await fetch(`${base}/waka-iii?tahunAjaran=2026-2027`);
+      assert.equal(w3Anon.status, 200);
+      const w3Html = await w3Anon.text();
+      assert.equal(w3Html.includes('73.438.000'), false, 'Data keuangan bocor di RSC payload /waka-iii!');
+    });
+
+    await test('Admin terotentikasi dapat mengakses /keuangan (2026-2027 penuh, 2027-2028 kosong) & /api/sheets?type=keuangan', async () => {
+      const loginRes = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: process.env.ADMIN_USERNAME || 'MMD',
+          password: process.env.ADMIN_PASSWORD || 'WAKA3',
+        }),
+      });
+      assert.equal(loginRes.status, 200, 'Login admin gagal saat pengujian');
+      const setCookie = loginRes.headers.get('set-cookie') || '';
+      const cookieMatch = setCookie.match(/waka3_admin_session=([^;]+)/i);
+      assert.ok(cookieMatch, 'Cookie sesi admin tidak ditemukan');
+      const cookieHeader = `waka3_admin_session=${cookieMatch[1]}`;
+
+      const csvAuth = await fetch(`${base}/api/sheets?type=keuangan&tahunAjaran=2026-2027`, {
+        headers: { Cookie: cookieHeader },
+      });
+      assert.equal(csvAuth.status, 200);
+      const csvText = await csvAuth.text();
+      assert.ok(csvText.length > 50, 'CSV Keuangan untuk admin kosong');
+
+      const k26Auth = await fetch(`${base}/keuangan?tahunAjaran=2026-2027`, {
+        headers: { Cookie: cookieHeader },
+      });
+      assert.equal(k26Auth.status, 200);
+      const k26Html = await k26Auth.text();
+      assert.ok(k26Html.includes('Ringkasan Keuangan RAB'), 'Konten Keuangan tidak muncul untuk admin');
+      assert.equal(k26Html.includes('Halaman Keuangan Hanya untuk Admin'), false);
+
+      const k27Auth = await fetch(`${base}/keuangan?tahunAjaran=2027-2028`, {
+        headers: { Cookie: cookieHeader },
+      });
+      assert.equal(k27Auth.status, 200);
+      const k27Html = await k27Auth.text();
+      assert.ok(k27Html.includes('Ringkasan Keuangan RAB'), 'Header Keuangan 2027-2028 tidak muncul untuk admin');
+      assert.equal(k27Html.includes('73.438.000'), false, 'Keuangan 2026-2027 bocor ke 2027-2028!');
+    });
+
     await test('Seluruh rute merespons HTTP 200 pada 2026-2027 dan 2027-2028', async () => {
       const routes = [
         '/',

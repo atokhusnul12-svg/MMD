@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
+import { useAuth } from '@/lib/auth';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import {
   DEFAULT_ACADEMIC_YEAR_ID,
@@ -23,6 +24,7 @@ import {
 
 export default function PortalWakaCards({ tahunAjaran }) {
   const shouldReduceMotion = useReducedMotion();
+  const { isAdmin } = useAuth();
   const { academicYearId } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
   const academicYear = getAcademicYear(activeYearId);
@@ -94,8 +96,8 @@ export default function PortalWakaCards({ tahunAjaran }) {
       id: 'keuangan',
       title: 'KEUANGAN',
       subtitle: 'Transparansi Kas, RAB & LPJ Terpadu',
-      badge: 'Bendahara • Keuangan',
-      badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      badge: 'Khusus Admin • Keuangan',
+      badgeColor: 'bg-[#FAF3E6] text-[#8C6D23] border-[#ECD8A5]',
       description:
         'Pusat monitoring transparansi perputaran kas, rencana anggaran belanja (RAB), laporan pertanggungjawaban (LPJ), dan visualisasi distribusi realisasi per periode.',
       icon: Wallet,
@@ -128,6 +130,10 @@ export default function PortalWakaCards({ tahunAjaran }) {
     },
   ];
 
+  const visibleItems = isAdmin
+    ? wakaItems
+    : wakaItems.filter((item) => item.id !== 'keuangan');
+
   return (
     <div className="space-y-4">
       {/* Header Judul Section Pilar Organisasi */}
@@ -142,13 +148,19 @@ export default function PortalWakaCards({ tahunAjaran }) {
         </div>
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto shrink-0 ${academicYear.statusMeta.badgeClass}`}>
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{academicYear.shortLabel} • 5 Menu Utama</span>
+          <span>{academicYear.shortLabel} • {visibleItems.length} Menu Utama</span>
         </div>
       </div>
 
-      {/* Grid 5 Kartu Navigasi Utama */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
-        {wakaItems.map((item, idx) => {
+      {/* Grid Kartu Navigasi Utama */}
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 ${
+          visibleItems.length === 5
+            ? 'lg:grid-cols-3 xl:grid-cols-5'
+            : 'lg:grid-cols-4'
+        }`}
+      >
+        {visibleItems.map((item, idx) => {
           const Icon = item.icon;
           return (
             <motion.div

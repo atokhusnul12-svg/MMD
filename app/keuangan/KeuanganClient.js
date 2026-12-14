@@ -21,9 +21,11 @@ import {
 } from 'lucide-react';
 import { getDataLinksForYear } from '@/lib/dataLinks';
 import { getAcademicYear } from '@/lib/academicYears';
+import { useAuth } from '@/lib/auth';
 import { formatRupiah, getKeuanganData } from '@/lib/fetchCSV';
 import KeuanganDonutChart from '@/components/KeuanganDonutChart';
 import KeuanganDetailModal from '@/components/KeuanganDetailModal';
+import KeuanganAccessDenied from '@/components/KeuanganAccessDenied';
 import AdminButton from '@/components/AdminButton';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
 import { PrintHeader, PrintSignatures } from '@/components/PrintHeaderFooter';
@@ -35,6 +37,7 @@ import CountUp from '@/components/motion/CountUp';
 export default function KeuanganClient({ tahunAjaran, initialData, serverError = null }) {
   const shouldReduceMotion = useReducedMotion();
   const router = useRouter();
+  const { isAdmin, isLoaded } = useAuth();
   const { academicYearId, withYear } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
   const yearMeta = getAcademicYear(activeYearId);
@@ -48,12 +51,17 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
   const [selectedDetailItem, setSelectedDetailItem] = useState(null);
   const lastFetchRef = useRef(0);
 
+  // State lokal data keuangan (otomatis diabaikan jika sesi admin berakhir)
+  const effectiveData = isLoaded && !isAdmin ? null : data;
+  const effectiveDetailItem = isLoaded && !isAdmin ? null : selectedDetailItem;
+
   const handleOpenDetail = useCallback((itemToOpen) => {
     setSelectedDetailItem(itemToOpen);
   }, []);
 
-  // Sinkronisasi data latar belakang sesuai Tahun Ajaran aktif
+  // Sinkronisasi data latar belakang sesuai Tahun Ajaran aktif (khusus Admin)
   const fetchKeuangan = useCallback(async (showIndicator = false) => {
+    if (isLoaded && !isAdmin) return;
     try {
       if (showIndicator) setIsRefreshing(true);
       setError(null);
@@ -70,7 +78,7 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
     } finally {
       if (showIndicator) setIsRefreshing(false);
     }
-  }, [data, activeYearId, links]);
+  }, [data, activeYearId, links, isLoaded, isAdmin]);
 
   const handleManualRefresh = useCallback(() => {
     setIsRefreshing(true);
@@ -80,31 +88,31 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
     fetchKeuangan(true);
   }, [router, fetchKeuangan]);
 
-  useBackgroundSync(fetchKeuangan, { lastFetchRef });
+  useBackgroundSync(fetchKeuangan, { lastFetchRef, enabled: !isLoaded || isAdmin });
 
   const spinning = isRefreshing || isPending;
 
   // Perhitungan dinamis keuangan berdasarkan bulan / periode yang dipilih
   const activeKeuangan = useMemo(() => {
-    if (!data?.rekapitulasi?.length) {
+    if (!effectiveData?.rekapitulasi?.length) {
       return { subsidi: 0, pengeluaran: 0, saldo: 0, label: 'Memuat...', serap: 0 };
     }
 
     if (selectedBulan === 'TOTAL') {
-      const sub = data.total?.subsidi ?? data.rekapitulasi.reduce((acc, c) => acc + (c.subsidi || 0), 0);
-      const peng = data.total?.pengeluaran ?? data.rekapitulasi.reduce((acc, c) => acc + (c.pengeluaran || 0), 0);
-      const sal = data.total?.saldo ?? (sub - peng);
+      const sub = effectiveData.total?.subsidi ?? effectiveData.rekapitulasi.reduce((acc, c) => acc + (c.subsidi || 0), 0);
+      const peng = effectiveData.total?.pengeluaran ?? effectiveData.rekapitulasi.reduce((acc, c) => acc + (c.pengeluaran || 0), 0);
+      const sal = effectiveData.total?.saldo ?? (sub - peng);
       const serap = sub > 0 ? ((peng / sub) * 100).toFixed(1) : 0;
       return {
         subsidi: sub,
         pengeluaran: peng,
         saldo: sal,
         serap,
-        label: `Akumulasi Seluruh (${data.rekapitulasi.length} Periode)`,
+        label: `Akumulasi Seluruh (${effectiveData.rekapitulasi.length} Periode)`,
       };
     }
 
-    const item = data.rekapitulasi.find((r) => r.bulan === selectedBulan);
+    const item = effectiveData.rekapitulasi.find((r) => r.bulan === selectedBulan);
     if (item) {
       const serap = item.subsidi > 0 ? ((item.pengeluaran / item.subsidi) * 100).toFixed(1) : 0;
       return {
@@ -117,11 +125,16 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
     }
 
     return { subsidi: 0, pengeluaran: 0, saldo: 0, label: selectedBulan, serap: 0 };
-  }, [data, selectedBulan]);
+  }, [effectiveData, selectedBulan]);
 
   const isEmptyPeriod = Boolean(
-    !data || data.isEmptyPeriod || !data.rekapitulasi || data.rekapitulasi.length === 0
+    !effectiveData || effectiveData.isEmptyPeriod || !effectiveData.rekapitulasi || effectiveData.rekapitulasi.length === 0
   );
+
+  // Jika sesi admin berakhir / logout di client, segera tampilkan halaman pengunci akses
+  if (isLoaded && !isAdmin) {
+    return <KeuanganAccessDenied tahunAjaran={activeYearId} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -145,6 +158,10 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
             <span>Ringkasan Keuangan RAB &amp; LPJ</span>
+            <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5] inline-flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" />
+              <span>Khusus Admin</span>
+            </span>
             <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
               {yearMeta.shortLabel}
             </span>
@@ -607,12 +624,12 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
 
       {/* Modal Dialog Rincian Keuangan Lengkap */}
       <KeuanganDetailModal
-        isOpen={Boolean(selectedDetailItem)}
+        isOpen={Boolean(effectiveDetailItem)}
         onClose={() => setSelectedDetailItem(null)}
-        item={selectedDetailItem}
-        allRekap={data?.rekapitulasi || []}
-        totalData={data?.total}
-        catatanBerikutnya={data?.catatanBerikutnya || []}
+        item={effectiveDetailItem}
+        allRekap={effectiveData?.rekapitulasi || []}
+        totalData={effectiveData?.total}
+        catatanBerikutnya={effectiveData?.catatanBerikutnya || []}
         detailSheets={links.keuangan.detailSheets || []}
         tahunAjaran={activeYearId}
       />

@@ -3,12 +3,62 @@ import { revalidatePath } from 'next/cache';
 import { getDataLinksForYear } from '@/lib/dataLinks';
 import { verifyServerSession, validateSameOrigin } from '@/lib/serverAuth';
 import {
+  ACADEMIC_YEARS,
   DEFAULT_ACADEMIC_YEAR_ID,
   isValidAcademicYearId,
   normalizeAcademicYearId,
   resolveAcademicYearId,
   getAcademicYear,
 } from '@/lib/academicYears';
+
+const PROTECTED_KEUANGAN_MARKERS = [
+  '2pacx-1vswsyjoblj1xa0ybucp8re6fc1vbmnj_5he7f6av2xkwgns4ypbd8o-67komchazw',
+  '1aiohu-06xw4u2wyqwl0wkuiqyifg5ce6',
+];
+
+/**
+ * Deteksi apakah permintaan GET /api/sheets menargetkan data Keuangan
+ * (melalui parameter type=keuangan maupun URL langsung Google Sheets Keuangan).
+ */
+function isProtectedKeuanganRequest(type, targetUrl) {
+  if (String(type || '').trim().toLowerCase() === 'keuangan') {
+    return true;
+  }
+
+  if (!targetUrl) return false;
+  const normalized = String(targetUrl).trim().toLowerCase().replace(/\/2pacx-/g, '/2pacx-');
+
+  if (PROTECTED_KEUANGAN_MARKERS.some((marker) => normalized.includes(marker))) {
+    return true;
+  }
+
+  for (const yr of ACADEMIC_YEARS) {
+    const links = getDataLinksForYear(yr.id);
+    const k = links?.keuangan;
+    if (!k) continue;
+
+    if (k.fileId && normalized.includes(String(k.fileId).toLowerCase())) {
+      return true;
+    }
+
+    const protectedUrls = [
+      k.csvUrl,
+      k.rawwalUrl,
+      k.rtsaniUrl,
+      k.editUrl,
+      ...(Array.isArray(k.detailSheets) ? k.detailSheets.map((s) => s?.csvUrl) : []),
+    ].filter(Boolean);
+
+    for (const protectedUrl of protectedUrls) {
+      const candidate = String(protectedUrl).trim().toLowerCase();
+      if (normalized === candidate || normalized.includes(candidate)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
 
 /**
  * Sanitasi string untuk mencegah Formula Injection di Google Sheets / Excel
@@ -278,6 +328,26 @@ export async function GET(request) {
     const type = searchParams.get('type');
     const yearLinks = getDataLinksForYear(yearId);
 
+    // Guard Khusus Admin: Seluruh data CSV Keuangan hanya boleh diakses oleh Administrator
+    const isKeuanganProtected = isProtectedKeuanganRequest(type, targetUrl);
+    if (isKeuanganProtected) {
+      const session = verifyServerSession(request);
+      if (!session || session.role !== 'admin') {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Akses ditolak: Data keuangan hanya dapat diakses oleh Administrator.',
+          },
+          {
+            status: 403,
+            headers: {
+              'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+            },
+          }
+        );
+      }
+    }
+
     let fetchUrl = targetUrl;
     if (!fetchUrl && type && yearLinks[type]) {
       fetchUrl = yearLinks[type].csvUrl;
@@ -287,7 +357,9 @@ export async function GET(request) {
           status: 200,
           headers: {
             'Content-Type': 'text/csv; charset=utf-8',
-            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Cache-Control': isKeuanganProtected
+              ? 'private, no-store, no-cache, must-revalidate, proxy-revalidate'
+              : 'no-store, no-cache, must-revalidate, proxy-revalidate',
             'X-Academic-Year': yearId,
             'X-Period-Configured': 'false',
           },
@@ -326,15 +398,22 @@ export async function GET(request) {
 
     const csvData = await res.text();
 
+    const responseHeaders = {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Cache-Control': isKeuanganProtected
+        ? 'private, no-store, no-cache, must-revalidate, proxy-revalidate'
+        : 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'X-Academic-Year': yearId,
+      'X-Period-Configured': 'true',
+    };
+
+    if (!isKeuanganProtected) {
+      responseHeaders['Access-Control-Allow-Origin'] = '*';
+    }
+
     return new Response(csvData, {
       status: 200,
-      headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Access-Control-Allow-Origin': '*',
-        'X-Academic-Year': yearId,
-        'X-Period-Configured': 'true',
-      },
+      headers: responseHeaders,
     });
   } catch (err) {
     if (err?.digest?.startsWith('NEXT_PRERENDER_')) {

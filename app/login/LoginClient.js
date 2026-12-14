@@ -18,9 +18,10 @@ import {
   AlertCircle,
   CheckCircle2,
   CalendarRange,
+  Wallet,
 } from 'lucide-react';
 
-export default function LoginClient({ tahunAjaran }) {
+export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
   const router = useRouter();
   const { isAdmin, login, logout } = useAuth();
   const { academicYearId, allYears } = useAcademicYear();
@@ -28,6 +29,8 @@ export default function LoginClient({ tahunAjaran }) {
   const academicYear = getAcademicYear(activeYearId);
   const withYear = (href) => buildHrefWithAcademicYear(href, activeYearId);
   const activeLinks = getDataLinksForYear(activeYearId);
+  const redirectTarget = withYear(nextPath || '/');
+  const isRedirectToKeuangan = String(nextPath || '').startsWith('/keuangan');
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -45,9 +48,10 @@ export default function LoginClient({ tahunAjaran }) {
       const res = await login(username, password);
       if (res && res.success) {
         setSuccess(true);
+        router.refresh();
         setTimeout(() => {
-          router.push(withYear('/'));
-        }, 700);
+          router.replace(redirectTarget);
+        }, 500);
       } else {
         setError(res?.error || 'Username atau Password yang Anda masukkan salah.');
       }
@@ -134,16 +138,26 @@ export default function LoginClient({ tahunAjaran }) {
           <div className="p-4 rounded-xl bg-[#FAF6EF] border border-[#ECD8A5] text-xs text-left text-[#26332E] space-y-2">
             <p className="font-bold text-[#1D7A6F]">Hak Akses Administrator:</p>
             <ul className="list-disc list-inside space-y-1 text-[#5C6D66]">
+              <li>Mengakses halaman Keuangan (RAB, LPJ, dan saldo kas)</li>
               <li>Membuka lembar kerja Google Sheets sesuai Tahun Ajaran terpilih</li>
               <li>Menambah &amp; menyunting agenda Bahtsul Masail terisolasi per periode</li>
               <li>Memeriksa diagnostik koneksi Multi Tahun Ajaran</li>
             </ul>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
+            <Link
+              href={withYear('/keuangan')}
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-white bg-[#1D7A6F] hover:bg-[#1A453B] transition-colors shadow-xs"
+            >
+              <Wallet className="w-4 h-4" />
+              <span>Buka Halaman Keuangan</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
             <Link
               href={withYear('/')}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-white bg-[#1D7A6F] hover:bg-[#1A453B] transition-colors shadow-xs"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-[#1D7A6F] bg-[#E8F5F3] hover:bg-[#D6ECE8] border border-[#C8E3DC] transition-colors"
             >
               <span>Buka HOME</span>
               <ArrowRight className="w-4 h-4" />
@@ -151,7 +165,7 @@ export default function LoginClient({ tahunAjaran }) {
 
             <button
               onClick={logout}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-[#8A2F1B] bg-[#FAF0ED] hover:bg-[#F5E2DC] border border-[#F1D3CC] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-[#8A2F1B] bg-[#FAF0ED] hover:bg-[#F5E2DC] border border-[#F1D3CC] transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar (Logout)</span>
@@ -177,6 +191,15 @@ export default function LoginClient({ tahunAjaran }) {
             </div>
           </div>
 
+          {isRedirectToKeuangan && !success && (
+            <div className="mb-4 p-3 rounded-xl bg-[#FAF3E6] border border-[#ECD8A5] text-[#8C6D23] text-xs flex items-start gap-2">
+              <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                Halaman <strong>Keuangan</strong> khusus untuk Administrator. Setelah berhasil masuk, Anda akan langsung diarahkan kembali ke halaman Keuangan.
+              </span>
+            </div>
+          )}
+
           {error && (
             <div className="mb-4 p-3.5 rounded-xl bg-[#FAF0ED] border border-[#F1D3CC] text-[#8A2F1B] text-xs flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -187,7 +210,11 @@ export default function LoginClient({ tahunAjaran }) {
           {success && (
             <div className="mb-4 p-3.5 rounded-xl bg-[#E8F5F3] border border-[#DCE5E0] text-[#1D7A6F] text-xs flex items-center gap-2 font-medium">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1D7A6F]" />
-              <span>Login berhasil! Mengalihkan ke menu utama...</span>
+              <span>
+                {isRedirectToKeuangan
+                  ? 'Login berhasil! Mengalihkan ke Halaman Keuangan...'
+                  : 'Login berhasil! Mengalihkan ke menu utama...'}
+              </span>
             </div>
           )}
 

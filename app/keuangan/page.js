@@ -1,18 +1,36 @@
 import { Suspense } from 'react';
+import { cookies } from 'next/headers';
 import { getKeuanganServerData } from '@/lib/sheets';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
+import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/serverAuth';
 import KeuanganClient from './KeuanganClient';
+import KeuanganAccessDenied from '@/components/KeuanganAccessDenied';
 import PageLoading from '@/components/ui/PageLoading';
 
 export const metadata = {
-  title: 'KEUANGAN • Transparansi Anggaran Kas, RAB & LPJ MMD',
+  title: 'KEUANGAN • Khusus Admin MMD',
   description:
-    'Pusat transparansi dan akuntabilitas keuangan MMD Darussalamah, rekapitulasi anggaran subsidi masuk (RAB), realisasi belanja berkala (LPJ), dan saldo kas.',
+    'Halaman manajemen dan rekapitulasi keuangan MMD Darussalamah (khusus administrator).',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 async function KeuanganContent({ searchParamsPromise }) {
   const sp = await searchParamsPromise;
   const tahunAjaran = extractAcademicYearFromSearchParams(sp);
+
+  // Guard sisi server: verifikasi HttpOnly cookie bertanda tangan sebelum memuat data keuangan
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const session = verifySessionToken(sessionToken);
+  const isAdmin = Boolean(session && session.role === 'admin');
+
+  if (!isAdmin) {
+    return <KeuanganAccessDenied tahunAjaran={tahunAjaran} />;
+  }
+
   const { data, error } = await getKeuanganServerData({ revalidate: 60, tahunAjaran });
 
   return (

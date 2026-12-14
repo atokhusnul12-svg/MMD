@@ -8,10 +8,27 @@ export const metadata = {
   description: 'Halaman otentikasi pengurus Majlis Musyawaroh Darussalam (MMD).',
 };
 
+function sanitizeNextPath(rawNext) {
+  if (!rawNext || typeof rawNext !== 'string') return '/';
+  const trimmed = rawNext.trim();
+  // Hanya izinkan path internal yang aman (cegah Open Redirect)
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('://')
+  ) {
+    return '/';
+  }
+  return trimmed;
+}
+
 async function LoginContent({ searchParamsPromise }) {
   const sp = await searchParamsPromise;
   const tahunAjaran = extractAcademicYearFromSearchParams(sp);
-  return <LoginClient key={tahunAjaran} tahunAjaran={tahunAjaran} />;
+  const rawNext = Array.isArray(sp?.next) ? sp.next[0] : sp?.next;
+  const nextPath = sanitizeNextPath(rawNext);
+  return <LoginClient key={tahunAjaran} tahunAjaran={tahunAjaran} nextPath={nextPath} />;
 }
 
 export default function LoginPage({ searchParams }) {
