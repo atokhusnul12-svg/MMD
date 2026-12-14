@@ -171,7 +171,7 @@ export default function AnggotaDetailModal({ anggota, onClose }) {
                     No. #{anggota.urutan || anggota.noOriginal || '-'}
                   </span>
                   <span>•</span>
-                  <span>Santri Lembaga Bahtsul Masail</span>
+                  <span>Santri Lajnah Bahtsul Masail</span>
                 </div>
 
                 <h2

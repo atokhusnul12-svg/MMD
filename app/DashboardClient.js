@@ -239,7 +239,7 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
       <FormalPrintDocument
         id="print-doc-waka3"
         title="LAPORAN EKSEKUTIF ADMINISTRASI WAKA III"
-        subtitle="LEMBAGA BAHTSUL MASAIL (LBM) DARUSSALAMAH"
+        subtitle="LAJNAH BAHTSUL MASAIL (LBM) DARUSSALAMAH"
         tahunAjaran={activeYearId}
         filterInfo={`Ringkasan Operasional ${yearMeta.name}`}
         totalInfo={`${anggotaData?.total ?? initialData?.anggotaTotal ?? 0} Anggota LBM | ${bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} Forum Bahsu`}
@@ -375,7 +375,7 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
               لجنة بحث المسائل
             </h1>
             <p className="text-xs sm:text-sm text-[#5C6E66] mt-1.5 leading-relaxed">
-              Pusat pembinaan {anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} santri Lembaga Bahtsul Masail (LBM), koordinasi {bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} forum delegasi Bahtsul Masail se-Jawa Madura pada {yearMeta.fullLabel}, serta administrasi kepengurusan WAKA III.
+              Pusat pembinaan {anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} santri Lajnah Bahtsul Masail (LBM), koordinasi {bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} forum delegasi Bahtsul Masail se-Jawa Madura pada {yearMeta.fullLabel}, serta administrasi kepengurusan WAKA III.
             </p>
           </div>
 

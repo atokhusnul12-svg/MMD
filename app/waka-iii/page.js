@@ -5,7 +5,7 @@ import DashboardClient from '@/app/DashboardClient';
 import PageLoading from '@/components/ui/PageLoading';
 
 export const metadata = {
-  title: 'WAKA III • Lembaga Bahtsul Masail & Kalender Kerja MMD',
+  title: 'WAKA III • Lajnah Bahtsul Masail & Kalender Kerja MMD',
   description:
     'Pusat pembinaan anggota santri LBM, kalender kerja madrasah, delegasi musyawarah bahtsul masail, dan transparansi anggaran belanja WAKA III.',
 };

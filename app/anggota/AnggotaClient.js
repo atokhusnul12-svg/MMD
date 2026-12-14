@@ -126,7 +126,7 @@ export default function AnggotaClient({
             Data Anggota LBM
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6E66] mt-1">
-            Master biodata santri Lembaga Bahtsul Masail (LBM) dengan riwayat delegasi periode {yearMeta.name}
+            Master biodata santri Lajnah Bahtsul Masail (LBM) dengan riwayat delegasi periode {yearMeta.name}
           </p>
         </div>
 

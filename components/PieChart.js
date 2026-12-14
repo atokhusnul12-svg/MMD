@@ -114,7 +114,7 @@ export default function PieChart({ statusCounts = {}, total = 0 }) {
             Distribusi Status Perkembangan Anggota
           </h3>
           <p className="text-xs text-[#5C6E66] mt-0.5">
-            Proporsi kondisi evaluasi {total} santri Lembaga Bahtsul Masail
+            Proporsi kondisi evaluasi {total} santri Lajnah Bahtsul Masail
           </p>
         </div>
 

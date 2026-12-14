@@ -109,7 +109,7 @@ export default function BahsuTable({
       <FormalPrintDocument
         id="print-doc-bahsu"
         title="JADWAL PEMBERANGKATAN & DELEGASI BAHTSUL MASAIL"
-        subtitle="LEMBAGA BAHTSUL MASAIL (LBM) WAKA III"
+        subtitle="LAJNAH BAHTSUL MASAIL (LBM) WAKA III"
         tahunAjaran={tahunAjaran}
         filterInfo={filterDescription}
         totalInfo={
