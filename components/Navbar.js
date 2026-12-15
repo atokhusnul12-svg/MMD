@@ -37,8 +37,12 @@ export default function Navbar() {
     { name: 'WAKA I', href: '/waka-i', icon: UserCheck },
     { name: 'WAKA II', href: '/waka-ii', icon: GraduationCap },
     { name: 'WAKA III', href: '/waka-iii', icon: Layers },
-    { name: 'Data Santri', shortName: 'Santri', mobileName: 'Database Santri', href: '/database-santri', icon: Database },
-    ...(isAdmin ? [{ name: 'Keuangan', href: '/keuangan', icon: Wallet, adminOnly: true }] : []),
+    ...(isAdmin
+      ? [
+          { name: 'Data Santri', shortName: 'Santri', mobileName: 'Database Santri', href: '/database-santri', icon: Database, adminOnly: true },
+          { name: 'Keuangan', href: '/keuangan', icon: Wallet, adminOnly: true },
+        ]
+      : []),
     { name: 'Kalender', fullName: 'Kalender MMD', mobileName: 'Kalender MMD', href: '/kalender-mmd', icon: CalendarDays },
   ];
 

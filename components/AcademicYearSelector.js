@@ -10,6 +10,7 @@ import { useAcademicYear } from '@/components/AcademicYearContext';
  */
 export default function AcademicYearSelector({
   variant = 'navbar', // 'navbar' | 'mobile' | 'inline'
+  align = 'right', // 'left' | 'right'
   onSelected,
 }) {
   const { academicYearId, academicYear, allYears, setAcademicYear } = useAcademicYear();
@@ -100,21 +101,21 @@ export default function AcademicYearSelector({
         aria-expanded={open}
         aria-label={`Pilih Tahun Ajaran, saat ini ${academicYear.name}`}
         title={`Periode aktif: ${academicYear.fullLabel}. Klik untuk berpindah Tahun Ajaran.`}
-        className={`inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shadow-2xs ${
+        className={`inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 2xl:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap bento-shadow ${
           isUpcoming
-            ? 'bg-[#FAF3E6] text-[#8C6D23] border-[#E5C989] hover:bg-[#F5E8CB]'
+            ? 'bg-[#FEF4D6] text-[#855D00] border-[#F4C430]/70 hover:bg-[#FCE8B2]'
             : variant === 'inline'
-              ? 'bg-white text-[#1D7A6F] border-[#C8E3DC] hover:bg-[#E8F5F3]'
-              : 'bg-[#F7F5EF] text-[#26332E] border-[#DCE5E0] hover:border-[#1D7A6F]/50 hover:text-[#1D7A6F]'
+              ? 'bg-[#F4F8F5] text-[#0F1714] border-[#DCEBD8] hover:bg-[#E3F7EC] hover:text-[#157A46]'
+              : 'bg-white text-[#0F1714] border-[#DCEBD8] hover:bg-[#F4F8F5]'
         }`}
       >
         <CalendarRange
-          className={`w-3.5 h-3.5 shrink-0 ${isUpcoming ? 'text-[#8C6D23]' : 'text-[#1D7A6F]'}`}
+          className={`w-3.5 h-3.5 shrink-0 ${isUpcoming ? 'text-[#855D00]' : 'text-[#157A46]'}`}
         />
-        <span className="hidden 2xl:inline text-[11px] opacity-75 font-medium">TA</span>
-        <span className="font-bold">{academicYear.name}</span>
+        <span className="hidden 2xl:inline text-[11px] opacity-75 font-semibold">TA</span>
+        <span className="font-bold tabular-nums">{academicYear.name}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
+          className={`w-3.5 h-3.5 text-[#5C6D66] transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -124,7 +125,7 @@ export default function AcademicYearSelector({
         <div
           role="listbox"
           aria-label="Daftar Tahun Ajaran"
-          className="absolute right-0 mt-1.5 w-64 rounded-xl bg-white border border-[#DCE5E0] shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+          className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} mt-1.5 w-64 rounded-2xl bg-white border border-[#DCEBD8] tooltip-shadow py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150`}
         >
           <div className="px-3 py-1.5 border-b border-[#F0EFE9]">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">

@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   Users,
   BookOpen,
@@ -33,50 +34,53 @@ export default function Waka3SubNav() {
   };
 
   return (
-    <div className="bg-white border-b border-[#DCE5E0] shadow-2xs no-print">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 py-2 overflow-x-auto scrollbar-thin">
-          {/* Label WAKA III & Tombol Kembali ke HOME */}
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href={withYear('/')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-[#1D7A6F] bg-[#E8F5F3] hover:bg-[#1D7A6F] hover:text-white transition-colors"
-              title="Kembali ke HOME MMD"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">HOME</span>
-            </Link>
-            <div className="h-4 w-px bg-[#DCE5E0] hidden sm:block" />
-            <div className="hidden md:flex items-center gap-1.5 text-xs font-bold text-[#26332E] uppercase tracking-wider">
-              <Layers className="w-3.5 h-3.5 text-[#C6A66B]" />
-              <span>WAKA III (LBM)</span>
-              <span className={`ml-1 text-[10px] font-bold normal-case px-2 py-0.2 rounded-full border ${academicYear.statusMeta.badgeClass}`}>
-                {academicYear.shortLabel}
-              </span>
-            </div>
+    <div className="px-4 sm:px-6 lg:px-8 xl:px-10 pb-2 no-print max-w-[1680px] mx-auto w-full">
+      <div className="bg-white border border-[#DCEBD8] rounded-full px-3 py-1.5 bento-shadow flex items-center justify-between gap-3 overflow-x-auto subtle-scroll">
+        {/* Label WAKA III & Tombol Kembali */}
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href={withYear('/')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#157A46] bg-[#E3F7EC] hover:bg-[#157A46] hover:text-white transition-colors"
+            title="Kembali ke Beranda MMD"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Beranda</span>
+          </Link>
+          <div className="h-4 w-px bg-[#DCEBD8] hidden md:block" />
+          <div className="hidden md:flex items-center gap-1.5 text-xs font-bold text-[#0F1714]">
+            <Layers className="w-3.5 h-3.5 text-[#378E87]" />
+            <span>WAKA III • Lajnah Bahtsul Masail</span>
+            <span className="ml-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F7EC] text-[#157A46]">
+              {academicYear.shortLabel}
+            </span>
           </div>
+        </div>
 
-          {/* Tab Navigasi Internal WAKA III */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = isTabActive(tab.href);
-              return (
-                <Link
-                  key={tab.href}
-                  href={withYear(tab.href)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-[#1D7A6F] text-white font-semibold shadow-2xs'
-                      : 'text-[#5C6E66] hover:text-[#1D7A6F] hover:bg-[#F7F5EF]'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.name}</span>
-                </Link>
-              );
-            })}
-          </div>
+        {/* Tab Navigasi Internal WAKA III dengan Pil Meluncur */}
+        <div className="flex items-center gap-1 bg-[#F4F8F5] p-1 rounded-full shrink-0">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = isTabActive(tab.href);
+            return (
+              <Link
+                key={tab.href}
+                href={withYear(tab.href)}
+                className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                  active ? 'text-white' : 'text-[#5C6D66] hover:text-[#0F1714]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="waka3-subnav-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0D1110] shadow-xs"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" />
+                <span className="relative z-10">{tab.name}</span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>

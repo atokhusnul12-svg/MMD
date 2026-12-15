@@ -1,16 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg-cream: #F7F5EF;
+  --bg-cream: #F4F8F5;
   --bg-cream-card: #FFFFFF;
-  --color-primary: #1D7A6F;
-  --color-primary-dark: #155D54;
-  --color-primary-light: #E8F5F3;
+  --obsidian-frame: #0B0E0D;
+  --obsidian-card: #0D1110;
+  --obsidian-tile: #171C1B;
+  --dark-outline: #252D2B;
+  --canvas-top: #EAF8E0;
+  --canvas-bottom: #E2F4EC;
+  --card-border: #DCEBD8;
+  --sub-tile: #F4F8F5;
+  --capsule-teal: #378E87;
+  --capsule-teal-bright: #4FA8A1;
+  --color-primary: #157A46;
+  --color-primary-dark: #0F5C34;
+  --color-primary-light: #E3F7EC;
   --color-accent: #C6A66B;
-  --color-accent-light: #FAF3E6;
-  --color-text-dark: #26332E;
-  --color-text-muted: #5C6B64;
-  --color-border: #DCE5E0;
+  --color-accent-light: #FEF4D6;
+  --color-text-dark: #0F1714;
+  --color-text-muted: #5C6D66;
+  --color-border: #DCEBD8;
 }
 
 @font-face {
@@ -23,20 +33,125 @@
 }
 
 @theme {
-  --color-cream: #F7F5EF;
+  --color-cream: #F4F8F5;
   --color-cream-light: #FFFFFF;
-  --color-cream-dark: #EDE9DE;
-  --color-primary: #1D7A6F;
-  --color-primary-dark: #155D54;
-  --color-primary-light: #E8F5F3;
+  --color-cream-dark: #E2F4EC;
+  --color-obsidian-frame: #0B0E0D;
+  --color-obsidian-card: #0D1110;
+  --color-obsidian-tile: #171C1B;
+  --color-dark-outline: #252D2B;
+  --color-card-border: #DCEBD8;
+  --color-sub-tile: #F4F8F5;
+  --color-capsule-teal: #378E87;
+  --color-capsule-teal-bright: #4FA8A1;
+  --color-ink-primary: #0F1714;
+  --color-ink-muted: #5C6D66;
+  --color-primary: #157A46;
+  --color-primary-dark: #0F5C34;
+  --color-primary-light: #E3F7EC;
   --color-accent: #C6A66B;
-  --color-accent-light: #FAF3E6;
-  --color-dark: #26332E;
-  --color-muted: #5C6B64;
-  --color-border: #DCE5E0;
-  --font-serif: var(--font-serif), Georgia, serif;
+  --color-accent-light: #FEF4D6;
+  --color-dark: #0F1714;
+  --color-muted: #5C6D66;
+  --color-border: #DCEBD8;
+  --font-display: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-sans), system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-diwani: 'Diwani Letter', 'Amiri', 'Traditional Arabic', serif;
+}
+
+.canvas-surface {
+  background: linear-gradient(180deg, #EAF8E0 0%, #E2F4EC 100%);
+}
+
+.bento-shadow {
+  box-shadow: 0 8px 24px rgba(15, 23, 20, 0.045);
+}
+
+.tooltip-shadow {
+  box-shadow: 0 12px 28px rgba(15, 23, 20, 0.14);
+}
+
+.finova-capsule-bg {
+  background: linear-gradient(135deg, #439E96 0%, #348A83 55%, #2D7D76 100%);
+}
+
+.obsidian-card-surface {
+  background: radial-gradient(circle at top right, rgba(79, 168, 161, 0.14), transparent 55%), #0D1110;
+  border: 1px solid #1E2624;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), box-shadow 220ms cubic-bezier(0.2, 0, 0, 1), border-color 220ms ease;
+}
+
+.obsidian-card-surface:hover {
+  border-color: rgba(139, 224, 158, 0.3);
+  box-shadow: 0 18px 38px -16px rgba(11, 14, 13, 0.55), 0 0 0 1px rgba(79, 168, 161, 0.18);
+}
+
+.bento-grid-desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .bento-grid-desktop {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid-desktop {
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr) minmax(0, 28%);
+  }
+}
+
+.subtle-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.subtle-scroll::-webkit-scrollbar-track {
+  background: #F4F8F5;
+  border-radius: 9999px;
+}
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: #C9DFC4;
+  border-radius: 9999px;
+}
+
+/* Penyelarasan otomatis kartu & border halaman dalam di atas kanvas mint Finova (hanya layar) */
+@media screen {
+  .finova-main .bg-white.border-\[\#DCE5E0\],
+  .finova-main .bg-white.border-\[\#E2E8F0\] {
+    border-color: #DCEBD8;
+    box-shadow: 0 8px 24px rgba(15, 23, 20, 0.04);
+  }
+  .finova-main .rounded-2xl {
+    border-radius: 22px;
+  }
+  .finova-main .bg-\[\#F7F5EF\] {
+    background-color: #F4F8F5;
+  }
+  .finova-main .bg-\[\#F7F5EF\]\/60,
+  .finova-main .bg-\[\#F7F5EF\]\/50,
+  .finova-main .bg-\[\#F7F5EF\]\/70,
+  .finova-main .bg-\[\#F7F5EF\]\/75 {
+    background-color: rgba(244, 248, 245, 0.8);
+  }
+  .finova-main .bg-\[\#FAF6EF\]\/60,
+  .finova-main .bg-\[\#FAF6EF\]\/50 {
+    background-color: rgba(244, 248, 245, 0.72);
+  }
+  .finova-main .text-\[\#26332E\] {
+    color: #0F1714;
+  }
+  .finova-main .text-\[\#5C6E66\],
+  .finova-main .text-\[\#5C6B64\] {
+    color: #5C6D66;
+  }
 }
 
 .font-diwani {
@@ -66,8 +181,8 @@ html.lenis body {
 }
 
 body {
-  background-color: #F7F5EF;
-  color: #26332E;
+  background-color: #0B0E0D;
+  color: #0F1714;
   min-height: 100vh;
   overflow-x: clip;
   font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -81,14 +196,14 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F5EF;
+  background: #E2F4EC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1D7A6F;
+  background: #378E87;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #155D54;
+  background: #4FA8A1;
 }
 
 /* Styling Cetak Laporan Resmi (F4 Portrait • Margin Narrow • Font Book Antiqua) */
@@ -122,9 +237,27 @@ body {
   header,
   footer,
   nav,
+  aside,
   .no-print,
   .print-screen-only {
     display: none !important;
+  }
+
+  .finova-frame-outer,
+  .finova-canvas,
+  .finova-main {
+    display: block !important;
+    background: #FFFFFF !important;
+    background-image: none !important;
+    background-color: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
   }
 
   .print-only {

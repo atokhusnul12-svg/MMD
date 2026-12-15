@@ -95,7 +95,7 @@ export default function PortalWakaCards({ tahunAjaran }) {
       id: 'database-santri',
       title: 'DATABASE SANTRI',
       subtitle: 'Direktori per Angkatan & Riwayat Terpadu',
-      badge: 'Terpadu • Lintas WAKA',
+      badge: 'Khusus Admin • Lintas WAKA',
       badgeColor: 'bg-[#E8F5F3] text-[#155D54] border-[#C8E3DC]',
       description:
         'Direktori seluruh santri terkelompok berdasarkan angkatan (MI, MTs, MA) lengkap dengan pencarian cepat serta riwayat presensi Tafaqquh/Mubahitsin, LBM, Bahtsul Masail, dan takziran.',
@@ -149,7 +149,7 @@ export default function PortalWakaCards({ tahunAjaran }) {
 
   const visibleItems = isAdmin
     ? wakaItems
-    : wakaItems.filter((item) => item.id !== 'keuangan');
+    : wakaItems.filter((item) => item.id !== 'keuangan' && item.id !== 'database-santri');
 
   return (
     <div className="space-y-4">

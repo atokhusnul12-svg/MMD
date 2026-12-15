@@ -26,22 +26,22 @@ export default function PeriodEmptyState({
   const isDefault = activeId === DEFAULT_ACADEMIC_YEAR_ID;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-6 sm:p-10 text-center space-y-4">
-      <div className="w-14 h-14 rounded-2xl bg-[#FAF3E6] border border-[#ECD8A5] text-[#8C6D23] flex items-center justify-center mx-auto">
+    <div className="bg-white rounded-[24px] border border-[#DCEBD8] bento-shadow p-6 sm:p-10 text-center space-y-4">
+      <div className="w-14 h-14 rounded-[16px] bg-[#FEF4D6] text-[#855D00] flex items-center justify-center mx-auto">
         <FolderPlus className="w-7 h-7" />
       </div>
 
       <div className="max-w-xl mx-auto space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FEF4D6] text-[#855D00]">
           <CalendarRange className="w-3.5 h-3.5" />
           <span>{yearMeta.fullLabel}</span>
         </div>
 
-        <h3 className="text-lg sm:text-xl font-bold font-serif text-[#26332E]">
+        <h3 className="text-lg sm:text-xl font-bold text-[#0F1714]">
           Belum Ada {moduleName} pada Periode {yearMeta.name}
         </h3>
 
-        <p className="text-xs sm:text-sm text-[#5C6E66] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#5C6D66] leading-relaxed">
           {description ||
             `Periode ${yearMeta.fullLabel} dimulai dalam keadaan bersih dan terpisah sepenuhnya dari data periode sebelumnya. Data Tahun Ajaran 2026–2027 tetap tersimpan aman dan dapat dilihat kapan saja.`}
         </p>
@@ -56,7 +56,7 @@ export default function PeriodEmptyState({
             href={editUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1D7A6F] text-white hover:bg-[#155D54] text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full finova-capsule-bg text-white hover:opacity-95 text-xs sm:text-sm font-semibold transition-opacity shadow-xs"
           >
             <span>Buka Spreadsheet {yearMeta.name}</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -67,9 +67,9 @@ export default function PeriodEmptyState({
           <button
             type="button"
             onClick={() => setAcademicYear(DEFAULT_ACADEMIC_YEAR_ID)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F7F5EF] hover:bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
           >
-            <ArrowLeftRight className="w-4 h-4" />
+            <ArrowLeftRight className="w-4 h-4 text-[#8BE09E]" />
             <span>Lihat Data Tahun Ajaran 2026–2027</span>
           </button>
         )}

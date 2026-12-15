@@ -226,23 +226,23 @@ export default function Waka1Client({
       {/* Tampilan Web Interaktif (Disembunyikan saat cetak) */}
       <div className="space-y-6 print-screen-only">
         {/* Header Halaman WAKA I */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
           <div>
-            <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-              <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
+            <div className="flex items-center gap-1.5 text-xs text-[#5C6D66] mb-1">
+              <Link href={withYear('/')} className="hover:text-[#0F1714] hover:underline flex items-center gap-1 transition-colors">
+                <ArrowLeft className="w-3.5 h-3.5 text-[#378E87]" /> Beranda
               </Link>
               <span>/</span>
-              <span className="text-[#1D7A6F] font-bold">WAKA I MMD</span>
+              <span className="text-[#0F1714] font-semibold">WAKA I</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
-              <span>Data Santri dan Takziran</span>
-              <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] hidden sm:inline-flex">
-                MI • MTs • MA
+            <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
+              <span>WAKA I — Data Takziran Musyawaroh</span>
+              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
+                {yearMeta.shortLabel}
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
+            <p className="text-xs sm:text-[13px] text-[#5C6D66] mt-1 max-w-2xl">
               Pusat informasi data santri, evaluasi kedisiplinan, dan rekapitulasi takziran bulanan santri Madrasah Islamiyah Darussalamah ({yearMeta.fullLabel}).
             </p>
           </div>
@@ -261,9 +261,9 @@ export default function Waka1Client({
                     })
                   }
                   disabled={isEmptyPeriod}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8C6D23] hover:bg-[#705619] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0D1110] hover:bg-[#1E2624] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors bento-shadow cursor-pointer"
                 >
-                  <ClipboardEdit className="w-4 h-4" />
+                  <ClipboardEdit className="w-4 h-4 text-[#8BE09E]" />
                   <span>Input Takziran</span>
                 </button>
                 <button
@@ -275,7 +275,7 @@ export default function Waka1Client({
                       targetStudent: null,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full finova-capsule-bg hover:opacity-95 text-white text-xs sm:text-sm font-bold transition-opacity bento-shadow cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Tambah Santri</span>
@@ -287,9 +287,9 @@ export default function Waka1Client({
               type="button"
               onClick={handleOpenPrintModal}
               disabled={isEmptyPeriod}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] hover:text-[#157A46] text-xs sm:text-sm font-semibold transition-colors bento-shadow cursor-pointer disabled:opacity-50"
             >
-              <Printer className="w-4 h-4 text-[#1D7A6F]" />
+              <Printer className="w-4 h-4 text-[#157A46]" />
               <span>Cetak Data</span>
             </button>
 
@@ -297,10 +297,10 @@ export default function Waka1Client({
               type="button"
               onClick={handleRefresh}
               disabled={spinning}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] text-xs sm:text-sm font-semibold transition-colors bento-shadow cursor-pointer disabled:opacity-50"
               title="Segarkan data dari Google Sheets"
             >
-              <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#157A46] ${spinning ? 'animate-spin' : ''}`} />
               <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
             </button>
 

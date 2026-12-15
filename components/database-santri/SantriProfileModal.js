@@ -97,49 +97,49 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
         aria-modal="true"
         aria-labelledby="santri-profile-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-[#DCE5E0] overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative z-10 w-full max-w-3xl bg-white rounded-[26px] shadow-2xl border border-[#DCEBD8] overflow-hidden my-auto max-h-[92vh] flex flex-col"
       >
-        <div className="h-1.5 bg-gradient-to-r from-[#1D7A6F] via-[#C6A66B] to-[#124B44] shrink-0" />
+        <div className="h-1.5 bg-gradient-to-r from-[#0D1110] via-[#4FA8A1] to-[#8BE09E] shrink-0" />
 
         {/* Header Profil Santri */}
-        <div className="relative px-4 sm:px-6 py-5 bg-[#F7F5EF] border-b border-[#DCE5E0] shrink-0">
+        <div className="relative px-4 sm:px-6 py-5 bg-[#F4F8F5] border-b border-[#DCEBD8] shrink-0">
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup profil santri"
             title="Tutup (Esc)"
-            className="absolute top-4 right-4 p-2 rounded-lg bg-white hover:bg-stone-100 text-[#5C6E66] hover:text-[#26332E] border border-[#DCE5E0] transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white hover:bg-[#DCEBD8]/50 text-[#5C6D66] hover:text-[#0F1714] border border-[#DCEBD8] transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <div className="flex items-start gap-3.5 sm:gap-4 pr-10">
-            <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-xl bg-[#1D7A6F] text-[#C6A66B] flex items-center justify-center font-black text-lg sm:text-2xl font-serif border border-[#C6A66B]/40 shrink-0 shadow-xs">
+            <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-full bg-[#0D1110] text-[#8BE09E] flex items-center justify-center font-extrabold text-lg sm:text-2xl border-2 border-[#DCEBD8] shrink-0 shadow-xs">
               {initials}
             </div>
 
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                <span className="px-2 py-0.5 rounded bg-[#1D7A6F] text-white">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#0D1110] text-white">
                   Angkatan {santri.angkatanLabel}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-white text-[#26332E] border border-[#DCE5E0]">
+                <span className="px-2.5 py-0.5 rounded-full bg-white text-[#0F1714] border border-[#DCEBD8]">
                   {santri.kelasFull}
                 </span>
                 {santri.domisili && santri.domisili !== '-' && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF4D6] text-[#855D00]">
                     <Home className="w-3 h-3" aria-hidden="true" />
                     {santri.domisili}
                   </span>
                 )}
                 {bio.kabKota && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5F9] text-[#224A63] border border-[#BFD5E7]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F1FD] text-[#1D5BB8]">
                     <MapPin className="w-3 h-3" aria-hidden="true" />
                     {bio.kabKota}
                   </span>
                 )}
                 {santri.isPromotedCohort && santri.asalAngkatanLabel && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E8F5F3] text-[#155D54] border border-[#C8E3DC]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E3F7EC] text-[#157A46]">
                     Naik dari {santri.asalAngkatanLabel} ({santri.asalPeriode})
                   </span>
                 )}
@@ -147,7 +147,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
 
               <h2
                 id="santri-profile-title"
-                className="text-lg sm:text-2xl font-extrabold text-[#26332E] font-serif leading-tight break-words"
+                className="text-lg sm:text-2xl font-extrabold text-[#0F1714] leading-tight break-words"
               >
                 {santri.nama}
               </h2>
@@ -621,14 +621,14 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
         </div>
 
         {/* Footer Modal */}
-        <div className="px-4 sm:px-6 py-3.5 bg-[#F7F5EF] border-t border-[#DCE5E0] flex items-center justify-between gap-3 shrink-0">
-          <span className="text-[11px] text-[#5C6E66] truncate">
-            Data terpadu dari WAKA I, WAKA II &amp; WAKA III (LBM)
+        <div className="px-4 sm:px-6 py-3.5 bg-[#F4F8F5] border-t border-[#DCEBD8] flex items-center justify-between gap-3 shrink-0">
+          <span className="text-[11px] text-[#5C6D66] truncate">
+            Data terpadu dari WAKA I, WAKA II &amp; WAKA III (Lajnah Bahtsul Masail)
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+            className="px-5 py-1.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
           >
             Tutup
           </button>

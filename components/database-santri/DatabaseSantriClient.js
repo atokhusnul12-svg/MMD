@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   RefreshCw,
@@ -18,76 +19,86 @@ import {
   ChevronRight,
   ChevronLeft,
   RotateCcw,
-  Database,
   AlertCircle,
   MapPin,
   ArrowUpRight,
 } from 'lucide-react';
 import CountUp from '@/components/motion/CountUp';
 import PeriodEmptyState from '@/components/PeriodEmptyState';
+import DatabaseSantriAccessDenied from '@/components/DatabaseSantriAccessDenied';
 import SantriProfileModal from './SantriProfileModal';
+import { useAuth } from '@/lib/auth';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { getAcademicYear } from '@/lib/academicYears';
 import { smartScrollTo } from '@/lib/scrollTo';
 
 const ITEMS_PER_PAGE = 50;
 
-const JENJANG_STYLE = {
-  MI: {
-    pill: 'bg-[#EFF5F9] text-[#224A63] border-[#BFD5E7]',
-    active: 'bg-[#224A63] text-white border-[#224A63]',
-    accent: 'text-[#224A63]',
-  },
-  MTs: {
-    pill: 'bg-[#FAF3E6] text-[#8C6D23] border-[#E8D5A7]',
-    active: 'bg-[#8C6D23] text-white border-[#8C6D23]',
-    accent: 'text-[#8C6D23]',
-  },
-  MA: {
-    pill: 'bg-[#E8F5F3] text-[#155D54] border-[#C8E3DC]',
-    active: 'bg-[#1D7A6F] text-white border-[#1D7A6F]',
-    accent: 'text-[#1D7A6F]',
-  },
+const JENJANG_PILL = {
+  MI: 'bg-[#E8F1FD] text-[#1D5BB8]',
+  MTs: 'bg-[#FEF4D6] text-[#855D00]',
+  MA: 'bg-[#E3F7EC] text-[#157A46]',
 };
+
+const AVATAR_TONE = {
+  MI: 'bg-[#7FD1D4] text-[#13565C]',
+  MTs: 'bg-[#F9D45B] text-[#5C4300]',
+  MA: 'bg-[#8BE09E] text-[#145A32]',
+};
+
+function getInitials(name) {
+  if (!name) return 'S';
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+}
 
 export default function DatabaseSantriClient({
   tahunAjaran,
   initialData,
+  initialQuery = '',
+  initialAngkatan = 'ALL',
   serverError = null,
 }) {
   const router = useRouter();
+  const { isAdmin, isLoaded } = useAuth();
   const { academicYearId, withYear } = useAcademicYear();
   const activeYearId = tahunAjaran || academicYearId;
   const yearMeta = getAcademicYear(activeYearId);
   const [isPending, startTransition] = useTransition();
 
-  const [selectedJenjang, setSelectedJenjang] = useState('ALL');
-  const [selectedAngkatan, setSelectedAngkatan] = useState('ALL');
-  const [selectedDomisili, setSelectedDomisili] = useState('ALL');
-  const [selectedBadgeFilter, setSelectedBadgeFilter] = useState('ALL'); // ALL | WAKA2 | LBM | BAHTSU | TAKZIR | BEBAS
-  const [search, setSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [activeSantri, setActiveSantri] = useState(null);
-
-  const data = initialData || {};
+  const isRevoked = isLoaded && !isAdmin;
+  const data = isRevoked ? {} : (initialData || {});
   const summary = data.summary || {};
   const promotionInfo = data.promotionInfo || null;
   const angkatanList = useMemo(() => data.angkatanList || [], [data.angkatanList]);
   const santriList = useMemo(() => data.santriList || [], [data.santriList]);
   const domisiliList = useMemo(() => data.domisiliList || [], [data.domisiliList]);
   const isEmptyPeriod = Boolean(data.isEmptyPeriod || santriList.length === 0);
+
+  const validInitialAngkatan =
+    initialAngkatan !== 'ALL' && angkatanList.some((a) => a.id === initialAngkatan)
+      ? initialAngkatan
+      : 'ALL';
+
+  const [selectedJenjang, setSelectedJenjang] = useState('ALL');
+  const [selectedAngkatan, setSelectedAngkatan] = useState(validInitialAngkatan);
+  const [selectedDomisili, setSelectedDomisili] = useState('ALL');
+  const [selectedBadgeFilter, setSelectedBadgeFilter] = useState('ALL');
+  const [search, setSearch] = useState(initialQuery);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activeSantri, setActiveSantri] = useState(null);
+
   const activeAngkatanObj = useMemo(
     () => angkatanList.find((a) => a.id === selectedAngkatan) || null,
     [angkatanList, selectedAngkatan]
   );
 
-  // Filter kartu angkatan sesuai tab jenjang
   const visibleAngkatanCards = useMemo(() => {
     if (selectedJenjang === 'ALL') return angkatanList;
     return angkatanList.filter((a) => a.jenjang === selectedJenjang);
   }, [angkatanList, selectedJenjang]);
 
-  // Filter daftar santri sesuai pencarian, jenjang, angkatan, domisili, dan status riwayat
   const filteredSantri = useMemo(() => {
     const q = search.trim().toLowerCase();
     return santriList.filter((s) => {
@@ -126,7 +137,6 @@ export default function DatabaseSantriClient({
     selectedBadgeFilter,
   ]);
 
-  // Reset pagination cleanly saat filter berubah (React 19 render-time pattern)
   const filterSignature = `${search}|${selectedJenjang}|${selectedAngkatan}|${selectedDomisili}|${selectedBadgeFilter}`;
   const [prevSig, setPrevSig] = useState(filterSignature);
   if (prevSig !== filterSignature) {
@@ -140,7 +150,6 @@ export default function DatabaseSantriClient({
     return filteredSantri.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredSantri, currentPage]);
 
-  // Kelompokkan santri yang sedang tampil per Angkatan agar tetap jelas struktur angkatannya
   const groupedPageSantri = useMemo(() => {
     const map = new Map();
     for (const s of paginatedSantri) {
@@ -193,31 +202,36 @@ export default function DatabaseSantriClient({
   const startIndex = filteredSantri.length === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
   const endIndex = Math.min(currentPage * ITEMS_PER_PAGE, filteredSantri.length);
 
+  // Segera tampilkan halaman pengunci jika sesi admin berakhir di sisi klien
+  if (isRevoked) {
+    return <DatabaseSantriAccessDenied tahunAjaran={activeYearId} />;
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
+          <div className="flex items-center gap-1.5 text-xs text-[#5C6D66] mb-1">
             <Link
               href={withYear('/')}
-              className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors"
+              className="hover:text-[#0F1714] hover:underline inline-flex items-center gap-1 transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" aria-hidden="true" /> HOME
+              <ArrowLeft className="w-3.5 h-3.5 text-[#378E87]" aria-hidden="true" />
+              <span>Beranda</span>
             </Link>
             <span>/</span>
-            <span className="text-[#1D7A6F] font-bold">Database Santri</span>
+            <span className="text-[#0F1714] font-semibold">Database Santri</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
-            <Database className="w-6 h-6 text-[#1D7A6F] shrink-0" aria-hidden="true" />
+          <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
             <span>Database Santri</span>
-            <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC]">
+            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46]">
               {yearMeta.shortLabel}
             </span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
-            Direktori santri terkelompok berdasarkan angkatan (MI, MTs, MA). Klik nama santri untuk melihat riwayat presensi Tafaqquh / Tarbiyatul Mubahitsin, status LBM, delegasi Bahtsul Masail, dan catatan takziran musyawaroh.
+          <p className="text-xs sm:text-[13px] text-[#5C6D66] mt-1 max-w-2xl">
+            Direktori santri terkelompok berdasarkan angkatan (MI, MTs, MA). Klik nama santri untuk melihat biodata Putra, presensi Tafaqquh / Tarbiyatul Mubahitsin, status LBM, delegasi Bahtsul Masail, dan catatan takziran.
           </p>
         </div>
 
@@ -226,9 +240,9 @@ export default function DatabaseSantriClient({
             type="button"
             onClick={handleRefresh}
             disabled={isPending}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] text-xs sm:text-sm font-semibold transition-colors bento-shadow cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isPending ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <RefreshCw className={`w-4 h-4 text-[#157A46] ${isPending ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>{isPending ? 'Menyinkronkan...' : 'Perbarui'}</span>
           </button>
         </div>
@@ -236,7 +250,7 @@ export default function DatabaseSantriClient({
 
       {/* Error State */}
       {serverError && (
-        <div className="bg-[#FAF0ED] border border-[#E8BCB0] text-[#8A2F1B] rounded-xl p-4 flex items-start gap-3 text-sm">
+        <div className="bg-[#FDECEB] text-[#C0392B] rounded-[20px] p-4 flex items-start gap-3 text-sm">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="font-semibold">{serverError}</p>
@@ -251,7 +265,6 @@ export default function DatabaseSantriClient({
         </div>
       )}
 
-      {/* Empty Period State (2027-2028) */}
       {isEmptyPeriod && !serverError ? (
         <PeriodEmptyState
           tahunAjaran={activeYearId}
@@ -261,148 +274,142 @@ export default function DatabaseSantriClient({
         />
       ) : (
         <>
-          {/* 0. Banner Informasi Kenaikan Kelas Otomatis (khusus periode proyeksi seperti 2027-2028) */}
+          {/* 0. Banner Proyeksi Kenaikan Kelas (2027-2028) */}
           {promotionInfo?.active && (
-            <div className="p-4 rounded-2xl bg-[#FAF3E6]/75 border border-[#E8D5A7] flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#1D7A6F] text-white flex items-center justify-center shrink-0 mt-0.5">
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <div className="p-4 sm:p-5 rounded-[22px] obsidian-card-surface text-white bento-shadow flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-[12px] bg-[#F9D45B] text-[#5C4300] flex items-center justify-center shrink-0 mt-0.5">
+                <ArrowUpRight className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div className="min-w-0 space-y-1 text-xs sm:text-sm text-[#26332E]">
-                <p className="font-bold text-[#155D54]">
+              <div className="min-w-0 space-y-1 text-xs sm:text-[13px]">
+                <p className="font-bold text-[#8BE09E]">
                   Proyeksi Kenaikan Kelas {yearMeta.label} (dari Database {promotionInfo.sourceYearId})
                 </p>
-                <p className="text-[#5C6E66] leading-relaxed">
-                  <strong>{promotionInfo.graduatedCount} santri 3 MA</strong> periode sebelumnya telah lulus dan dihapus;{' '}
-                  <strong>{promotionInfo.promotedCount} santri</strong> otomatis naik satu tingkat (
-                  <code>5 MI &amp; MIS/SP → 6 MI</code>, <code>6 MI → 1 MTs</code> s.d. <code>2 MA → 3 MA</code>)
+                <p className="text-[#A8B8B1] leading-relaxed">
+                  <strong className="text-white">{promotionInfo.graduatedCount} santri 3 MA</strong> periode sebelumnya telah lulus dan dihapus;{' '}
+                  <strong className="text-white">{promotionInfo.promotedCount} santri</strong> otomatis naik satu tingkat (
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">5 MI &amp; MIS/SP → 6 MI</code>,{' '}
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">6 MI → 1 MTs</code> s.d.{' '}
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">2 MA → 3 MA</code>)
                   dengan biodata lengkap tetap tersimpan dan catatan takziran/presensi dimulai bersih. Angkatan{' '}
-                  <strong>{promotionInfo.emptyIntakeLabels?.join(' & ')}</strong> sengaja dikosongkan dan siap diisi tahun depan.
+                  <strong className="text-[#F9D45B]">{promotionInfo.emptyIntakeLabels?.join(' & ')}</strong> sengaja dikosongkan dan siap diisi tahun depan.
                 </p>
               </div>
             </div>
           )}
 
-          {/* 1. Empat Kartu Ringkasan Cepat (Bisa diklik sebagai filter) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* 1. Empat Kartu KPI Finova (Interaktif sebagai filter) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               type="button"
               onClick={() => setSelectedBadgeFilter('ALL')}
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+              className={`text-left p-[22px] rounded-[22px] bg-white border transition-all duration-200 cursor-pointer bento-shadow hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] flex flex-col justify-between gap-2.5 ${
                 selectedBadgeFilter === 'ALL'
-                  ? 'bg-[#E8F5F3]/80 border-[#1D7A6F]'
-                  : 'bg-white border-[#DCE5E0] hover:border-[#1D7A6F]/50'
+                  ? 'border-[#0D1110] ring-2 ring-[#0D1110]/12'
+                  : 'border-[#DCEBD8] hover:border-[#4FA8A1]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
-                  Total Santri
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[#5C6D66]">Total Santri</span>
+                <span className="w-10 h-10 rounded-[12px] bg-[#8BE09E] text-[#145A32] inline-flex items-center justify-center shrink-0">
+                  <Users className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
-                <Users className="w-4 h-4 text-[#1D7A6F]" aria-hidden="true" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#26332E] font-serif mt-1">
-                <CountUp target={summary.totalSantri || 0} duration={750} />
+              <p className="text-[32px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+                <CountUp target={summary.totalSantri || 0} duration={700} />
               </p>
-              <p className="text-[11px] text-[#5C6E66] mt-0.5">
+              <p className="text-[11.5px] font-medium text-[#157A46]">
                 {promotionInfo?.active
                   ? `${angkatanList.filter((a) => a.count > 0).length} angkatan aktif • ${angkatanList.filter((a) => a.count === 0).length} kosong`
-                  : `Tersebar di ${summary.totalAngkatan || 0} angkatan`}
+                  : `Tersebar di ${summary.totalAngkatan || 0} angkatan aktif`}
               </p>
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                setSelectedBadgeFilter((p) => (p === 'WAKA2' ? 'ALL' : 'WAKA2'))
-              }
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+              onClick={() => setSelectedBadgeFilter((p) => (p === 'WAKA2' ? 'ALL' : 'WAKA2'))}
+              className={`text-left p-[22px] rounded-[22px] bg-white border transition-all duration-200 cursor-pointer bento-shadow hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] flex flex-col justify-between gap-2.5 ${
                 selectedBadgeFilter === 'WAKA2'
-                  ? 'bg-[#E8F5F3]/80 border-[#1D7A6F]'
-                  : 'bg-white border-[#DCE5E0] hover:border-[#1D7A6F]/50'
+                  ? 'border-[#157A46] ring-2 ring-[#157A46]/18'
+                  : 'border-[#DCEBD8] hover:border-[#4FA8A1]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
-                  Tafaqquh / Mubahitsin
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[#5C6D66]">Tafaqquh / Mubahitsin</span>
+                <span className="w-10 h-10 rounded-[12px] bg-[#7FD1D4] text-[#13565C] inline-flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
-                <ClipboardCheck className="w-4 h-4 text-[#1D7A6F]" aria-hidden="true" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#1D7A6F] font-serif mt-1">
-                <CountUp target={summary.totalTerdaftarWaka2 || 0} duration={750} />
+              <p className="text-[32px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+                <CountUp target={summary.totalTerdaftarWaka2 || 0} duration={700} />
               </p>
-              <p className="text-[11px] text-[#5C6E66] mt-0.5">
-                Santri aktif program WAKA II
-              </p>
+              <p className="text-[11.5px] font-medium text-[#5C6D66]">Santri aktif program WAKA II</p>
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                setSelectedBadgeFilter((p) => (p === 'LBM' ? 'ALL' : 'LBM'))
-              }
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#224A63] ${
+              onClick={() => setSelectedBadgeFilter((p) => (p === 'LBM' ? 'ALL' : 'LBM'))}
+              className={`text-left p-[22px] rounded-[22px] bg-white border transition-all duration-200 cursor-pointer bento-shadow hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] flex flex-col justify-between gap-2.5 ${
                 selectedBadgeFilter === 'LBM'
-                  ? 'bg-[#EFF5F9] border-[#224A63]'
-                  : 'bg-white border-[#DCE5E0] hover:border-[#224A63]/50'
+                  ? 'border-[#855D00] ring-2 ring-[#F4C430]/35'
+                  : 'border-[#DCEBD8] hover:border-[#4FA8A1]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
-                  Anggota LBM
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[#5C6D66]">Anggota LBM</span>
+                <span className="w-10 h-10 rounded-[12px] bg-[#F9D45B] text-[#5C4300] inline-flex items-center justify-center shrink-0">
+                  <Layers className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
-                <Layers className="w-4 h-4 text-[#224A63]" aria-hidden="true" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#224A63] font-serif mt-1">
-                <CountUp target={summary.totalAnggotaLbm || 0} duration={750} />
+              <p className="text-[32px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+                <CountUp target={summary.totalAnggotaLbm || 0} duration={700} />
               </p>
-              <p className="text-[11px] text-[#5C6E66] mt-0.5">
+              <p className="text-[11.5px] font-medium text-[#5C6D66]">
                 {summary.totalPernahBahtsu || 0} santri punya riwayat BM
               </p>
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                setSelectedBadgeFilter((p) => (p === 'TAKZIR' ? 'ALL' : 'TAKZIR'))
-              }
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#8A2F1B] ${
+              onClick={() => setSelectedBadgeFilter((p) => (p === 'TAKZIR' ? 'ALL' : 'TAKZIR'))}
+              className={`text-left p-[22px] rounded-[22px] bg-white border transition-all duration-200 cursor-pointer bento-shadow hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C0392B] flex flex-col justify-between gap-2.5 ${
                 selectedBadgeFilter === 'TAKZIR'
-                  ? 'bg-[#FAF0ED] border-[#8A2F1B]'
-                  : 'bg-white border-[#DCE5E0] hover:border-[#8A2F1B]/50'
+                  ? 'border-[#C0392B] ring-2 ring-[#C0392B]/20'
+                  : 'border-[#DCEBD8] hover:border-[#4FA8A1]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
-                  Pernah Kena Takzir
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[#5C6D66]">Pernah Kena Takzir</span>
+                <span className="w-10 h-10 rounded-[12px] bg-[#FDECEB] text-[#C0392B] inline-flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
-                <AlertTriangle className="w-4 h-4 text-[#8A2F1B]" aria-hidden="true" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#8A2F1B] font-serif mt-1">
-                <CountUp target={summary.totalPernahTakziran || 0} duration={750} />
+              <p className="text-[32px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+                <CountUp target={summary.totalPernahTakziran || 0} duration={700} />
               </p>
-              <p className="text-[11px] text-[#5C6E66] mt-0.5">
+              <p className="text-[11.5px] font-medium text-[#5C6D66]">
                 {summary.totalBebasTakziran || 0} santri bebas takziran
               </p>
             </button>
           </div>
 
-          {/* 2. Panel Kelompok Angkatan (1 MTs, 2 MTs, 3 MTs, 1 MA, 2 MA, 3 MA, 5 MI, 6 MI, MIS/SP) */}
-          <section className="bg-white rounded-2xl border border-[#DCE5E0] shadow-xs p-4 sm:p-5 space-y-4">
+          {/* 2. Panel Kelompok Angkatan (9 Pill Cards — Obsidian Active) */}
+          <section className="bg-white rounded-[22px] border border-[#DCEBD8] bento-shadow p-[22px] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-[#26332E] font-serif flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-[#1D7A6F]" aria-hidden="true" />
+                <h2 className="text-base sm:text-[18px] font-bold text-[#0F1714] flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-[#157A46]" aria-hidden="true" />
                   <span>Kelompok Angkatan Santri</span>
                 </h2>
-                <p className="text-xs text-[#5C6E66]">
+                <p className="text-xs text-[#5C6D66] mt-0.5">
                   Pilih salah satu angkatan untuk menyaring daftar santri secara langsung
                 </p>
               </div>
 
-              {/* Filter Jenjang */}
+              {/* Filter Jenjang Segmented Pill dengan Pil Meluncur */}
               <div
                 role="group"
                 aria-label="Filter Jenjang Madrasah"
-                className="inline-flex rounded-lg border border-[#DCE5E0] bg-[#F7F5EF] p-0.5 self-start sm:self-auto"
+                className="inline-flex rounded-full bg-[#F4F8F5] border border-[#DCEBD8] p-1 self-start sm:self-auto"
               >
                 {['ALL', 'MI', 'MTs', 'MA'].map((j) => {
                   const active = selectedJenjang === j;
@@ -415,53 +422,56 @@ export default function DatabaseSantriClient({
                         setSelectedJenjang(j);
                         setSelectedAngkatan('ALL');
                       }}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#1D7A6F] text-white shadow-2xs'
-                          : 'text-[#5C6E66] hover:text-[#26332E]'
+                      className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        active ? 'text-white' : 'text-[#5C6D66] hover:text-[#0F1714]'
                       }`}
                     >
-                      {j === 'ALL' ? 'Semua Jenjang' : j}
+                      {active && (
+                        <motion.span
+                          layoutId="db-santri-jenjang-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-[#0D1110] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">{j === 'ALL' ? 'Semua' : j}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Grid Kartu Angkatan */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2.5">
               {visibleAngkatanCards.map((ag) => {
                 const isSelected = selectedAngkatan === ag.id;
-                const jStyle = JENJANG_STYLE[ag.jenjang] || JENJANG_STYLE.MA;
                 return (
                   <button
                     key={ag.id}
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleSelectAngkatan(ag.id)}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+                    className={`p-3 rounded-[16px] border text-left transition-all duration-150 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
                       isSelected
-                        ? `${jStyle.active} shadow-sm`
+                        ? 'bg-[#0D1110] text-white border-[#0D1110] shadow-md -translate-y-0.5'
                         : ag.isEmptyIntake
-                        ? 'bg-[#FAF6EF]/55 border-dashed border-[#C6A66B]/70 hover:border-[#1D7A6F]/50 hover:bg-white'
-                        : 'bg-[#F7F5EF]/60 border-[#DCE5E0] hover:border-[#1D7A6F]/50 hover:bg-white'
+                        ? 'bg-[#F4F8F5]/65 border-dashed border-[#D9B85B] hover:border-[#4FA8A1] hover:bg-white'
+                        : 'bg-[#F4F8F5] border-[#DCEBD8] hover:border-[#4FA8A1]/60 hover:bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
-                        className={`text-sm font-black font-serif ${
-                          isSelected ? 'text-white' : 'text-[#26332E]'
+                        className={`text-[13px] font-bold ${
+                          isSelected ? 'text-white' : 'text-[#0F1714]'
                         }`}
                       >
                         {ag.label}
                       </span>
                       <span
-                        className={`text-[10px] font-bold font-mono px-1.5 py-0.5 rounded ${
+                        className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-full tabular-nums ${
                           isSelected
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-[#F9D45B] text-[#5C4300]'
                             : ag.isEmptyIntake
-                            ? 'bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]'
-                            : 'bg-white text-[#1D7A6F] border border-[#DCE5E0]'
+                            ? 'bg-[#FEF4D6] text-[#855D00]'
+                            : 'bg-white text-[#157A46] border border-[#DCEBD8]'
                         }`}
                       >
                         {ag.count}
@@ -470,11 +480,11 @@ export default function DatabaseSantriClient({
 
                     <div
                       className={`mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] ${
-                        isSelected ? 'text-white/85' : 'text-[#5C6E66]'
+                        isSelected ? 'text-[#A8B8B1]' : 'text-[#5C6D66]'
                       }`}
                     >
                       {ag.isEmptyIntake ? (
-                        <span className={isSelected ? 'text-white/90 font-semibold' : 'text-[#8C6D23] font-semibold'}>
+                        <span className={isSelected ? 'text-[#F9D45B] font-semibold' : 'text-[#855D00] font-semibold'}>
                           Kosong • Siap diisi
                         </span>
                       ) : (
@@ -491,18 +501,16 @@ export default function DatabaseSantriClient({
             </div>
           </section>
 
-          {/* 3. Toolbar Pencarian & Daftar Santri Terkelompok Angkatan */}
+          {/* 3. Toolbar Pencarian & Daftar Santri */}
           <section
             id="database-santri-list"
-            className="bg-white rounded-2xl border border-[#DCE5E0] shadow-xs overflow-hidden scroll-mt-24"
+            className="bg-white rounded-[22px] border border-[#DCEBD8] bento-shadow overflow-hidden scroll-mt-24"
           >
-            {/* Baris Pencarian & Filter */}
-            <div className="p-4 sm:p-5 bg-[#FAF6EF]/50 border-b border-[#DCE5E0] space-y-3">
+            <div className="p-4 sm:p-5 border-b border-[#DCEBD8] space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-                {/* Input Pencarian Nama Santri */}
                 <div className="md:col-span-5 relative">
                   <Search
-                    className="w-4 h-4 text-[#5C6E66] absolute left-3.5 top-1/2 -translate-y-1/2"
+                    className="w-4 h-4 text-[#5C6D66] absolute left-4 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -511,17 +519,16 @@ export default function DatabaseSantriClient({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama santri, kota asal, kelas, domisili, atau ID LBM..."
                     aria-label="Cari nama santri"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DCE5E0] bg-white text-sm text-[#26332E] placeholder-[#5C6E66]/65 focus:outline-hidden focus:border-[#1D7A6F] focus:ring-2 focus:ring-[#1D7A6F]/15"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-sm text-[#0F1714] placeholder:text-[#5C6D66]/80 focus:outline-hidden focus:bg-white focus:border-[#157A46] focus:ring-2 focus:ring-[#157A46]/15 transition-colors"
                   />
                 </div>
 
-                {/* Dropdown Angkatan */}
                 <div className="md:col-span-2">
                   <select
                     value={selectedAngkatan}
                     onChange={(e) => setSelectedAngkatan(e.target.value)}
                     aria-label="Pilih Angkatan"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE5E0] bg-white text-xs sm:text-sm font-medium text-[#26332E] focus:outline-hidden focus:border-[#1D7A6F] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Angkatan</option>
                     {angkatanList.map((ag) => (
@@ -532,13 +539,12 @@ export default function DatabaseSantriClient({
                   </select>
                 </div>
 
-                {/* Dropdown Domisili */}
                 <div className="md:col-span-2">
                   <select
                     value={selectedDomisili}
                     onChange={(e) => setSelectedDomisili(e.target.value)}
                     aria-label="Filter Domisili"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE5E0] bg-white text-xs sm:text-sm font-medium text-[#26332E] focus:outline-hidden focus:border-[#1D7A6F] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Domisili</option>
                     {domisiliList.map((d) => (
@@ -549,13 +555,12 @@ export default function DatabaseSantriClient({
                   </select>
                 </div>
 
-                {/* Dropdown Filter Status Keanggotaan / Riwayat */}
                 <div className="md:col-span-2">
                   <select
                     value={selectedBadgeFilter}
                     onChange={(e) => setSelectedBadgeFilter(e.target.value)}
                     aria-label="Filter Status Riwayat"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE5E0] bg-white text-xs sm:text-sm font-medium text-[#26332E] focus:outline-hidden focus:border-[#1D7A6F] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Status</option>
                     <option value="WAKA2">Anggota Tafaqquh / Mubahitsin</option>
@@ -566,14 +571,13 @@ export default function DatabaseSantriClient({
                   </select>
                 </div>
 
-                {/* Tombol Reset */}
                 <div className="md:col-span-1 flex items-center justify-end">
                   {isFiltering && (
                     <button
                       type="button"
                       onClick={handleResetFilters}
                       title="Reset semua filter"
-                      className="w-full md:w-auto px-3 py-2.5 rounded-xl border border-[#DCE5E0] bg-white text-[#5C6E66] hover:text-[#8A2F1B] hover:bg-[#FAF0ED] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
+                      className="w-full md:w-auto px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-[#5C6D66] hover:text-[#C0392B] hover:bg-[#FDECEB] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" aria-hidden="true" />
                       <span className="md:hidden">Reset</span>
@@ -582,76 +586,72 @@ export default function DatabaseSantriClient({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C6E66]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C6D66]">
                 <span>
-                  Menampilkan <strong>{startIndex}–{endIndex}</strong> dari{' '}
-                  <strong>{filteredSantri.length}</strong> santri
+                  Menampilkan <strong className="text-[#0F1714]">{startIndex}–{endIndex}</strong> dari{' '}
+                  <strong className="text-[#0F1714]">{filteredSantri.length}</strong> santri
                   {selectedAngkatan !== 'ALL' && (
                     <>
                       {' '}pada{' '}
-                      <strong className="text-[#1D7A6F]">
+                      <strong className="text-[#157A46]">
                         Angkatan {angkatanList.find((a) => a.id === selectedAngkatan)?.label}
                       </strong>
                     </>
                   )}
                 </span>
-                <span className="text-[#1D7A6F] font-medium">
-                  Klik nama santri untuk membuka riwayat lengkap
+                <span className="text-[#157A46] font-semibold">
+                  Klik nama santri untuk membuka profil &amp; riwayat lengkap
                 </span>
               </div>
             </div>
 
-            {/* Konten Daftar Santri (Terkelompok per Angkatan) */}
             {groupedPageSantri.length === 0 ? (
               <div className="p-12 text-center space-y-2.5 max-w-lg mx-auto">
                 {activeAngkatanObj?.isEmptyIntake && !search.trim() ? (
                   <>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-[#FEF4D6] text-[#855D00]">
                       Angkatan {activeAngkatanObj.label} • {yearMeta.label}
                     </span>
-                    <p className="text-sm font-bold text-[#26332E]">
+                    <p className="text-base font-bold text-[#0F1714]">
                       Data Angkatan {activeAngkatanObj.label} Belum Diisi
                     </p>
-                    <p className="text-xs text-[#5C6E66] leading-relaxed">
+                    <p className="text-xs text-[#5C6D66] leading-relaxed">
                       Sesuai pengaturan kenaikan kelas {yearMeta.label}, angkatan 5 MI dan MIS / SP dikosongkan
                       terlebih dahulu untuk pengisian data santri baru di tahun ajaran mendatang.
                     </p>
                   </>
                 ) : (
-                  <p className="text-sm font-bold text-[#26332E]">
+                  <p className="text-sm font-bold text-[#0F1714]">
                     Tidak ada santri yang cocok dengan pencarian atau filter.
                   </p>
                 )}
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-semibold text-[#1D7A6F] underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0D1110] text-white hover:bg-[#1E2624] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Tampilkan semua angkatan terisi
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#DCE5E0]">
+              <div className="divide-y divide-[#DCEBD8]">
                 {groupedPageSantri.map((group) => {
-                  const jStyle = JENJANG_STYLE[group.jenjang] || JENJANG_STYLE.MA;
+                  const pillCls = JENJANG_PILL[group.jenjang] || JENJANG_PILL.MA;
+                  const avatarCls = AVATAR_TONE[group.jenjang] || AVATAR_TONE.MA;
                   return (
                     <div key={group.angkatanId}>
-                      {/* Header Kelompok Angkatan */}
-                      <div className="px-4 sm:px-5 py-2.5 bg-[#F7F5EF] border-b border-[#DCE5E0]/80 flex items-center justify-between gap-2">
+                      <div className="px-4 sm:px-5 py-2.5 bg-[#F4F8F5] border-b border-[#DCEBD8] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`text-xs font-black px-2.5 py-0.5 rounded-md border ${jStyle.pill}`}
-                          >
+                          <span className={`text-xs font-bold px-3 py-0.5 rounded-full ${pillCls}`}>
                             Angkatan {group.angkatanLabel}
                           </span>
-                          <span className="text-xs text-[#5C6E66]">
+                          <span className="text-xs text-[#5C6D66]">
                             {group.items.length} santri di halaman ini
                           </span>
                         </div>
                       </div>
 
-                      {/* Daftar Baris Santri */}
-                      <div className="divide-y divide-[#DCE5E0]/55">
+                      <div className="divide-y divide-[#DCEBD8]/70">
                         {group.items.map((santri) => {
                           const hasW2 = Boolean(santri.waka2?.terdaftar);
                           const hasLbm = Boolean(santri.lbm?.terdaftar);
@@ -664,73 +664,83 @@ export default function DatabaseSantriClient({
                               key={santri.id}
                               type="button"
                               onClick={() => setActiveSantri(santri)}
-                              className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-[#F7F5EF]/75 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-2.5 cursor-pointer group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1D7A6F]"
+                              className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-[#F4F8F5]/75 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#157A46]"
                             >
-                              {/* Kiri: Nama, Kelas, Domisili */}
-                              <div className="min-w-0 space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-bold text-sm text-[#26332E] group-hover:text-[#1D7A6F] group-hover:underline underline-offset-2 transition-colors">
-                                    {santri.nama}
-                                  </span>
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F7F5EF] text-[#5C6E66] border border-[#DCE5E0]">
-                                    {santri.kelasFull}
-                                  </span>
-                                  {santri.domisili && santri.domisili !== '-' && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C6E66]">
-                                      <Home className="w-3 h-3 text-[#C6A66B]" aria-hidden="true" />
-                                      {santri.domisili}
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span
+                                  aria-hidden="true"
+                                  className={`w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${avatarCls}`}
+                                >
+                                  {getInitials(santri.nama)}
+                                </span>
+
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-bold text-sm text-[#0F1714] group-hover:text-[#157A46] transition-colors">
+                                      {santri.nama}
                                     </span>
-                                  )}
-                                  {santri.biodata?.kabKota && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] text-[#5C6E66]">
-                                      <MapPin className="w-3 h-3 text-[#1D7A6F]/70" aria-hidden="true" />
-                                      {santri.biodata.kabKota}
+                                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F8F5] text-[#5C6D66] border border-[#DCEBD8]">
+                                      {santri.kelasFull}
                                     </span>
-                                  )}
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-[11px] text-[#5C6D66]">
+                                    {santri.domisili && santri.domisili !== '-' && (
+                                      <span className="inline-flex items-center gap-1 font-medium">
+                                        <Home className="w-3 h-3 text-[#378E87]" aria-hidden="true" />
+                                        {santri.domisili}
+                                      </span>
+                                    )}
+                                    {santri.biodata?.kabKota && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <MapPin className="w-3 h-3 text-[#5C6D66]" aria-hidden="true" />
+                                        {santri.biodata.kabKota}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
 
-                              {/* Kanan: Lencana Ringkas Riwayat + Tombol Detail */}
-                              <div className="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0">
+                              <div className="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0 pl-12 md:pl-0">
                                 {hasW2 && firstProg && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#E8F5F3] text-[#155D54] border border-[#C8E3DC]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E3F7EC] text-[#157A46]">
                                     <ClipboardCheck className="w-3 h-3" aria-hidden="true" />
                                     {firstProg.programName.replace('Tarbiyatul ', '')} ({firstProg.overall?.persenHadirText || '—'})
                                   </span>
                                 )}
 
                                 {hasLbm && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EFF5F9] text-[#224A63] border border-[#BFD5E7]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F1FD] text-[#1D5BB8]">
                                     <Layers className="w-3 h-3" aria-hidden="true" />
                                     LBM
                                   </span>
                                 )}
 
                                 {bmCount > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold font-mono px-2.5 py-1 rounded-full bg-[#FEF4D6] text-[#855D00]">
                                     <BookOpen className="w-3 h-3" aria-hidden="true" />
                                     {bmCount} BM
                                   </span>
                                 )}
 
                                 {tkzCount > 0 ? (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FAF0ED] text-[#8A2F1B] border border-[#E8BCB0]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FDECEB] text-[#C0392B]">
                                     <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                                     Takzir {tkzCount} Bln
                                   </span>
                                 ) : santri.waka1?.terdaftar ? (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#F7F5EF] text-[#1D7A6F] border border-[#DCE5E0]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E3F7EC] text-[#157A46]">
                                     <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                                     Tertib
                                   </span>
                                 ) : santri.isPromotedCohort && santri.asalAngkatanLabel ? (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#FAF3E6] text-[#8C6D23] border border-[#E8D5A7]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF4D6] text-[#855D00]">
                                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                                     Naik dari {santri.asalAngkatanLabel}
                                   </span>
                                 ) : null}
 
-                                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#1D7A6F] ml-1">
+                                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#157A46] ml-1">
                                   <span className="hidden sm:inline">Riwayat</span>
                                   <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                 </span>
@@ -745,18 +755,18 @@ export default function DatabaseSantriClient({
               </div>
             )}
 
-            {/* Pagination Footer */}
             {totalPages > 1 && (
-              <div className="px-4 sm:px-5 py-3.5 bg-[#F7F5EF]/60 border-t border-[#DCE5E0] flex items-center justify-between gap-3">
-                <span className="text-xs text-[#5C6E66]">
-                  Halaman <strong>{currentPage}</strong> dari <strong>{totalPages}</strong>
+              <div className="px-4 sm:px-5 py-3.5 bg-[#F4F8F5] border-t border-[#DCEBD8] flex items-center justify-between gap-3">
+                <span className="text-xs text-[#5C6D66]">
+                  Halaman <strong className="text-[#0F1714]">{currentPage}</strong> dari{' '}
+                  <strong className="text-[#0F1714]">{totalPages}</strong>
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={currentPage <= 1}
                     onClick={() => handlePageChange(currentPage - 1)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCE5E0] bg-white text-xs font-semibold text-[#26332E] hover:bg-[#E8F5F3] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[#DCEBD8] bg-white text-xs font-semibold text-[#0F1714] hover:bg-[#E3F7EC] hover:text-[#157A46] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Sebelumnya</span>
@@ -765,7 +775,7 @@ export default function DatabaseSantriClient({
                     type="button"
                     disabled={currentPage >= totalPages}
                     onClick={() => handlePageChange(currentPage + 1)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCE5E0] bg-white text-xs font-semibold text-[#26332E] hover:bg-[#E8F5F3] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[#DCEBD8] bg-white text-xs font-semibold text-[#0F1714] hover:bg-[#E3F7EC] hover:text-[#157A46] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     <span>Berikutnya</span>
                     <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -777,7 +787,6 @@ export default function DatabaseSantriClient({
         </>
       )}
 
-      {/* Modal Profil & Riwayat Lengkap Santri */}
       <SantriProfileModal
         santri={activeSantri}
         yearMeta={yearMeta}

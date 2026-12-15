@@ -59,50 +59,50 @@ export default function KeuanganAccessDenied({ tahunAjaran }) {
 
       {/* Kartu Pengunci Akses Khusus Admin */}
       <div className="max-w-lg mx-auto py-4 sm:py-8">
-        <div className="relative overflow-hidden bg-white rounded-2xl border border-[#DCE5E0] p-7 sm:p-9 shadow-xs text-center space-y-5">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1D7A6F] via-[#C6A66B] to-[#124B44]" />
+        <div className="relative overflow-hidden bg-white rounded-[26px] border border-[#DCEBD8] p-7 sm:p-9 bento-shadow text-center space-y-5">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0D1110] via-[#4FA8A1] to-[#8BE09E]" />
 
-          <div className="w-16 h-16 rounded-2xl bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5] flex items-center justify-center mx-auto shadow-2xs">
+          <div className="w-16 h-16 rounded-[18px] bg-[#0D1110] text-[#F9D45B] flex items-center justify-center mx-auto shadow-sm">
             <Lock className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FEF4D6] text-[#855D00]">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Akses Terbatas • Khusus Admin</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold font-serif text-[#26332E] tracking-tight pt-1">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F1714] tracking-tight pt-1">
               Halaman Keuangan Hanya untuk Admin
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#5C6E66] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5C6D66] leading-relaxed">
               Rekapitulasi anggaran masuk (RAB), realisasi belanja (LPJ), dan rincian saldo kas MMD Darussalamah bersifat internal dan hanya dapat dilihat setelah masuk sebagai Administrator.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F5EF] border border-[#DCE5E0] text-xs text-[#5C6E66]">
-            <CalendarRange className="w-3.5 h-3.5 text-[#1D7A6F] shrink-0" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F8F5] border border-[#DCEBD8] text-xs text-[#5C6D66]">
+            <CalendarRange className="w-3.5 h-3.5 text-[#157A46] shrink-0" />
             <span>
-              Periode aktif: <strong className="text-[#26332E]">{yearMeta.fullLabel}</strong>
+              Periode aktif: <strong className="text-[#0F1714]">{yearMeta.fullLabel}</strong>
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
             <Link
               href={loginHref}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D7A6F] hover:bg-[#155D54] text-white text-sm font-semibold transition-colors shadow-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] text-white text-sm font-semibold transition-colors shadow-xs"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-4 h-4 text-[#8BE09E]" />
               <span>Login sebagai Admin</span>
             </Link>
 
             <Link
               href={homeHref}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F7F5EF] text-[#26332E] border border-[#DCE5E0] text-sm font-semibold transition-colors shadow-2xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#F4F8F5] hover:bg-[#E3F7EC] text-[#0F1714] border border-[#DCEBD8] text-sm font-semibold transition-colors"
             >
-              <ArrowLeft className="w-4 h-4 text-[#5C6E66]" />
-              <span>Kembali ke HOME</span>
+              <ArrowLeft className="w-4 h-4 text-[#5C6D66]" />
+              <span>Kembali ke Beranda</span>
             </Link>
           </div>
         </div>

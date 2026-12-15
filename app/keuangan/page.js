@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import { getKeuanganServerData } from '@/lib/sheets';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/serverAuth';
@@ -21,7 +22,8 @@ async function KeuanganContent({ searchParamsPromise }) {
   const sp = await searchParamsPromise;
   const tahunAjaran = extractAcademicYearFromSearchParams(sp);
 
-  // Guard sisi server: verifikasi HttpOnly cookie bertanda tangan sebelum memuat data keuangan
+  // Guard sisi server: hentikan prerender/prefetch di sini lalu verifikasi HttpOnly cookie bertanda tangan
+  await connection();
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = verifySessionToken(sessionToken);

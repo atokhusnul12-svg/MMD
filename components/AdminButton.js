@@ -41,10 +41,10 @@ export default function AdminButton({
           <button
             type="button"
             onClick={() => setShowDiagnostic(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-white text-[#1D7A6F] hover:bg-[#E8F5F3] border border-[#C8E3DC] transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#157A46] hover:bg-[#E3F7EC] border border-[#DCEBD8] transition-colors bento-shadow cursor-pointer"
             title={`Tes status koneksi Google Sheets & Token (${yearMeta.name})`}
           >
-            <Activity className="w-3.5 h-3.5 text-[#1D7A6F]" />
+            <Activity className="w-3.5 h-3.5 text-[#157A46]" />
             <span className="hidden sm:inline">Tes Koneksi</span>
           </button>
         )}
@@ -55,7 +55,7 @@ export default function AdminButton({
             href={editUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#1D7A6F] text-white hover:bg-[#155D54] border border-[#155D54] transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#157A46] hover:bg-[#F4F8F5] border border-[#DCEBD8] transition-colors bento-shadow cursor-pointer"
             title={`Buka Spreadsheet Google Sheets untuk ${yearMeta.fullLabel}`}
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -68,7 +68,7 @@ export default function AdminButton({
           <button
             type="button"
             onClick={() => setShowDiagnostic(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#FAF3E6] text-[#8C6D23] hover:bg-[#F5E8CB] border border-[#E5C989] transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#FEF4D6] text-[#855D00] hover:bg-[#FCE8B2] border border-[#F4C430]/60 transition-colors bento-shadow cursor-pointer"
             title={
               missingEnvVars.length > 0
                 ? `Spreadsheet ${yearMeta.name} belum diatur (${missingEnvVars.join(', ')})`

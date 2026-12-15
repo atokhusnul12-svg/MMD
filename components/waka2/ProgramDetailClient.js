@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Users,
@@ -193,27 +194,27 @@ export default function ProgramDetailClient({
       {/* Tampilan Web Interaktif (Disembunyikan saat cetak) */}
       <div className="space-y-6 print-screen-only">
         {/* Header Halaman Detail Program */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
           <div>
-            <div className="flex items-center gap-2 text-xs text-[#5C6E66] mb-1">
-              <Link href={withYear('/')} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
+            <div className="flex items-center gap-1.5 text-xs text-[#5C6D66] mb-1">
+              <Link href={withYear('/')} className="hover:text-[#0F1714] hover:underline flex items-center gap-1 transition-colors">
+                <ArrowLeft className="w-3.5 h-3.5 text-[#378E87]" /> Beranda
               </Link>
               <span>/</span>
-              <Link href={withYear('/waka-ii')} className="hover:text-[#1D7A6F] transition-colors">
-                WAKA II MMD
+              <Link href={withYear('/waka-ii')} className="hover:text-[#0F1714] hover:underline transition-colors">
+                WAKA II
               </Link>
               <span>/</span>
-              <span className="text-[#1D7A6F] font-bold">{program.name}</span>
+              <span className="text-[#0F1714] font-semibold">{program.name}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#26332E] tracking-tight font-serif flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
               <span>{program.name}</span>
-              <span className="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5] hidden sm:inline-flex">
-                {program.tingkat}
+              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
+                {program.tingkat} • {yearMeta.shortLabel}
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#5C6E66] mt-1 max-w-2xl">
+            <p className="text-xs sm:text-[13px] text-[#5C6D66] mt-1 max-w-2xl">
               {program.description} ({yearMeta.fullLabel})
             </p>
           </div>
@@ -232,9 +233,9 @@ export default function ProgramDetailClient({
                       targetMember: null,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#8C6D23] hover:bg-[#705619] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0D1110] hover:bg-[#1E2624] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors bento-shadow cursor-pointer"
                 >
-                  <ClipboardCheck className="w-4 h-4" />
+                  <ClipboardCheck className="w-4 h-4 text-[#8BE09E]" />
                   <span>Input Presensi</span>
                 </button>
                 <button
@@ -246,7 +247,7 @@ export default function ProgramDetailClient({
                       targetMember: null,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D7A6F] hover:bg-[#155D54] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full finova-capsule-bg hover:opacity-95 text-white text-xs sm:text-sm font-bold transition-opacity bento-shadow cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Tambah Santri</span>
@@ -259,9 +260,9 @@ export default function ProgramDetailClient({
                 type="button"
                 disabled={isAbsensiEmpty}
                 onClick={() => setIsPrintModalOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] hover:bg-[#F7F5EF] hover:text-[#1D7A6F] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] hover:text-[#157A46] text-xs sm:text-sm font-semibold transition-colors bento-shadow cursor-pointer disabled:opacity-50"
               >
-                <Printer className="w-4 h-4 text-[#1D7A6F]" />
+                <Printer className="w-4 h-4 text-[#157A46]" />
                 <span>Cetak Presensi</span>
               </button>
             )}
@@ -270,10 +271,10 @@ export default function ProgramDetailClient({
               type="button"
               onClick={handleRefresh}
               disabled={spinning}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] text-xs sm:text-sm font-semibold transition-colors bento-shadow cursor-pointer disabled:opacity-50"
               title="Muat ulang data terkini dari server"
             >
-              <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${spinning ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#157A46] ${spinning ? 'animate-spin' : ''}`} />
               <span>{spinning ? 'Menyinkronkan...' : 'Perbarui'}</span>
             </button>
 
@@ -290,21 +291,30 @@ export default function ProgramDetailClient({
           </div>
         </div>
 
-        {/* Navigasi 2 Tab Utama: Absensi Anggota vs Jurnal Pembahasan */}
-        <div className="border-b border-[#DCE5E0] no-print">
-          <div className="flex items-center gap-2">
+        {/* Baris Switcher Program Cepat + 2 Tab Utama dengan Pil Meluncur */}
+        <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div className="inline-flex items-center gap-1 bg-white border border-[#DCEBD8] p-1 rounded-full bento-shadow">
             <button
               type="button"
               onClick={() => handleTabChange('absensi')}
-              className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
-                activeTab === 'absensi'
-                  ? 'border-[#1D7A6F] text-[#1D7A6F] bg-[#F7F5EF]/50 rounded-t-lg'
-                  : 'border-transparent text-[#5C6E66] hover:text-[#26332E] hover:border-[#DCE5E0]'
+              className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                activeTab === 'absensi' ? 'text-white' : 'text-[#5C6D66] hover:text-[#0F1714]'
               }`}
             >
-              <Users className="w-4 h-4" />
-              <span>Absensi Anggota</span>
-              <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-[#1D7A6F]/10 text-[#1D7A6F]">
+              {activeTab === 'absensi' && (
+                <motion.span
+                  layoutId="waka2-detail-tab-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-[#0D1110] shadow-xs"
+                />
+              )}
+              <Users className="relative z-10 w-4 h-4" />
+              <span className="relative z-10">Absensi Anggota</span>
+              <span
+                className={`relative z-10 text-[11px] font-mono px-2 py-0.5 rounded-full ${
+                  activeTab === 'absensi' ? 'bg-white/15 text-[#8BE09E]' : 'bg-[#F4F8F5] text-[#0F1714]'
+                }`}
+              >
                 {data?.summary?.totalSantri ?? 0}
               </span>
             </button>
@@ -312,18 +322,50 @@ export default function ProgramDetailClient({
             <button
               type="button"
               onClick={() => handleTabChange('jurnal')}
-              className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
-                activeTab === 'jurnal'
-                  ? 'border-[#8C6D23] text-[#8C6D23] bg-[#FAF3E6]/40 rounded-t-lg'
-                  : 'border-transparent text-[#5C6E66] hover:text-[#26332E] hover:border-[#DCE5E0]'
+              className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                activeTab === 'jurnal' ? 'text-white' : 'text-[#5C6D66] hover:text-[#0F1714]'
               }`}
             >
-              <FileText className="w-4 h-4 text-[#8C6D23]" />
-              <span>Jurnal Pembahasan</span>
-              <span className="text-[11px] font-sans px-1.5 py-0.2 rounded-full bg-[#8C6D23]/10 text-[#8C6D23]">
-                Google Docs
+              {activeTab === 'jurnal' && (
+                <motion.span
+                  layoutId="waka2-detail-tab-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-[#0D1110] shadow-xs"
+                />
+              )}
+              <FileText className="relative z-10 w-4 h-4" />
+              <span className="relative z-10">Jurnal Pembahasan</span>
+              <span
+                className={`relative z-10 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  activeTab === 'jurnal' ? 'bg-white/15 text-[#F9D45B]' : 'bg-[#FEF4D6] text-[#855D00]'
+                }`}
+              >
+                Docs
               </span>
             </button>
+          </div>
+
+          <div className="inline-flex flex-wrap items-center gap-1 bg-white border border-[#DCEBD8] p-1 rounded-full bento-shadow">
+            {[
+              { slug: 'aliyah', label: 'Aliyah' },
+              { slug: 'tsanawiyah', label: 'Tsanawiyah' },
+              { slug: 'mubahitsin', label: 'Mubahitsin' },
+            ].map((p) => {
+              const current = program.slug === p.slug || program.id === p.slug;
+              return (
+                <Link
+                  key={p.slug}
+                  href={withYear(`/waka-ii/${p.slug}?tab=${activeTab}`)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                    current
+                      ? 'finova-capsule-bg text-white shadow-2xs'
+                      : 'text-[#5C6D66] hover:text-[#0F1714] hover:bg-[#F4F8F5]'
+                  }`}
+                >
+                  {p.label}
+                </Link>
+              );
+            })}
           </div>
         </div>
 

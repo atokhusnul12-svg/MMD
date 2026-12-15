@@ -26,67 +26,60 @@ export default function Waka1SummaryCards({
   const cards = [
     {
       id: 'ALL',
-      title: 'Total Siswa MIDA',
+      title: 'Total Santri Terdata',
       numValue: totalSiswa,
-      subtextNode: 'Gabungan MI, MTs, & MA',
+      badge: 'Aktif MMD',
+      badgeCls: 'bg-[#F4F8F5] text-[#5C6D66]',
       icon: Users,
-      bgActive: 'border-[#1D7A6F] ring-2 ring-[#1D7A6F]/20',
-      bgNormal: 'bg-white border-[#DCE5E0]',
-      iconWrap: 'bg-[#F7F5EF] text-[#1D7A6F] border-[#DCE5E0]',
-      valColor: 'text-[#26332E]',
-      labelColor: 'text-[#5C6E66]',
+      bgActive: 'border-[#0D1110] ring-2 ring-[#0D1110]/15',
+      bgNormal: 'bg-white border-[#DCEBD8]',
+      iconWrap: 'bg-[#8BE09E] text-[#145A32]',
     },
     {
       id: 'BEBAS',
-      title: 'Bebas Takziran',
+      title: 'Bebas Takziran (Tertib)',
       numValue: totalBebasTakziran,
-      subtextNode: (
-        <>
-          <CountUp
-            target={persenNum}
-            decimals={persenDecimals}
-            suffix="%"
-            duration={1000}
-            threshold={0.6}
-          />{' '}
-          berstatus tertib
-        </>
+      badge: (
+        <CountUp
+          target={persenNum}
+          decimals={persenDecimals}
+          suffix="%"
+          duration={900}
+          threshold={0.5}
+        />
       ),
+      badgeCls: 'bg-[#E3F7EC] text-[#157A46]',
       icon: CheckCircle2,
-      bgActive: 'border-[#1D7A6F] ring-2 ring-[#1D7A6F]/20',
-      bgNormal: 'bg-[#E8F5F3] border-[#C8E3DC]',
-      iconWrap: 'bg-white text-[#1D7A6F] border-[#C8E3DC]',
-      valColor: 'text-[#1D7A6F]',
-      labelColor: 'text-[#1D7A6F]',
+      bgActive: 'border-[#157A46] ring-2 ring-[#157A46]/20',
+      bgNormal: 'bg-white border-[#DCEBD8]',
+      iconWrap: 'bg-[#8BE09E] text-[#145A32]',
     },
     {
       id: 'TAKZIR',
-      title: 'Kena Takziran',
+      title: 'Pernah Kena Takziran',
       numValue: totalKenaTakziran,
-      subtextNode: 'Pernah takzir (1 bulan+)',
+      badge: '1 Bulan+',
+      badgeCls: 'bg-[#FDECEB] text-[#C0392B]',
       icon: AlertTriangle,
-      bgActive: 'border-[#8C6D23] ring-2 ring-[#8C6D23]/20',
-      bgNormal: 'bg-[#FAF3E6] border-[#ECD8A5]',
-      iconWrap: 'bg-white text-[#8C6D23] border-[#ECD8A5]',
-      valColor: 'text-[#8C6D23]',
-      labelColor: 'text-[#8C6D23]',
+      bgActive: 'border-[#C0392B] ring-2 ring-[#C0392B]/20',
+      bgNormal: 'bg-white border-[#DCEBD8]',
+      iconWrap: 'bg-[#FDECEB] text-[#C0392B]',
     },
     {
       id: 'KHUSUS',
-      title: 'Perhatian Khusus',
+      title: 'Perhatian Khusus (≥3 Bln)',
       numValue: totalPerhatianKhusus,
-      subtextNode: 'Takziran 3 bulan atau lebih',
+      badge: 'Pembinaan',
+      badgeCls: 'bg-[#FEF4D6] text-[#855D00]',
       icon: ShieldAlert,
-      bgActive: 'border-[#8A2F1B] ring-2 ring-[#8A2F1B]/20',
-      bgNormal: 'bg-[#FAF0ED] border-[#E8BCB0]',
-      iconWrap: 'bg-white text-[#8A2F1B] border-[#E8BCB0]',
-      valColor: 'text-[#8A2F1B]',
-      labelColor: 'text-[#8A2F1B]',
+      bgActive: 'border-[#855D00] ring-2 ring-[#F4C430]/35',
+      bgNormal: 'bg-white border-[#DCEBD8]',
+      iconWrap: 'bg-[#F9D45B] text-[#5C4300]',
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 no-print">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
       {cards.map((c, idx) => {
         const IconComponent = c.icon;
         const isActive = statusFilter === c.id;
@@ -96,19 +89,19 @@ export default function Waka1SummaryCards({
             key={c.id}
             role="button"
             tabIndex={0}
-            initial={shouldReduceMotion ? false : { opacity: 0.4, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0.78, y: 10 }}
             animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{
-              duration: 0.38,
-              delay: idx * 0.05,
-              ease: 'easeOut',
+              duration: 0.28,
+              delay: idx * 0.04,
+              ease: [0.2, 0, 0, 1],
             }}
             whileHover={
               shouldReduceMotion
                 ? undefined
-                : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }
+                : { y: -3, transition: { duration: 0.2, ease: 'easeOut' } }
             }
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
             onClick={() => onSelectStatusFilter && onSelectStatusFilter(c.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -116,31 +109,34 @@ export default function Waka1SummaryCards({
                 if (onSelectStatusFilter) onSelectStatusFilter(c.id);
               }
             }}
-            className={`p-4 sm:p-5 rounded-2xl border transition-all duration-250 cursor-pointer shadow-xs hover:shadow-md group select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+            className={`p-[22px] rounded-[22px] border transition-all duration-200 cursor-pointer bento-shadow hover:border-[#4FA8A1]/50 group select-none flex flex-col justify-between gap-3 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
               c.bgNormal
             } ${isActive ? c.bgActive : ''}`}
             title={`Filter status: ${c.title}`}
             aria-label={`${c.title}: ${c.numValue}`}
           >
-            <div className="flex items-center justify-between">
-              <span className={`text-[11px] font-bold uppercase tracking-wider ${c.labelColor}`}>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[#5C6D66] leading-snug">
                 {c.title}
               </span>
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform duration-250 ${c.iconWrap}`}
+                className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200 ${c.iconWrap}`}
               >
-                <IconComponent className="w-4 h-4" />
+                <IconComponent className="w-[18px] h-[18px]" />
               </div>
             </div>
-            <div className={`text-2xl sm:text-3xl font-black mt-2 font-serif ${c.valColor}`}>
-              <CountUp
-                target={c.numValue}
-                duration={1000}
-                threshold={0.6}
-                formatThousand={false}
-              />
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[32px] sm:text-[34px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+                <CountUp
+                  target={c.numValue}
+                  duration={800}
+                  threshold={0.5}
+                />
+              </div>
+              <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${c.badgeCls}`}>
+                {c.badge}
+              </span>
             </div>
-            <div className="text-xs text-[#5C6E66] mt-0.5">{c.subtextNode}</div>
           </motion.div>
         );
       })}

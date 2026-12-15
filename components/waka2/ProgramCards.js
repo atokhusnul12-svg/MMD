@@ -40,33 +40,33 @@ export default function ProgramCards({
         const rawPersen = stats?.persenKehadiranKeseluruhan || stats?.rataRataHadir || '0%';
         const persenNum = parseFloat(String(rawPersen).replace('%', '')) || 0;
         const persenDecimals = String(rawPersen).includes('.') ? 1 : 0;
+        const pastelIconClasses = [
+          'bg-[#8BE09E] text-[#145A32]',
+          'bg-[#7FD1D4] text-[#13565C]',
+          'bg-[#B88CFA] text-[#3F2078]',
+        ][idx % 3];
 
         return (
           <motion.div
             key={prog.id}
-            initial={shouldReduceMotion ? false : { opacity: 0.4, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0.78, y: 10 }}
             animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={
               shouldReduceMotion
                 ? { duration: 0 }
-                : { duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 0.3, delay: idx * 0.05, ease: [0.2, 0, 0, 1] }
             }
-            whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
-            className="group relative bg-white rounded-2xl border border-[#DCE5E0] hover:border-[#1D7A6F]/40 shadow-xs hover:shadow-lg transition-shadow duration-300 flex flex-col justify-between overflow-hidden"
+            whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
+            className="group relative bg-white rounded-[22px] border border-[#DCEBD8] hover:border-[#4FA8A1]/60 bento-shadow hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden"
           >
-            {/* Aksen visual atas kartu */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#1D7A6F] via-[#C6A66B] to-[#1D7A6F]" />
-
             <div className="p-5 sm:p-6 space-y-4 flex-1">
               {/* Header Kartu: Icon & Badge */}
               <div className="flex items-start justify-between gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#F7F5EF] text-[#1D7A6F] flex items-center justify-center shrink-0 border border-[#DCE5E0] group-hover:scale-108 group-hover:border-[#1D7A6F]/40 transition-transform duration-200">
+                <div className={`w-12 h-12 rounded-[14px] ${pastelIconClasses} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200`}>
                   <IconComponent className="w-6 h-6" />
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border ${prog.badgeColor.bg} ${prog.badgeColor.text} ${prog.badgeColor.border}`}
-                >
-                  <Sparkles className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-[#F4F8F5] text-[#0F1714] border border-[#DCEBD8]">
+                  <Sparkles className="w-3 h-3 text-[#378E87]" />
                   {prog.shortName}
                 </span>
               </div>
@@ -77,42 +77,42 @@ export default function ProgramCards({
                   href={withYear(`/waka-ii/${prog.slug}`)}
                   className="group/title inline-block focus:outline-hidden"
                 >
-                  <h3 className="text-xl font-black text-[#26332E] font-serif group-hover/title:text-[#1D7A6F] transition-colors">
+                  <h3 className="text-xl font-extrabold text-[#0F1714] group-hover/title:text-[#157A46] transition-colors">
                     {prog.name}
                   </h3>
                 </Link>
-                <p className="text-xs font-semibold text-[#8C6D23] mt-0.5">{prog.tingkat}</p>
-                <p className="text-xs text-[#5C6E66] mt-2 leading-relaxed line-clamp-3">
+                <p className="text-xs font-semibold text-[#157A46] mt-0.5">{prog.tingkat}</p>
+                <p className="text-xs text-[#5C6D66] mt-2 leading-relaxed line-clamp-3">
                   {prog.description}
                 </p>
               </div>
 
               {/* Ringkasan Cepat */}
-              <div className="pt-3 border-t border-[#DCE5E0]/70 grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-lg bg-[#F7F5EF]/60 border border-[#DCE5E0]/50">
-                  <span className="text-[10px] text-[#5C6E66] block font-medium">Total Anggota</span>
-                  <span className="font-bold text-[#26332E] text-sm">
+              <div className="pt-3 border-t border-[#DCEBD8] grid grid-cols-2 gap-2.5 text-xs">
+                <div className="p-3 rounded-[14px] bg-[#F4F8F5]">
+                  <span className="text-[10.5px] text-[#5C6D66] block font-medium">Total Anggota</span>
+                  <span className="font-extrabold text-[#0F1714] text-sm tabular-nums">
                     {!isEmpty ? (
                       <>
-                        <CountUp target={stats.totalSantri} duration={1000} formatThousand={false} /> Santri
+                        <CountUp target={stats.totalSantri} duration={800} formatThousand={false} /> Santri
                       </>
                     ) : (
-                      <span className="text-[#8C6D23] font-semibold">0 Santri</span>
+                      <span className="text-[#855D00] font-semibold">0 Santri</span>
                     )}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#F7F5EF]/60 border border-[#DCE5E0]/50">
-                  <span className="text-[10px] text-[#5C6E66] block font-medium">Kehadiran Rata2</span>
-                  <span className="font-bold text-[#1D7A6F] text-sm">
+                <div className="p-3 rounded-[14px] bg-[#F4F8F5]">
+                  <span className="text-[10.5px] text-[#5C6D66] block font-medium">Kehadiran Rata2</span>
+                  <span className="font-extrabold text-[#157A46] text-sm tabular-nums">
                     {!isEmpty ? (
                       <CountUp
                         target={persenNum}
                         decimals={persenDecimals}
                         suffix="%"
-                        duration={1000}
+                        duration={800}
                       />
                     ) : (
-                      <span className="text-[#5C6E66] font-semibold text-xs">Belum ada data</span>
+                      <span className="text-[#5C6D66] font-semibold text-xs">Belum ada data</span>
                     )}
                   </span>
                 </div>
@@ -120,31 +120,31 @@ export default function ProgramCards({
             </div>
 
             {/* Menu Aksi Bawah: Absensi & Jurnal */}
-            <div className="px-5 py-4 bg-[#F7F5EF]/50 border-t border-[#DCE5E0] space-y-2">
+            <div className="px-5 py-4 bg-[#F4F8F5]/75 border-t border-[#DCEBD8] space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href={withYear(`/waka-ii/${prog.slug}?tab=absensi`)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#DCE5E0] hover:border-[#1D7A6F] text-[#26332E] hover:text-[#1D7A6F] text-xs font-semibold transition-all shadow-2xs hover:shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white border border-[#DCEBD8] hover:border-[#157A46] text-[#0F1714] hover:text-[#157A46] text-xs font-semibold transition-all"
                 >
-                  <Users className="w-3.5 h-3.5 text-[#1D7A6F]" />
+                  <Users className="w-3.5 h-3.5 text-[#157A46]" />
                   <span>Absensi</span>
                 </Link>
 
                 <Link
                   href={withYear(`/waka-ii/${prog.slug}?tab=jurnal`)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#DCE5E0] hover:border-[#8C6D23] text-[#26332E] hover:text-[#8C6D23] text-xs font-semibold transition-all shadow-2xs hover:shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white border border-[#DCEBD8] hover:border-[#855D00] text-[#0F1714] hover:text-[#855D00] text-xs font-semibold transition-all"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#8C6D23]" />
+                  <FileText className="w-3.5 h-3.5 text-[#855D00]" />
                   <span>Jurnal</span>
                 </Link>
               </div>
 
               <Link
                 href={withYear(`/waka-ii/${prog.slug}`)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1D7A6F] text-white hover:bg-[#165E55] text-xs font-bold transition-all shadow-2xs hover:shadow-xs"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0D1110] text-white hover:bg-[#1E2624] text-xs font-bold transition-all"
               >
                 <span>Buka Detail Program</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#8BE09E]" />
               </Link>
             </div>
           </motion.div>

@@ -1,7 +1,7 @@
 import './globals.css';
-import { Lora, Inter } from 'next/font/google';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import { Plus_Jakarta_Sans, Source_Code_Pro, Lora } from 'next/font/google';
+import FinovaShell from '@/components/FinovaShell';
+import { ShellStatsProvider } from '@/components/ShellStatsContext';
 import ScrollToTop from '@/components/ScrollToTop';
 import AutoScrollManager from '@/components/AutoScrollManager';
 import { AuthProvider } from '@/lib/auth';
@@ -10,17 +10,24 @@ import MotionProvider from '@/components/motion/MotionProvider';
 import SmoothScrollProvider from '@/components/motion/SmoothScrollProvider';
 import ScrollProgressBar from '@/components/motion/ScrollProgressBar';
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const sourceCodePro = Source_Code_Pro({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 const lora = Lora({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-serif',
-  display: 'swap',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
   display: 'swap',
 });
 
@@ -42,22 +49,23 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`h-full ${lora.variable} ${inter.variable}`}>
-      <body className="min-h-full flex flex-col bg-[#F7F5EF] text-[#26332E] font-sans antialiased">
+    <html
+      lang="id"
+      className={`h-full ${plusJakartaSans.variable} ${sourceCodePro.variable} ${lora.variable}`}
+    >
+      <body className="min-h-full bg-[#0B0E0D] text-[#0F1714] font-sans antialiased">
         <AuthProvider>
           <AcademicYearProvider>
-            <MotionProvider>
-              <SmoothScrollProvider>
-                <ScrollProgressBar />
-                <AutoScrollManager />
-                <Navbar />
-                <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 lg:py-6">
-                  {children}
-                </main>
-                <Footer />
-                <ScrollToTop />
-              </SmoothScrollProvider>
-            </MotionProvider>
+            <ShellStatsProvider>
+              <MotionProvider>
+                <SmoothScrollProvider>
+                  <ScrollProgressBar />
+                  <AutoScrollManager />
+                  <FinovaShell>{children}</FinovaShell>
+                  <ScrollToTop />
+                </SmoothScrollProvider>
+              </MotionProvider>
+            </ShellStatsProvider>
           </AcademicYearProvider>
         </AuthProvider>
       </body>

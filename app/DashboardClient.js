@@ -361,25 +361,25 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
       {/* ============================================================== */}
       {/* 1. BANNER SAMBUTAN, STATUS LIVE REAL-TIME & SINKRONISASI         */}
       {/* ============================================================== */}
-      <div className="bg-white rounded-xl p-5 sm:p-7 border border-[#DCE5E0] shadow-xs no-print">
+      <div className="bg-white rounded-[22px] p-5 sm:p-7 border border-[#DCEBD8] bento-shadow no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="text-xs text-[#5C6E66] mb-1 font-medium">
+            <div className="text-xs text-[#5C6D66] mb-1 font-medium">
               Madrasah Islamiyah Darussalamah, PP. Darussalam Sumbersari
             </div>
             <h1
               dir="rtl"
               lang="ar"
-              className="text-3xl sm:text-4xl lg:text-5xl font-normal text-[#1D7A6F] tracking-normal font-diwani leading-tight sm:leading-snug py-1 w-fit"
+              className="text-3xl sm:text-4xl lg:text-5xl font-normal text-[#0F1714] tracking-normal font-diwani leading-tight sm:leading-snug py-1 w-fit"
             >
               لجنة بحث المسائل
             </h1>
-            <p className="text-xs sm:text-sm text-[#5C6E66] mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#5C6D66] mt-1.5 leading-relaxed">
               Pusat pembinaan {anggotaData?.total ?? initialData?.anggotaTotal ?? '…'} santri Lajnah Bahtsul Masail (LBM), koordinasi {bahsuData?.totalAgenda ?? initialData?.bahsuTotal ?? 0} forum delegasi Bahtsul Masail se-Jawa Madura pada {yearMeta.fullLabel}, serta administrasi kepengurusan WAKA III.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
             {/* Tombol Cetak / Simpan Word & PDF */}
             <PrintExportMenu
               label="Cetak / Simpan"
@@ -391,10 +391,10 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
             <button
               onClick={() => loadData(true)}
               disabled={loading || isRefreshing}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#DCE5E0] bg-white text-[#1D7A6F] hover:bg-[#F7F5EF] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 shadow-2xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[#DCEBD8] bg-white text-[#0F1714] hover:bg-[#F4F8F5] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 bento-shadow cursor-pointer"
               title="Perbarui data langsung dari Google Sheets sekarang"
             >
-              <RefreshCw className={`w-4 h-4 text-[#1D7A6F] ${loading || isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#157A46] ${loading || isRefreshing ? 'animate-spin' : ''}`} />
               <span>{loading || isRefreshing ? 'Menyinkronkan...' : 'Sinkronkan Data'}</span>
             </button>
             <AdminButton

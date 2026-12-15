@@ -51,32 +51,32 @@ async function Waka2Content({ searchParamsPromise }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Header Halaman Dashboard WAKA II MMD */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1D7A6F] to-[#124B44] text-white p-6 sm:p-8 lg:p-10 shadow-md">
+      {/* Header Halaman Dashboard WAKA II MMD (Finova Obsidian Focal Hero) */}
+      <div className="relative overflow-hidden rounded-[24px] obsidian-card-surface text-white p-6 sm:p-8 lg:p-9 bento-shadow">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-3xl space-y-3">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white border border-white/20">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#171C1B] text-[11px] font-bold text-[#8BE09E] border border-[#252D2B]">
               {yearMeta.fullLabel}
             </span>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif tracking-tight leading-tight">
-              WAKA II MMD
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+              WAKA II — Program Akademik
             </h1>
 
-            <p className="text-xs sm:text-sm text-white/90 leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#A8B8B1] leading-relaxed max-w-2xl">
               Sistem pemantauan presensi santri dan jurnal kajian fiqih Madrasah Islamiyah Darussalamah untuk {yearMeta.fullLabel}.
               Kelola dan pantau aktivitas 3 program akademik terpadu yang tersinkron langsung dengan Google Sheets dan Google Docs.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-white/80">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#A8B8B1]">
               <span className="flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[#C6A66B]" /> 3 Program Utama
+                <Layers className="w-4 h-4 text-[#8BE09E]" /> 3 Program Utama
               </span>
               <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#C6A66B]" /> Absensi Presensi Digital
+                <Users className="w-4 h-4 text-[#7FD1D4]" /> Absensi Presensi Digital
               </span>
               <span className="flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-[#C6A66B]" /> Jurnal Kajian Terpisah per Periode
+                <FileText className="w-4 h-4 text-[#F9D45B]" /> Jurnal Kajian Terpisah per Periode
               </span>
             </div>
           </div>
@@ -91,12 +91,6 @@ async function Waka2Content({ searchParamsPromise }) {
             />
           </div>
         </div>
-
-        {/* Pola dekorasi background dengan parallax GSAP ScrollTrigger lembut */}
-        <div
-          data-gsap="parallax"
-          className="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-white/5 blur-2xl pointer-events-none"
-        />
       </div>
 
       {/* Grid 3 Kartu Program */}
