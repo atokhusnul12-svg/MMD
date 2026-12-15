@@ -31,6 +31,10 @@ const lora = Lora({
   display: 'swap',
 });
 
+export const viewport = {
+  themeColor: '#0B0E0D',
+};
+
 export const metadata = {
   title: 'MMD • Majlis Musyawaroh Darussalam, Madrasah Islamiyah Darussalamah',
   description:

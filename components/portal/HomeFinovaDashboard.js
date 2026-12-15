@@ -280,11 +280,14 @@ export default function HomeFinovaDashboard({ tahunAjaran, data }) {
         },
   ];
 
-  // Posisi horizontal tooltip grafik agar tidak keluar sisi kanan/kiri
-  const tooltipLeftPct =
-    chartGeometry && monthlyComparison.length > 0
-      ? Math.max(12, Math.min(72, (chartGeometry.xCoords[safeMonthIdx] / 560) * 100 - 16))
-      : 50;
+  // Perataan adaptif tooltip grafik (kiri/tengah/kanan) agar tidak pernah terpotong tepi kartu
+  const tooltipJustifyClass = (() => {
+    if (!chartGeometry || monthlyComparison.length === 0) return 'justify-center';
+    const ratio = chartGeometry.xCoords[safeMonthIdx] / 568;
+    if (ratio <= 0.34) return 'justify-start';
+    if (ratio >= 0.62) return 'justify-end';
+    return 'justify-center';
+  })();
 
   return (
     <div className="bento-grid-desktop items-stretch">
@@ -492,30 +495,31 @@ export default function HomeFinovaDashboard({ tahunAjaran, data }) {
               </div>
 
               <div className="relative">
-                {/* Floating Interactive Tooltip Popover */}
-                <AnimatePresence mode="wait">
-                  {selectedMonth && (
-                    <motion.div
-                      key={selectedMonth.key}
-                      initial={shouldReduceMotion ? false : { opacity: 0.7, y: 2 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0.5, y: 1 }}
-                      transition={{ duration: 0.12 }}
-                      style={{ left: `${tooltipLeftPct}%` }}
-                      className="hidden sm:inline-flex items-center gap-2 bg-white border border-[#D8E5DC] rounded-[12px] px-3 py-1.5 tooltip-shadow absolute -top-1 z-10 pointer-events-none whitespace-nowrap text-[11px] font-semibold"
-                    >
-                      <span className="text-[#0F1714] font-bold">{selectedMonth.label}</span>
-                      <span className="text-[#5C6D66]">•</span>
-                      <span className="text-[#157A46] tabular-nums">
-                        Tertib {formatIdPercent(selectedMonth.tertibPct)}
-                      </span>
-                      <span className="text-[#5C6D66]">•</span>
-                      <span className="text-[#7A5600] tabular-nums">
-                        Hadir {formatIdPercent(selectedMonth.hadirPct)}
-                      </span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* Interactive Tooltip Strip (adaptif kiri/tengah/kanan agar tidak terpotong atau menutupi titik 100%) */}
+                <div className={`hidden sm:flex items-center ${tooltipJustifyClass} h-8 mb-0.5 pointer-events-none w-full min-w-0`}>
+                  <AnimatePresence mode="wait">
+                    {selectedMonth && (
+                      <motion.div
+                        key={selectedMonth.key}
+                        initial={shouldReduceMotion ? false : { opacity: 0.7, y: 2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0.5, y: 1 }}
+                        transition={{ duration: 0.12 }}
+                        className="inline-flex items-center gap-1.5 xl:gap-2 bg-white border border-[#D8E5DC] rounded-[10px] px-2.5 xl:px-3 py-1 tooltip-shadow max-w-full whitespace-nowrap text-[10.5px] xl:text-[11px] font-semibold"
+                      >
+                        <span className="text-[#0F1714] font-bold truncate">{selectedMonth.label}</span>
+                        <span className="text-[#5C6D66] shrink-0">•</span>
+                        <span className="text-[#157A46] tabular-nums shrink-0">
+                          Tertib {formatIdPercent(selectedMonth.tertibPct)}
+                        </span>
+                        <span className="text-[#5C6D66] shrink-0">•</span>
+                        <span className="text-[#7A5600] tabular-nums shrink-0">
+                          Hadir {formatIdPercent(selectedMonth.hadirPct)}
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
 
                 <svg
                   className="w-full max-w-full h-40 sm:h-52 block"

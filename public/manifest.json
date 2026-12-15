@@ -1,11 +1,11 @@
 {
-  "name": "WAKA III MMD - Darussalamah",
-  "short_name": "WAKA III",
-  "description": "Sistem Informasi LBM, Kalender Kerja & Keuangan Pondok Pesantren Darussalam Sumbersari",
+  "name": "MMD Darussalamah",
+  "short_name": "MMD",
+  "description": "Portal Akademik & Administrasi Majlis Musyawaroh Darussalam, Madrasah Islamiyah Darussalamah Sumbersari Kediri",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F5EF",
-  "theme_color": "#1D7A6F",
+  "background_color": "#EEF6F0",
+  "theme_color": "#0B0E0D",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -102,7 +102,7 @@ export default function AcademicYearSelector({
         aria-expanded={open}
         aria-label={`Pilih Tahun Ajaran, saat ini ${academicYear.name}`}
         title={`Periode aktif: ${academicYear.fullLabel}. Klik untuk berpindah Tahun Ajaran.`}
-        className={`inline-flex items-center gap-1.5 h-11 lg:h-10 px-3 2xl:px-3.5 rounded-full text-[11.5px] sm:text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
+        className={`inline-flex items-center gap-1.5 h-11 lg:h-10 px-2.5 2xl:px-3.5 rounded-full text-[11px] 2xl:text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
           isUpcoming
             ? 'bg-[#FEF4D6] text-[#7A5600] border-[#C6A66B] hover:bg-[#FCE8B2]'
             : variant === 'inline'

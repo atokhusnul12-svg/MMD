@@ -199,9 +199,9 @@ export default function FinovaShell({ children }) {
           {/* ============================================================== */}
           {/* TOP BAR ROW: LOGO | CONCAVE NOTCH TEAL CAPSULE | ACTIONS       */}
           {/* ============================================================== */}
-          <header className="relative flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center gap-1.5 sm:gap-3 lg:gap-4 w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-6 xl:px-7 2xl:px-10 pt-3 pb-1 no-print">
+          <header className="relative flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center gap-1.5 sm:gap-3 lg:gap-2.5 xl:gap-3 2xl:gap-4 w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-4 xl:px-5 2xl:px-10 pt-3 pb-1 no-print">
             {/* Top-Left Shoulder: Brand Emblem + Dropdown Tahun Ajaran (Desktop) */}
-            <div className="flex items-center gap-2.5 xl:gap-3 shrink-0 lg:justify-self-start min-w-0">
+            <div className="relative z-10 flex items-center gap-2 xl:gap-2.5 shrink-0 lg:justify-self-start min-w-0">
               <Link
                 href={withYear('/')}
                 className="flex items-center gap-2.5 shrink-0 group rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EEF6F0]"
@@ -233,7 +233,7 @@ export default function FinovaShell({ children }) {
 
             {/* Top-Center Concave Notch: Floating Teal Navigation Capsule (Desktop >= lg) */}
             <div className="hidden lg:flex justify-center justify-self-center self-start -mt-3">
-              <div className="relative bg-[#0B0E0D] px-3 pb-3 pt-1 rounded-b-[28px]">
+              <div className="relative bg-[#0B0E0D] px-2.5 2xl:px-3 pb-2.5 2xl:pb-3 pt-1 rounded-b-[24px] 2xl:rounded-b-[28px]">
                 {/* Left Concave Fillet */}
                 <svg
                   className="absolute top-0 -left-6 w-6 h-6 text-[#0B0E0D] translate-x-[0.5px] -translate-y-[0.5px] pointer-events-none"
@@ -267,7 +267,7 @@ export default function FinovaShell({ children }) {
                         prefetch={item.prefetch}
                         aria-current={active ? 'page' : undefined}
                         title={item.adminOnly ? `${item.name} (Khusus Admin)` : item.name}
-                        className={`relative inline-flex items-center gap-1.5 px-2 xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-[11px] xl:text-[11.5px] 2xl:text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white ${
+                        className={`relative inline-flex items-center gap-1 xl:gap-1.5 px-1.5 xl:px-2 2xl:px-3.5 py-2 rounded-full text-[11px] xl:text-[11.5px] 2xl:text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white ${
                           active
                             ? 'text-[#0F1714]'
                             : 'text-white hover:bg-white/15'
@@ -284,8 +284,8 @@ export default function FinovaShell({ children }) {
                         <span className="relative z-10">
                           {item.shortName ? (
                             <>
-                              <span className="xl:hidden">{item.shortName}</span>
-                              <span className="hidden xl:inline">{item.name}</span>
+                              <span className="2xl:hidden">{item.shortName}</span>
+                              <span className="hidden 2xl:inline">{item.name}</span>
                             </>
                           ) : (
                             item.name
