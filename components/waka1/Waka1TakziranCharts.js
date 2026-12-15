@@ -383,7 +383,7 @@ export default function Waka1TakziranCharts({
                     <GraduationCap className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#8A2F1B]">
+                    <p className="text-xs font-semibold text-[#B42F22]">
                       {metricMode === 'rate'
                         ? 'Rasio Takziran Tertinggi (Kelas)'
                         : 'Kelas Terbanyak Kena Takziran'}
@@ -435,7 +435,7 @@ export default function Waka1TakziranCharts({
                     <Home className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D23]">
+                    <p className="text-xs font-semibold text-[#7A5600]">
                       {metricMode === 'rate'
                         ? 'Rasio Takziran Tertinggi (Domisili)'
                         : 'Domisili Terbanyak Kena Takziran'}
@@ -705,7 +705,7 @@ export default function Waka1TakziranCharts({
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
                       {activeHoveredSegment ? (
                         <>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66] truncate max-w-[120px]">
+                          <span className="text-[11px] font-semibold text-[#5C6D66] truncate max-w-[120px]">
                             {activeHoveredSegment.label}
                           </span>
                           <span
@@ -720,7 +720,7 @@ export default function Waka1TakziranCharts({
                         </>
                       ) : (
                         <>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                          <span className="text-[11px] font-semibold text-[#5C6D66]">
                             Total Takzir
                           </span>
                           <span className="text-2xl font-black text-[#26332E] font-serif leading-tight mt-0.5">

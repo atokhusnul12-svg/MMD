@@ -133,7 +133,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                   </span>
                 )}
                 {bio.kabKota && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F1FD] text-[#1D5BB8]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#E8F1EF] text-[#17514C]">
                     <MapPin className="w-3 h-3" aria-hidden="true" />
                     {bio.kabKota}
                   </span>
@@ -173,7 +173,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                   : 'bg-white border-[#DCE5E0] text-[#5C6E66]'
               }`}
             >
-              <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80">
+              <span className="text-[11px] font-semibold block">
                 Tafaqquh / Mubahitsin
               </span>
               <span className="font-bold mt-0.5 block truncate">
@@ -188,7 +188,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                   : 'bg-white border-[#DCE5E0] text-[#5C6E66]'
               }`}
             >
-              <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80">
+              <span className="text-[11px] font-semibold block">
                 Anggota LBM
               </span>
               <span className="font-bold mt-0.5 block truncate">
@@ -203,7 +203,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                   : 'bg-white border-[#DCE5E0] text-[#5C6E66]'
               }`}
             >
-              <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80">
+              <span className="text-[11px] font-semibold block">
                 Bahtsul Masail
               </span>
               <span className="font-bold mt-0.5 block">
@@ -222,7 +222,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                   : 'bg-white border-[#DCE5E0] text-[#5C6E66]'
               }`}
             >
-              <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80">
+              <span className="text-[11px] font-semibold block">
                 Takziran Musyawaroh
               </span>
               <span className="font-bold mt-0.5 block">
@@ -246,7 +246,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
           {/* ============================================================== */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DCE5E0]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#26332E] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#0F1714] flex items-center gap-2">
                 <User className="w-4 h-4 text-[#1D7A6F]" aria-hidden="true" />
                 <span>Biodata Santri</span>
               </h3>
@@ -270,7 +270,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                 <div className="p-3 rounded-xl bg-[#F7F5EF]/70 border border-[#DCE5E0] flex items-start gap-2.5">
                   <Calendar className="w-4 h-4 text-[#1D7A6F] shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Tempat, Tanggal Lahir
                     </p>
                     <p className="text-xs sm:text-sm font-semibold text-[#26332E] mt-0.5">
@@ -282,7 +282,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                 <div className="p-3 rounded-xl bg-[#F7F5EF]/70 border border-[#DCE5E0] flex items-start gap-2.5">
                   <Users className="w-4 h-4 text-[#1D7A6F] shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Nama Orang Tua
                     </p>
                     {bio.namaAyah || bio.namaIbu ? (
@@ -311,7 +311,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
                 <div className="p-3 rounded-xl bg-[#F7F5EF]/70 border border-[#DCE5E0] flex items-start gap-2.5 sm:col-span-2">
                   <MapPin className="w-4 h-4 text-[#1D7A6F] shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Alamat Asal Lengkap
                     </p>
                     <p className="text-xs sm:text-sm font-semibold text-[#26332E] mt-0.5 leading-relaxed">
@@ -328,7 +328,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
           {/* ============================================================== */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DCE5E0]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#26332E] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#0F1714] flex items-center gap-2">
                 {takzirCount > 0 ? (
                   <AlertTriangle className="w-4 h-4 text-[#8A2F1B]" aria-hidden="true" />
                 ) : (
@@ -410,7 +410,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
           {/* ============================================================== */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DCE5E0]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#26332E] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#0F1714] flex items-center gap-2">
                 <ClipboardCheck className="w-4 h-4 text-[#1D7A6F]" aria-hidden="true" />
                 <span>Keanggotaan &amp; Presensi Tafaqquh / Tarbiyatul Mubahitsin (WAKA II)</span>
               </h3>
@@ -528,7 +528,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
           {/* ============================================================== */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DCE5E0]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#26332E] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#0F1714] flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#224A63]" aria-hidden="true" />
                 <span>Status Anggota Lajnah Bahtsul Masail (LBM)</span>
               </h3>
@@ -557,7 +557,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
             ) : (
               <div className="p-3.5 rounded-xl bg-[#EFF5F9]/60 border border-[#BFD5E7] flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                  <p className="text-[11px] font-semibold text-[#5C6D66]">
                     Keanggotaan Resmi LBM WAKA III
                   </p>
                   <p className="text-xs sm:text-sm font-bold text-[#224A63]">
@@ -578,7 +578,7 @@ export default function SantriProfileModal({ santri, yearMeta, onClose }) {
           {/* ============================================================== */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DCE5E0]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#26332E] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#0F1714] flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#8C6D23]" aria-hidden="true" />
                 <span>Bahtsul Masail yang Pernah Didatangi</span>
               </h3>

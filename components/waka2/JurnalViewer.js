@@ -7,7 +7,6 @@ import {
   BookOpen,
   Loader2,
   AlertCircle,
-  Sparkles,
   Maximize2,
   RefreshCw,
 } from 'lucide-react';
@@ -61,9 +60,8 @@ export default function JurnalViewer({
       <div className="p-4 sm:p-5 bg-white rounded-2xl border border-[#DCE5E0] shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3E6] text-[#8C6D23] border border-[#ECD8A5]">
-              <Sparkles className="w-3 h-3" />
-              Google Docs Terbitan Web • {yearMeta.shortLabel}
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#FEF4D6] text-[#7A5600] border border-[#C6A66B]/50">
+              Google Docs • {yearMeta.shortLabel}
             </span>
             <span className="text-xs text-[#5C6E66]">Diperbarui berkala</span>
           </div>

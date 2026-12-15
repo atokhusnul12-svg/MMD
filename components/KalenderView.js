@@ -8,7 +8,6 @@ import {
   Filter,
   RotateCcw,
   Clock,
-  Sparkles,
   Layers,
   ChevronRight,
   Sun,
@@ -124,150 +123,96 @@ export default function KalenderView({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
         
         {/* Kartu 1: Total Kegiatan (Reset Filter & Tampilkan Semua) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.45, delay: 0 * 0.08, ease: [0.16, 1, 0.3, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setSelectedKordinator('');
             setShowAllBulan(true);
             const el = document.getElementById('section-kalender-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setSelectedKordinator('');
-              setShowAllBulan(true);
-              const el = document.getElementById('section-kalender-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className="bg-white rounded-xl p-5 border border-[#DCE5E0] shadow-xs hover:shadow-md flex items-center justify-between cursor-pointer hover:border-[#1D7A6F] transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F]"
+          className="w-full text-left bg-white rounded-xl p-5 border border-[#D8E5DC] flex items-center justify-between cursor-pointer hover:border-[#246D67] transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
           title="Klik untuk melihat seluruh agenda kegiatan madrasah"
           aria-label={`Total ${totalKegiatan} Agenda Kegiatan. Klik untuk melihat daftar lengkap.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66] group-hover:text-[#1D7A6F] transition-colors">
+            <span className="text-xs font-semibold text-[#5C6D66] group-hover:text-[#17514C] transition-colors">
               Total Kegiatan MMD
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-[#26332E] mt-1 font-serif">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#0F1714] mt-1 font-serif">
               {totalKegiatan} Agenda
             </div>
-            <p className="text-xs text-[#5C6E66] mt-0.5">Tercatat dalam 1 tahun ajaran (Klik detail ↓)</p>
+            <p className="text-xs text-[#5C6D66] mt-0.5">Tercatat dalam 1 tahun ajaran (Lihat detail ↓)</p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#F7F5EF] text-[#1D7A6F] flex items-center justify-center shrink-0 border border-[#DCE5E0] group-hover:scale-108 transition-transform duration-200">
-            <CalendarIcon className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#D8ECEA] text-[#17514C] flex items-center justify-center shrink-0">
+            <CalendarIcon className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 2: Filter Agenda Khusus WAKA III */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.45, delay: 1 * 0.08, ease: [0.16, 1, 0.3, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          aria-pressed={selectedKordinator === 'WAKA_III'}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setSelectedKordinator(selectedKordinator === 'WAKA_III' ? '' : 'WAKA_III');
             const el = document.getElementById('section-kalender-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setSelectedKordinator(selectedKordinator === 'WAKA_III' ? '' : 'WAKA_III');
-              const el = document.getElementById('section-kalender-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className={`cursor-pointer rounded-xl p-5 border shadow-xs hover:shadow-md flex items-center justify-between transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+          className={`w-full text-left cursor-pointer rounded-xl p-5 border flex items-center justify-between transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
             selectedKordinator === 'WAKA_III'
-              ? 'bg-[#E8F5F3] border-[#C8E3DC] ring-1 ring-[#1D7A6F]'
-              : 'bg-white border-[#DCE5E0] hover:border-[#1D7A6F]'
+              ? 'bg-[#E8F1EF] border-[#246D67] ring-1 ring-[#246D67]'
+              : 'bg-white border-[#D8E5DC] hover:border-[#246D67]'
           }`}
           title="Klik untuk memfilter agenda khusus WAKA III"
           aria-label={`${totalWaka3} Kegiatan khusus WAKA III. Klik untuk filter.`}
         >
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F]">
+              <span className="text-xs font-semibold text-[#17514C]">
                 Agenda Khusus WAKA III
               </span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#1D7A6F] text-white font-bold">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#246D67] text-white font-bold">
                 {selectedKordinator === 'WAKA_III' ? 'Aktif' : 'Filter'}
               </span>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-[#1D7A6F] mt-1 font-serif">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#17514C] mt-1 font-serif">
               {totalWaka3} Kegiatan
             </div>
-            <p className="text-xs text-[#1D7A6F]/80 mt-0.5">LBM, Bahtsu Santri, Ubudiyah, dll</p>
+            <p className="text-xs text-[#5C6D66] mt-0.5">LBM, Bahtsu Santri, Ubudiyah, dll</p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#1D7A6F] text-[#C6A66B] flex items-center justify-center shrink-0 border border-[#C6A66B]/30 shadow-xs group-hover:scale-108 transition-transform duration-200">
-            <Sparkles className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#246D67] text-[#D9BA7C] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 3: Rentang Periode (Buka Tampilan Semua Bulan) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.45, delay: 2 * 0.08, ease: [0.16, 1, 0.3, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setShowAllBulan(true);
             const el = document.getElementById('section-kalender-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setShowAllBulan(true);
-              const el = document.getElementById('section-kalender-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className="bg-white rounded-xl p-5 border border-[#DCE5E0] shadow-xs hover:shadow-md flex items-center justify-between cursor-pointer hover:border-[#8C6D23] transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#8C6D23]"
+          className="w-full text-left bg-white rounded-xl p-5 border border-[#D8E5DC] flex items-center justify-between cursor-pointer hover:border-[#C6A66B] transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#7A5600]"
           title="Klik untuk membuka kalender seluruh rentang periode"
           aria-label={`Rentang Periode ${bulanList.length} Bulan. Klik untuk melihat daftar bulan.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66] group-hover:text-[#8C6D23] transition-colors">
+            <span className="text-xs font-semibold text-[#5C6D66] group-hover:text-[#7A5600] transition-colors">
               Rentang Periode
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-[#8C6D23] mt-1 font-serif">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#7A5600] mt-1 font-serif">
               {bulanList.length} Bulan
             </div>
-            <p className="text-xs text-[#5C6E66] mt-0.5">Mulai Syawwal hingga Sya&apos;ban (Lihat ↓)</p>
+            <p className="text-xs text-[#5C6D66] mt-0.5">Mulai Syawwal hingga Sya&apos;ban (Lihat ↓)</p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#FAF3E6] text-[#8C6D23] flex items-center justify-center shrink-0 border border-[#E8D5A7] group-hover:scale-108 transition-transform duration-200">
-            <Layers className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#F7ECCE] text-[#6E4D00] flex items-center justify-center shrink-0">
+            <Layers className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
       </div>
 
@@ -340,7 +285,7 @@ export default function KalenderView({
                 placeholder="Cari kegiatan (LBM, takror, musyawarah, ujian, haul, dll)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] placeholder-[#5C6E66]/60 bg-white"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] placeholder-[#5C6D66] bg-white"
               />
             </div>
 

@@ -17,7 +17,6 @@ import {
   RefreshCw,
   AlertCircle,
   ArrowLeft,
-  Sparkles,
 } from 'lucide-react';
 import { useBackgroundSync } from '@/lib/useBackgroundSync';
 
@@ -189,9 +188,9 @@ export default function KalenderMmdClient({
             <span>/</span>
             <span className="text-[#0F1714] font-semibold">Kalender</span>
           </div>
-          <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
+          <h1 className="font-serif text-2xl sm:text-[26px] font-bold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
             <span>Kalender Kerja MMD</span>
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
+            <span className="font-sans text-[11px] font-bold px-3 py-1 rounded-lg bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
               {yearMeta.fullLabel}
             </span>
           </h1>
@@ -263,15 +262,11 @@ export default function KalenderMmdClient({
       <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DCE5E0] shadow-xs print-avoid-break">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#DCE5E0]">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F5F3] text-[#1D7A6F] text-[11px] font-bold border border-[#C8E3DC] mb-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
-              <span>Agenda Terdekat Madrasah</span>
-            </div>
-            <h2 className="font-extrabold text-xl text-[#26332E] font-serif">
+            <h2 className="font-bold text-xl text-[#0F1714] font-serif">
               Sorotan Agenda Kalender Kerja MMD
             </h2>
-            <p className="text-xs sm:text-sm text-[#5C6E66] mt-0.5">
-              Kegiatan terdekat dari tanggal sekarang &amp; hari mendatang ({data?.totalKegiatan || 0} agenda terdata)
+            <p className="text-xs sm:text-sm text-[#5C6D66] mt-0.5">
+              Kegiatan terdekat dari tanggal sekarang dan hari mendatang ({data?.totalKegiatan || 0} agenda terdata)
             </p>
           </div>
         </div>
@@ -304,17 +299,17 @@ export default function KalenderMmdClient({
                           {act.statusLabel}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold text-[#157A46] bg-[#E3F7EC] px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-[#157A46] bg-[#E3F7EC] px-2.5 py-0.5 rounded-md">
                           {act.hari}
                         </span>
                       )}
 
                       {act.waktu && act.waktu !== '-' && (
                         <span
-                          className={`text-[10px] px-2.5 py-0.5 rounded-full font-mono font-semibold ${
+                          className={`text-[10px] px-2.5 py-0.5 rounded-md font-mono font-semibold ${
                             isHero
-                              ? 'bg-[#171C1B] border border-[#252D2B] text-[#7FD1D4]'
-                              : 'bg-white border border-[#DCEBD8] text-[#0F1714]'
+                              ? 'bg-[#171C1B] border border-[#252D2B] text-[#79C2B9]'
+                              : 'bg-white border border-[#D8E5DC] text-[#0F1714]'
                           }`}
                         >
                           {act.waktu}

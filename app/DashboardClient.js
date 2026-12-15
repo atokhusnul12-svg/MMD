@@ -24,7 +24,6 @@ import {
   BookOpen,
   ArrowRight,
   RefreshCw,
-  Sparkles,
   AlertCircle,
   Clock,
   Hourglass,
@@ -432,8 +431,7 @@ export default function DashboardClient({ tahunAjaran, initialData }) {
       {/* PINTASAN CEPAT BAGIAN WAKA III (SMART AUTO-SCROLL BAR)         */}
       {/* ============================================================== */}
       <div className="bg-[#FAF6EF]/60 rounded-xl p-3 sm:p-3.5 border border-[#DCE5E0] no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#1D7A6F]">
-          <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
+        <div className="flex items-center gap-2 text-xs font-bold text-[#17514C]">
           <span>Pintasan Bagian WAKA III:</span>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">

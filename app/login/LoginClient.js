@@ -14,7 +14,6 @@ import {
   Lock,
   User,
   ShieldCheck,
-  ArrowRight,
   ArrowLeft,
   LogOut,
   AlertCircle,
@@ -82,7 +81,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
           </div>
 
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0F1714]">
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#0F1714]">
               Anda Sedang Masuk sebagai Pengurus
             </h1>
             <p className="text-xs sm:text-sm text-[#5C6D66] mt-1">
@@ -132,10 +131,10 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                 ].map(([label, ok]) => (
                   <span
                     key={label}
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold ${
                       ok
                         ? 'bg-[#E3F7EC] text-[#157A46]'
-                        : 'bg-[#FEF4D6] text-[#855D00]'
+                        : 'bg-[#FEF4D6] text-[#7A5600]'
                     }`}
                   >
                     {label}: {ok ? 'Siap' : 'Kosong/Belum Diatur'}
@@ -152,7 +151,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                 prefetch={false}
                 className="w-full flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 rounded-full font-semibold text-white bg-[#0D1110] hover:bg-[#1E2624] transition-colors text-xs sm:text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
               >
-                <Database className="w-4 h-4 text-[#7FD1D4]" aria-hidden="true" />
+                <Database className="w-4 h-4 text-[#79C2B9]" aria-hidden="true" />
                 <span>Buka Database Santri</span>
               </Link>
 
@@ -160,7 +159,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                 href={withYear('/keuangan')}
                 className="w-full flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 rounded-full font-semibold text-white bg-[#0D1110] hover:bg-[#1E2624] transition-colors text-xs sm:text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
               >
-                <Wallet className="w-4 h-4 text-[#8BE09E]" aria-hidden="true" />
+                <Wallet className="w-4 h-4 text-[#D9BA7C]" aria-hidden="true" />
                 <span>Buka Keuangan</span>
               </Link>
             </div>
@@ -168,16 +167,15 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Link
                 href={withYear('/')}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-semibold text-[#0F1714] bg-[#F4F8F5] hover:bg-[#E3F7EC] hover:text-[#157A46] border border-[#DCEBD8] transition-colors text-xs sm:text-sm"
+                className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 rounded-full font-semibold text-[#0F1714] bg-[#F4F8F5] hover:bg-[#E3F7EC] hover:text-[#157A46] border border-[#D8E5DC] transition-colors text-xs sm:text-sm"
               >
                 <span>Buka Beranda</span>
-                <ArrowRight className="w-4 h-4" />
               </Link>
 
               <button
                 type="button"
                 onClick={logout}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-semibold text-[#C0392B] bg-[#FDECEB] hover:bg-[#FBD6D4] transition-colors cursor-pointer text-xs sm:text-sm"
+                className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 rounded-full font-semibold text-[#B42F22] bg-[#FDECEB] hover:bg-[#FBD6D4] transition-colors cursor-pointer text-xs sm:text-sm"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Keluar (Logout)</span>
@@ -211,7 +209,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                 />
               </div>
               <div>
-                <span className="block text-[11px] font-bold text-[#8BE09E]">
+                <span className="block text-[11px] font-bold text-[#D9BA7C]">
                   Portal Internal MMD
                 </span>
                 <span className="block text-xs text-[#A8B8B1]">
@@ -221,7 +219,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold text-white leading-tight text-balance">
+              <h1 className="font-serif text-2xl font-bold text-white leading-tight text-balance">
                 Akses Pengurus &amp; Admin MMD
               </h1>
               <p className="text-[13px] text-[#A8B8B1] mt-3 leading-relaxed text-pretty">
@@ -232,15 +230,15 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
 
           <ul className="flex flex-col gap-3 pt-5 border-t border-[#252D2B] text-xs text-[#A8B8B1]">
             <li className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#4FA8A1] shrink-0" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full bg-[#C6A66B] shrink-0" aria-hidden="true" />
               <span>Sinkronisasi langsung dengan Google Sheets &amp; Docs</span>
             </li>
             <li className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#4FA8A1] shrink-0" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full bg-[#C6A66B] shrink-0" aria-hidden="true" />
               <span>Kontrol akses terverifikasi untuk pengurus harian</span>
             </li>
             <li className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#4FA8A1] shrink-0" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full bg-[#C6A66B] shrink-0" aria-hidden="true" />
               <span>Isolasi data penuh untuk setiap periode Tahun Ajaran</span>
             </li>
           </ul>
@@ -256,7 +254,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
           </div>
 
           {isRedirectToKeuangan && !success && (
-            <div className="p-3.5 rounded-[16px] bg-[#FEF4D6] border border-[#F4C430]/50 text-[#855D00] text-xs flex items-start gap-2">
+            <div className="p-3.5 rounded-xl bg-[#FEF4D6] border border-[#C6A66B]/60 text-[#7A5600] text-xs flex items-start gap-2">
               <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Halaman <strong>Keuangan</strong> khusus untuk Administrator. Setelah berhasil masuk, Anda akan langsung diarahkan kembali.
@@ -265,7 +263,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
           )}
 
           {isRedirectToDatabaseSantri && !success && (
-            <div className="p-3.5 rounded-[16px] bg-[#FEF4D6] border border-[#F4C430]/50 text-[#855D00] text-xs flex items-start gap-2">
+            <div className="p-3.5 rounded-xl bg-[#FEF4D6] border border-[#C6A66B]/60 text-[#7A5600] text-xs flex items-start gap-2">
               <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Halaman <strong>Database Santri</strong> khusus untuk Administrator. Setelah berhasil masuk, Anda akan langsung diarahkan kembali.
@@ -309,7 +307,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Masukkan username admin"
-                  className="w-full pl-11 pr-4 py-3 rounded-full bg-[#F4F8F5] border border-[#DCEBD8] text-sm text-[#0F1714] placeholder:text-[#5C6D66]/80 focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#157A46]/25 focus:border-[#157A46] transition-colors"
+                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-[#F4F8F5] border border-[#D8E5DC] text-sm text-[#0F1714] placeholder:text-[#5C6D66] focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#157A46]/25 focus:border-[#157A46] transition-colors"
                 />
               </div>
             </div>
@@ -329,13 +327,13 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi"
-                  className="w-full pl-11 pr-12 py-3 rounded-full bg-[#F4F8F5] border border-[#DCEBD8] text-sm text-[#0F1714] placeholder:text-[#5C6D66]/80 focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#157A46]/25 focus:border-[#157A46] transition-colors"
+                  className="w-full pl-11 pr-12 py-3 rounded-xl bg-[#F4F8F5] border border-[#D8E5DC] text-sm text-[#0F1714] placeholder:text-[#5C6D66] focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#157A46]/25 focus:border-[#157A46] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-[#5C6D66] hover:text-[#0F1714] hover:bg-[#DCEBD8]/50 flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-[#5C6D66] hover:text-[#0F1714] hover:bg-[#D8E5DC]/50 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -345,7 +343,7 @@ export default function LoginClient({ tahunAjaran, nextPath = '/' }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full mt-1 py-3 px-6 rounded-full finova-capsule-bg text-white text-sm font-bold hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2"
+              className="w-full mt-1 min-h-[46px] py-3 px-6 rounded-full finova-capsule-bg text-white text-sm font-bold hover:brightness-105 disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>{isSubmitting ? 'Memverifikasi...' : 'Masuk Sekarang'}</span>

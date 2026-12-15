@@ -79,7 +79,7 @@ export default function Waka2PrintDocument({
           isBlanko
             ? `${filteredMembers.length} Santri`
             : `${filteredMembers.length} Santri | Kehadiran: ${
-                monthAgg?.rasioKehadiranTotal !== undefined ? `${monthAgg.rasioKehadiranTotal}%` : '—'
+                monthAgg?.rasioKehadiranTotal !== undefined ? `${monthAgg.rasioKehadiranTotal}%` : '-'
               }`
         }
         signatures={{
@@ -160,7 +160,7 @@ export default function Waka2PrintDocument({
                         <td style={{ textAlign: 'center' }}>{rec?.izin ?? 0}</td>
                         <td style={{ textAlign: 'center' }}>{rec?.alpa ?? 0}</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>
-                          {rec?.persenHadirText || '—'}
+                          {rec?.persenHadirText || '-'}
                         </td>
                       </tr>
                     );
@@ -278,7 +278,7 @@ export default function Waka2PrintDocument({
                     <td style={{ textAlign: 'center' }}>{m.overall?.totalAlpa ?? 0}</td>
                     <td style={{ textAlign: 'center' }}>{m.overall?.totalPertemuanValid ?? 0}</td>
                     <td style={{ textAlign: 'center', fontWeight: 700 }}>
-                      {m.overall?.persenHadirText || '—'}
+                      {m.overall?.persenHadirText || '-'}
                     </td>
                   </tr>
                 ))}

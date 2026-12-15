@@ -19,8 +19,7 @@ export default function KeuanganAccessDenied({ tahunAjaran }) {
   const loginHref = buildHrefWithAcademicYear('/login?next=/keuangan', activeYearId);
   const homeHref = buildHrefWithAcademicYear('/', activeYearId);
 
-  // Jika sesi admin baru saja aktif (misal baru login lalu kembali ke rute ter-cache),
-  // segarkan Server Component agar data Keuangan langsung dimuat dari server.
+  // Segarkan Server Component saat sesi admin baru saja aktif agar data Keuangan langsung dimuat.
   useEffect(() => {
     if (isLoaded && isAdmin && !hasRefreshedRef.current) {
       hasRefreshedRef.current = true;
@@ -31,14 +30,14 @@ export default function KeuanganAccessDenied({ tahunAjaran }) {
   if (isLoaded && isAdmin) {
     return (
       <div className="max-w-lg mx-auto py-12 sm:py-16">
-        <div className="bg-white rounded-2xl border border-[#DCE5E0] p-8 shadow-xs text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8F5F3] text-[#1D7A6F] border border-[#C8E3DC] flex items-center justify-center mx-auto">
-            <RefreshCw className="w-5 h-5 animate-spin" />
+        <div className="bg-white rounded-[26px] border border-[#D8E5DC] p-8 bento-shadow text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#E3F7EC] text-[#157A46] border border-[#157A46]/20 flex items-center justify-center mx-auto">
+            <RefreshCw className="w-5 h-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-bold font-serif text-[#26332E]">
+          <h1 className="font-serif text-lg font-bold text-[#0F1714]">
             Memuat Halaman Keuangan...
           </h1>
-          <p className="text-xs sm:text-sm text-[#5C6E66]">
+          <p className="text-xs sm:text-sm text-[#5C6D66]">
             Akses Administrator terverifikasi untuk {yearMeta.fullLabel}.
           </p>
         </div>
@@ -48,41 +47,41 @@ export default function KeuanganAccessDenied({ tahunAjaran }) {
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb konsisten dengan halaman lain */}
-      <div className="flex items-center gap-2 text-xs text-[#5C6E66]">
-        <Link href={homeHref} className="hover:text-[#1D7A6F] flex items-center gap-1 transition-colors">
-          <ArrowLeft className="w-3.5 h-3.5 text-[#C6A66B]" /> HOME
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#5C6D66]">
+        <Link
+          href={homeHref}
+          className="inline-flex items-center gap-1 min-h-[44px] hover:text-[#157A46] transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 text-[#157A46]" aria-hidden="true" />
+          <span>Beranda</span>
         </Link>
-        <span>/</span>
-        <span className="text-[#1D7A6F] font-bold">Keuangan</span>
-      </div>
+        <span aria-hidden="true">/</span>
+        <span className="text-[#0F1714] font-bold">Keuangan</span>
+      </nav>
 
-      {/* Kartu Pengunci Akses Khusus Admin */}
-      <div className="max-w-lg mx-auto py-4 sm:py-8">
-        <div className="relative overflow-hidden bg-white rounded-[26px] border border-[#DCEBD8] p-7 sm:p-9 bento-shadow text-center space-y-5">
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0D1110] via-[#4FA8A1] to-[#8BE09E]" />
-
-          <div className="w-16 h-16 rounded-[18px] bg-[#0D1110] text-[#F9D45B] flex items-center justify-center mx-auto shadow-sm">
-            <Lock className="w-7 h-7" />
+      <div className="max-w-lg mx-auto py-2 sm:py-6">
+        <div className="bg-white rounded-[26px] border border-[#D8E5DC] p-6 sm:p-9 bento-shadow text-center space-y-5">
+          <div className="w-16 h-16 rounded-[18px] bg-[#0D1110] text-[#D9BA7C] flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FEF4D6] text-[#855D00]">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-[#FEF4D6] text-[#7A5600]">
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Akses Terbatas • Khusus Admin</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F1714] tracking-tight pt-1">
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#0F1714] tracking-tight pt-1">
               Halaman Keuangan Hanya untuk Admin
             </h1>
 
             <p className="text-xs sm:text-sm text-[#5C6D66] leading-relaxed">
-              Rekapitulasi anggaran masuk (RAB), realisasi belanja (LPJ), dan rincian saldo kas MMD Darussalamah bersifat internal dan hanya dapat dilihat setelah masuk sebagai Administrator.
+              Rekapitulasi RAB, realisasi LPJ, dan saldo kas MMD Darussalamah hanya tersedia untuk Administrator yang sudah masuk.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F8F5] border border-[#DCEBD8] text-xs text-[#5C6D66]">
-            <CalendarRange className="w-3.5 h-3.5 text-[#157A46] shrink-0" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F4F8F5] border border-[#D8E5DC] text-xs text-[#5C6D66]">
+            <CalendarRange className="w-3.5 h-3.5 text-[#157A46] shrink-0" aria-hidden="true" />
             <span>
               Periode aktif: <strong className="text-[#0F1714]">{yearMeta.fullLabel}</strong>
             </span>
@@ -91,17 +90,17 @@ export default function KeuanganAccessDenied({ tahunAjaran }) {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
             <Link
               href={loginHref}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] text-white text-sm font-semibold transition-colors shadow-xs"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] active:scale-[0.99] text-white text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
             >
-              <LogIn className="w-4 h-4 text-[#8BE09E]" />
+              <LogIn className="w-4 h-4 text-[#D9BA7C]" aria-hidden="true" />
               <span>Login sebagai Admin</span>
             </Link>
 
             <Link
               href={homeHref}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#F4F8F5] hover:bg-[#E3F7EC] text-[#0F1714] border border-[#DCEBD8] text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F4F8F5] hover:bg-[#E3F7EC] active:scale-[0.99] text-[#0F1714] border border-[#D8E5DC] text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
             >
-              <ArrowLeft className="w-4 h-4 text-[#5C6D66]" />
+              <ArrowLeft className="w-4 h-4 text-[#5C6D66]" aria-hidden="true" />
               <span>Kembali ke Beranda</span>
             </Link>
           </div>

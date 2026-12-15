@@ -202,7 +202,7 @@ export default function Navbar() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Menu"
-              className="p-1.5 sm:p-2 rounded-md text-[#26332E] hover:bg-[#F7F5EF] focus:outline-hidden cursor-pointer shrink-0"
+              className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#0F1714] hover:bg-[#F4F8F5] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>

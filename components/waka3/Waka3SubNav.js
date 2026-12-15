@@ -48,9 +48,9 @@ export default function Waka3SubNav() {
           </Link>
           <div className="h-4 w-px bg-[#DCEBD8] hidden md:block" />
           <div className="hidden md:flex items-center gap-1.5 text-xs font-bold text-[#0F1714]">
-            <Layers className="w-3.5 h-3.5 text-[#378E87]" />
+            <Layers className="w-3.5 h-3.5 text-[#246D67]" aria-hidden="true" />
             <span>WAKA III • Lajnah Bahtsul Masail</span>
-            <span className="ml-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F7EC] text-[#157A46]">
+            <span className="ml-1 text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-[#E3F7EC] text-[#157A46]">
               {academicYear.shortLabel}
             </span>
           </div>

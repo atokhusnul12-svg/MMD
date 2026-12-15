@@ -33,7 +33,7 @@ export default function Footer() {
           
           <div>
             <p className="font-bold text-sm text-[#1D7A6F]">
-              MMD — Majlis Musyawaroh Darussalam
+              MMD • Majlis Musyawaroh Darussalam
             </p>
             <p className="text-xs text-[#5C6B64] mt-0.5">
               Madrasah Islamiyah Darussalamah • Pondok Pesantren Darussalam Sumbersari Kediri

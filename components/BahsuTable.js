@@ -177,216 +177,164 @@ export default function BahsuTable({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 no-print">
         
         {/* Kartu 1: Total Forum (Reset Filter ke ALL) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0 * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          aria-pressed={filterStatus === 'ALL'}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setFilterStatus('ALL');
             const el = document.getElementById('table-bahsu-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setFilterStatus('ALL');
-              const el = document.getElementById('table-bahsu-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className={`cursor-pointer rounded-xl p-5 border shadow-xs hover:shadow-md flex items-center justify-between transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+          className={`w-full text-left cursor-pointer rounded-xl p-5 border flex items-center justify-between transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
             filterStatus === 'ALL'
-              ? 'bg-[#E8F5F3] border-[#C8E3DC] ring-1 ring-[#1D7A6F]'
-              : 'bg-white border-[#DCE5E0] hover:border-[#1D7A6F]'
+              ? 'bg-[#E8F1EF] border-[#246D67] ring-1 ring-[#246D67]'
+              : 'bg-white border-[#D8E5DC] hover:border-[#246D67]'
           }`}
           title="Klik untuk menampilkan semua forum Bahtsul Masail"
           aria-label={`Total ${totalForum} Forum Bahsu. Klik untuk menampilkan semua agenda.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66] group-hover:text-[#1D7A6F] transition-colors">
+            <span className="text-xs font-semibold text-[#5C6D66] group-hover:text-[#17514C] transition-colors">
               Total Forum Bahsu
             </span>
-            <div className="text-2xl font-black text-[#26332E] mt-1 font-serif">
+            <div className="text-2xl font-extrabold text-[#0F1714] mt-1 font-serif">
               {isLoading && events.length === 0 ? (
                 <span className="inline-block w-14 h-7 bg-stone-200/80 rounded animate-pulse" />
               ) : error && events.length === 0 ? (
-                <span className="text-stone-400 font-sans text-xl">—</span>
+                <span className="text-[#5C6D66] font-sans text-xl">-</span>
               ) : (
                 `${totalForum} Forum`
               )}
             </div>
-            <p className="text-xs text-[#5C6E66] mt-0.5">
+            <p className="text-xs text-[#5C6D66] mt-0.5">
               {filterStatus === 'ALL' ? 'Menampilkan semua' : 'Klik untuk tampilkan semua'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#F7F5EF] text-[#1D7A6F] flex items-center justify-center shrink-0 border border-[#DCE5E0] group-hover:scale-108 transition-transform duration-200">
-            <BookOpen className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#D8ECEA] text-[#17514C] flex items-center justify-center shrink-0">
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 2: Filter Belum Berangkat */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: 1 * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          aria-pressed={filterStatus === 'BELUM'}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setFilterStatus(filterStatus === 'BELUM' ? 'ALL' : 'BELUM');
             const el = document.getElementById('table-bahsu-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setFilterStatus(filterStatus === 'BELUM' ? 'ALL' : 'BELUM');
-              const el = document.getElementById('table-bahsu-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className={`cursor-pointer rounded-xl p-5 border shadow-xs hover:shadow-md flex items-center justify-between transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
+          className={`w-full text-left cursor-pointer rounded-xl p-5 border flex items-center justify-between transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#7A5600] ${
             filterStatus === 'BELUM'
-              ? 'bg-[#FAF3E6] border-[#E8D5A7] ring-1 ring-[#C6A66B]'
-              : 'bg-white border-[#DCE5E0] hover:border-[#C6A66B]'
+              ? 'bg-[#FEF4D6] border-[#C6A66B] ring-1 ring-[#C6A66B]'
+              : 'bg-white border-[#D8E5DC] hover:border-[#C6A66B]'
           }`}
           title="Klik untuk memfilter agenda yang belum berangkat"
           aria-label={`${totalBelumBerangkat} forum belum berangkat. Klik untuk filter.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D23]">
+            <span className="text-xs font-semibold text-[#7A5600]">
               Belum Berangkat
             </span>
-            <div className="text-2xl font-black text-[#8C6D23] mt-1 font-serif">
+            <div className="text-2xl font-extrabold text-[#7A5600] mt-1 font-serif">
               {isLoading && events.length === 0 ? (
                 <span className="inline-block w-12 h-7 bg-amber-100/80 rounded animate-pulse" />
               ) : error && events.length === 0 ? (
-                <span className="text-stone-400 font-sans text-xl">—</span>
+                <span className="text-[#5C6D66] font-sans text-xl">-</span>
               ) : (
                 `${totalBelumBerangkat} Forum`
               )}
             </div>
-            <p className="text-xs text-[#8C6D23]/80 mt-0.5">
+            <p className="text-xs text-[#7A5600] mt-0.5">
               {filterStatus === 'BELUM' ? 'Filter aktif' : 'Klik untuk filter'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#FAF3E6] text-[#8C6D23] flex items-center justify-center shrink-0 border border-[#E8D5A7] group-hover:scale-108 transition-transform duration-200">
-            <Hourglass className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#F7ECCE] text-[#6E4D00] flex items-center justify-center shrink-0">
+            <Hourglass className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 3: Filter Sudah Berangkat */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: 2 * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          aria-pressed={filterStatus === 'SUDAH'}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setFilterStatus(filterStatus === 'SUDAH' ? 'ALL' : 'SUDAH');
             const el = document.getElementById('table-bahsu-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setFilterStatus(filterStatus === 'SUDAH' ? 'ALL' : 'SUDAH');
-              const el = document.getElementById('table-bahsu-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className={`cursor-pointer rounded-xl p-5 border shadow-xs hover:shadow-md flex items-center justify-between transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D7A6F] ${
+          className={`w-full text-left cursor-pointer rounded-xl p-5 border flex items-center justify-between transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
             filterStatus === 'SUDAH'
-              ? 'bg-[#E8F5F3] border-[#C8E3DC] ring-1 ring-[#1D7A6F]'
-              : 'bg-white border-[#DCE5E0] hover:border-[#1D7A6F]'
+              ? 'bg-[#E3F7EC] border-[#157A46] ring-1 ring-[#157A46]'
+              : 'bg-white border-[#D8E5DC] hover:border-[#157A46]'
           }`}
           title="Klik untuk memfilter agenda yang sudah berangkat"
           aria-label={`${totalSudahBerangkat} forum sudah berangkat. Klik untuk filter.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F]">
+            <span className="text-xs font-semibold text-[#157A46]">
               Sudah Berangkat
             </span>
-            <div className="text-2xl font-black text-[#1D7A6F] mt-1 font-serif">
+            <div className="text-2xl font-extrabold text-[#157A46] mt-1 font-serif">
               {isLoading && events.length === 0 ? (
                 <span className="inline-block w-12 h-7 bg-teal-100/80 rounded animate-pulse" />
               ) : error && events.length === 0 ? (
-                <span className="text-stone-400 font-sans text-xl">—</span>
+                <span className="text-[#5C6D66] font-sans text-xl">-</span>
               ) : (
                 `${totalSudahBerangkat} Forum`
               )}
             </div>
-            <p className="text-xs text-[#1D7A6F]/80 mt-0.5">
+            <p className="text-xs text-[#157A46] mt-0.5">
               {filterStatus === 'SUDAH' ? 'Filter aktif' : 'Klik untuk filter'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#E8F5F3] text-[#1D7A6F] flex items-center justify-center shrink-0 border border-[#C8E3DC] group-hover:scale-108 transition-transform duration-200">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#DCEFE4] text-[#115E37] flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 4: Filter Izin / Batal */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={shouldReduceMotion ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-20px' }}
-          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: 3 * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={shouldReduceMotion ? {} : { y: -4, transition: { duration: 0.2 } }}
-          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+        <motion.button
+          type="button"
+          aria-pressed={filterStatus === 'IZIN'}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => {
             setFilterStatus(filterStatus === 'IZIN' ? 'ALL' : 'IZIN');
             const el = document.getElementById('table-bahsu-agenda');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setFilterStatus(filterStatus === 'IZIN' ? 'ALL' : 'IZIN');
-              const el = document.getElementById('table-bahsu-agenda');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          className={`cursor-pointer rounded-xl p-5 border shadow-xs hover:shadow-md flex items-center justify-between transition-shadow duration-200 select-none group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A8382B] ${
+          className={`w-full text-left cursor-pointer rounded-xl p-5 border flex items-center justify-between transition-colors duration-150 select-none group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B42F22] ${
             filterStatus === 'IZIN'
-              ? 'bg-[#FAF0ED] border-[#E8BCB0] ring-1 ring-[#A8382B]'
-              : 'bg-white border-[#DCE5E0] hover:border-[#A8382B]'
+              ? 'bg-[#FDECEB] border-[#B42F22] ring-1 ring-[#B42F22]'
+              : 'bg-white border-[#D8E5DC] hover:border-[#B42F22]'
           }`}
           title="Klik untuk memfilter agenda yang izin / batal"
           aria-label={`${totalIzin} forum izin / batal. Klik untuk filter.`}
         >
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A2F1B]">
+            <span className="text-xs font-semibold text-[#B42F22]">
               Izin / Batal
             </span>
-            <div className="text-2xl font-black text-[#8A2F1B] mt-1 font-serif">
+            <div className="text-2xl font-extrabold text-[#B42F22] mt-1 font-serif">
               {isLoading && events.length === 0 ? (
                 <span className="inline-block w-12 h-7 bg-red-100/80 rounded animate-pulse" />
               ) : error && events.length === 0 ? (
-                <span className="text-stone-400 font-sans text-xl">—</span>
+                <span className="text-[#5C6D66] font-sans text-xl">-</span>
               ) : (
                 `${totalIzin} Forum`
               )}
             </div>
-            <p className="text-xs text-[#8A2F1B]/80 mt-0.5">
+            <p className="text-xs text-[#B42F22] mt-0.5">
               {filterStatus === 'IZIN' ? 'Filter aktif' : 'Surat mepet / ujian'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-lg bg-[#FAF0ED] text-[#8A2F1B] flex items-center justify-center shrink-0 border border-[#E8BCB0] group-hover:scale-108 transition-transform duration-200">
-            <XCircle className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-lg bg-[#FDECEB] text-[#B42F22] flex items-center justify-center shrink-0">
+            <XCircle className="w-5 h-5" aria-hidden="true" />
           </div>
-        </motion.div>
+        </motion.button>
 
       </div>
 

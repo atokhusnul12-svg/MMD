@@ -12,7 +12,6 @@ import {
   Printer,
   RefreshCw,
   Clock,
-  Sparkles,
   HelpCircle,
   ExternalLink,
   ShieldCheck,
@@ -249,13 +248,13 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
             <span>/</span>
             <span className="text-[#0F1714] font-semibold">Keuangan</span>
           </div>
-          <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2">
+          <h1 className="font-serif text-2xl sm:text-[26px] font-bold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2">
             <span>Ringkasan Keuangan RAB &amp; LPJ</span>
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#FEF4D6] text-[#855D00] inline-flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3" />
+            <span className="font-sans text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FEF4D6] text-[#7A5600] inline-flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" aria-hidden="true" />
               <span>Khusus Admin</span>
             </span>
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
+            <span className="font-sans text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
               {yearMeta.shortLabel}
             </span>
           </h1>
@@ -395,148 +394,103 @@ export default function KeuanganClient({ tahunAjaran, initialData, serverError =
       {/* ============================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 print-avoid-break">
         {/* Kartu 1: RAB (Anggaran Masuk) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0.78, y: 12 }}
-          animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.3, delay: 0, ease: [0.2, 0, 0, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.2 } }}
+        <motion.button
+          type="button"
           whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => smartScrollTo('section-rekap-keuangan')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              smartScrollTo('section-rekap-keuangan');
-            }
-          }}
-          className="p-5 sm:p-6 rounded-[22px] bg-white border border-[#DCEBD8] bento-shadow flex flex-col justify-between hover:border-[#4FA8A1]/60 transition-all duration-200 cursor-pointer group select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
+          className="w-full text-left p-5 sm:p-6 rounded-[22px] bg-white border border-[#D8E5DC] bento-shadow flex flex-col justify-between hover:border-[#246D67]/60 transition-colors duration-150 cursor-pointer group select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46]"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[12px] font-semibold text-[#5C6D66]">
               Total Subsidi / Pemasukan (RAB)
             </span>
-            <div className="w-10 h-10 rounded-[12px] bg-[#8BE09E] text-[#145A32] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-              <TrendingUp className="w-[18px] h-[18px]" />
-            </div>
+            <span className="w-10 h-10 rounded-[12px] bg-[#DCEFE4] text-[#115E37] flex items-center justify-center shrink-0">
+              <TrendingUp className="w-[18px] h-[18px]" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-3">
+          <div className="mt-3 w-full">
             <div className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight truncate tabular-nums">
               <CountUp
                 target={activeKeuangan.subsidi}
                 prefix="Rp "
-                duration={850}
+                duration={550}
               />
             </div>
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[#5C6D66] mt-2 pt-2 border-t border-[#DCEBD8]">
+            <div className="flex items-center justify-between gap-1 text-[11px] text-[#5C6D66] mt-2 pt-2 border-t border-[#D8E5DC]">
               <span className="truncate">{activeKeuangan.label}</span>
               <span className="text-[#157A46] font-semibold shrink-0">Lihat Rekap ↓</span>
             </div>
           </div>
-        </motion.div>
+        </motion.button>
 
         {/* Kartu 2: LPJ (Pengeluaran Realisasi) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0.78, y: 12 }}
-          animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.3, delay: 0.05, ease: [0.2, 0, 0, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.2 } }}
+        <motion.button
+          type="button"
           whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => smartScrollTo('section-chart-keuangan')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              smartScrollTo('section-chart-keuangan');
-            }
-          }}
-          className="p-5 sm:p-6 rounded-[22px] bg-white border border-[#DCEBD8] bento-shadow flex flex-col justify-between hover:border-[#C0392B]/45 transition-all duration-200 cursor-pointer group select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C0392B]"
+          className="w-full text-left p-5 sm:p-6 rounded-[22px] bg-white border border-[#D8E5DC] bento-shadow flex flex-col justify-between hover:border-[#B42F22]/45 transition-colors duration-150 cursor-pointer group select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B42F22]"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[12px] font-semibold text-[#5C6D66]">
               Total Pengeluaran / Realisasi (LPJ)
             </span>
-            <div className="w-10 h-10 rounded-[12px] bg-[#FDECEB] text-[#C0392B] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-              <TrendingDown className="w-[18px] h-[18px]" />
-            </div>
+            <span className="w-10 h-10 rounded-[12px] bg-[#FDECEB] text-[#B42F22] flex items-center justify-center shrink-0">
+              <TrendingDown className="w-[18px] h-[18px]" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-3">
+          <div className="mt-3 w-full">
             <div className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight truncate tabular-nums">
               <CountUp
                 target={activeKeuangan.pengeluaran}
                 prefix="Rp "
-                duration={850}
+                duration={550}
               />
             </div>
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[#5C6D66] mt-2 pt-2 border-t border-[#DCEBD8]">
+            <div className="flex items-center justify-between gap-1 text-[11px] text-[#5C6D66] mt-2 pt-2 border-t border-[#D8E5DC]">
               <span>
-                Realisasi: <strong className="text-[#C0392B]">
+                Realisasi: <strong className="text-[#B42F22]">
                   <CountUp
                     target={typeof activeKeuangan.serap === 'number' ? activeKeuangan.serap : parseFloat(activeKeuangan.serap) || 0}
                     decimals={1}
                     suffix="%"
-                    duration={750}
+                    duration={500}
                   />
                 </strong>
               </span>
               <span className="text-[#157A46] font-semibold shrink-0">Lihat Diagram ↓</span>
             </div>
           </div>
-        </motion.div>
+        </motion.button>
 
-        {/* Kartu 3: Saldo Kas (Finova Obsidian Focal Card) */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          initial={shouldReduceMotion ? false : { opacity: 0.78, y: 12 }}
-          animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.3, delay: 0.1, ease: [0.2, 0, 0, 1] }
-          }
-          whileHover={shouldReduceMotion ? {} : { y: -3, transition: { duration: 0.2 } }}
+        {/* Kartu 3: Saldo Kas (Obsidian Card) */}
+        <motion.button
+          type="button"
           whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
           onClick={() => smartScrollTo('section-rekap-keuangan')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              smartScrollTo('section-rekap-keuangan');
-            }
-          }}
-          className="p-5 sm:p-6 rounded-[22px] obsidian-card-surface text-white bento-shadow flex flex-col justify-between cursor-pointer group select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#8BE09E]"
+          className="w-full text-left p-5 sm:p-6 rounded-[22px] obsidian-card-surface text-white bento-shadow flex flex-col justify-between cursor-pointer group select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#D9BA7C]"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A8B8B1]">
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-xs font-semibold text-[#A8B8B1]">
               Saldo Kas (Sisa Dana)
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E3F7EC] text-[#157A46] text-[10px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#E3F7EC] text-[#157A46] text-[10px] font-bold">
               Tersedia
             </span>
           </div>
-          <div className="mt-3">
+          <div className="mt-3 w-full">
             <div className="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight truncate tabular-nums">
               <CountUp
                 target={activeKeuangan.saldo}
                 prefix="Rp "
-                duration={850}
+                duration={550}
               />
             </div>
             <div className="flex items-center justify-between gap-1 text-[11px] text-[#A8B8B1] mt-2 pt-2 border-t border-[#252D2B]">
               <span className="truncate">Sisa anggaran kas periode ini</span>
-              <span className="text-[#8BE09E] font-semibold shrink-0">Lihat Rekap ↓</span>
+              <span className="text-[#D9BA7C] font-semibold shrink-0">Lihat Rekap ↓</span>
             </div>
           </div>
-        </motion.div>
+        </motion.button>
       </div>
 
       {/* ============================================================== */}

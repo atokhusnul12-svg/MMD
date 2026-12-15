@@ -32,8 +32,8 @@ export default function Waka1SummaryCards({
       badgeCls: 'bg-[#F4F8F5] text-[#5C6D66]',
       icon: Users,
       bgActive: 'border-[#0D1110] ring-2 ring-[#0D1110]/15',
-      bgNormal: 'bg-white border-[#DCEBD8]',
-      iconWrap: 'bg-[#8BE09E] text-[#145A32]',
+      bgNormal: 'bg-white border-[#D8E5DC]',
+      iconWrap: 'bg-[#D8ECEA] text-[#17514C]',
     },
     {
       id: 'BEBAS',
@@ -44,100 +44,82 @@ export default function Waka1SummaryCards({
           target={persenNum}
           decimals={persenDecimals}
           suffix="%"
-          duration={900}
+          duration={550}
           threshold={0.5}
         />
       ),
       badgeCls: 'bg-[#E3F7EC] text-[#157A46]',
       icon: CheckCircle2,
       bgActive: 'border-[#157A46] ring-2 ring-[#157A46]/20',
-      bgNormal: 'bg-white border-[#DCEBD8]',
-      iconWrap: 'bg-[#8BE09E] text-[#145A32]',
+      bgNormal: 'bg-white border-[#D8E5DC]',
+      iconWrap: 'bg-[#DCEFE4] text-[#115E37]',
     },
     {
       id: 'TAKZIR',
       title: 'Pernah Kena Takziran',
       numValue: totalKenaTakziran,
       badge: '1 Bulan+',
-      badgeCls: 'bg-[#FDECEB] text-[#C0392B]',
+      badgeCls: 'bg-[#FDECEB] text-[#B42F22]',
       icon: AlertTriangle,
-      bgActive: 'border-[#C0392B] ring-2 ring-[#C0392B]/20',
-      bgNormal: 'bg-white border-[#DCEBD8]',
-      iconWrap: 'bg-[#FDECEB] text-[#C0392B]',
+      bgActive: 'border-[#B42F22] ring-2 ring-[#B42F22]/20',
+      bgNormal: 'bg-white border-[#D8E5DC]',
+      iconWrap: 'bg-[#FDECEB] text-[#B42F22]',
     },
     {
       id: 'KHUSUS',
       title: 'Perhatian Khusus (≥3 Bln)',
       numValue: totalPerhatianKhusus,
       badge: 'Pembinaan',
-      badgeCls: 'bg-[#FEF4D6] text-[#855D00]',
+      badgeCls: 'bg-[#FEF4D6] text-[#7A5600]',
       icon: ShieldAlert,
-      bgActive: 'border-[#855D00] ring-2 ring-[#F4C430]/35',
-      bgNormal: 'bg-white border-[#DCEBD8]',
-      iconWrap: 'bg-[#F9D45B] text-[#5C4300]',
+      bgActive: 'border-[#7A5600] ring-2 ring-[#C6A66B]/40',
+      bgNormal: 'bg-white border-[#D8E5DC]',
+      iconWrap: 'bg-[#F7ECCE] text-[#6E4D00]',
     },
   ];
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
-      {cards.map((c, idx) => {
+      {cards.map((c) => {
         const IconComponent = c.icon;
         const isActive = statusFilter === c.id;
 
         return (
-          <motion.div
+          <motion.button
             key={c.id}
-            role="button"
-            tabIndex={0}
-            initial={shouldReduceMotion ? false : { opacity: 0.78, y: 10 }}
-            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.28,
-              delay: idx * 0.04,
-              ease: [0.2, 0, 0, 1],
-            }}
-            whileHover={
-              shouldReduceMotion
-                ? undefined
-                : { y: -3, transition: { duration: 0.2, ease: 'easeOut' } }
-            }
+            type="button"
+            aria-pressed={isActive}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
             onClick={() => onSelectStatusFilter && onSelectStatusFilter(c.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (onSelectStatusFilter) onSelectStatusFilter(c.id);
-              }
-            }}
-            className={`p-[22px] rounded-[22px] border transition-all duration-200 cursor-pointer bento-shadow hover:border-[#4FA8A1]/50 group select-none flex flex-col justify-between gap-3 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
+            className={`w-full text-left p-[22px] rounded-[22px] border transition-colors duration-150 cursor-pointer bento-shadow hover:border-[#246D67]/60 group select-none flex flex-col justify-between gap-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] ${
               c.bgNormal
             } ${isActive ? c.bgActive : ''}`}
             title={`Filter status: ${c.title}`}
             aria-label={`${c.title}: ${c.numValue}`}
           >
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 w-full">
               <span className="text-[13px] font-semibold text-[#5C6D66] leading-snug">
                 {c.title}
               </span>
-              <div
-                className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200 ${c.iconWrap}`}
+              <span
+                className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 ${c.iconWrap}`}
               >
-                <IconComponent className="w-[18px] h-[18px]" />
-              </div>
+                <IconComponent className="w-[18px] h-[18px]" aria-hidden="true" />
+              </span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-[32px] sm:text-[34px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-[32px] sm:text-[34px] font-extrabold leading-none tracking-[-0.75px] text-[#0F1714] tabular-nums">
                 <CountUp
                   target={c.numValue}
-                  duration={800}
+                  duration={500}
                   threshold={0.5}
                 />
-              </div>
-              <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${c.badgeCls}`}>
+              </span>
+              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums shrink-0 ${c.badgeCls}`}>
                 {c.badge}
               </span>
             </div>
-          </motion.div>
+          </motion.button>
         );
       })}
     </div>

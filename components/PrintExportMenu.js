@@ -103,7 +103,7 @@ export default function PrintExportMenu({
             align === 'left' ? 'left-0' : 'right-0'
           }`}
         >
-          <div className="px-3 py-1.5 border-b border-[#F0EFE9] text-[10px] font-bold uppercase tracking-wider text-[#5C6E66]">
+          <div className="px-3 py-1.5 border-b border-[#E4F0E8] text-[11px] font-semibold text-[#5C6D66]">
             F4 Portrait • Narrow • Book Antiqua
           </div>
 

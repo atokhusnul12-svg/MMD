@@ -55,7 +55,7 @@ export default function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569] block truncate group-hover:text-[#0A192F] transition-colors duration-200">
+            <span className="text-xs font-semibold text-[#5C6D66] block truncate group-hover:text-[#0F1714] transition-colors duration-150">
               {title}
             </span>
             {isInteractive && (
@@ -165,22 +165,15 @@ export default function StatCard({
   if (onClick) {
     return (
       <motion.div {...motionProps} className="h-full print-avoid-break">
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={onClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onClick(e);
-            }
-          }}
-          className={containerClasses}
+          className={`w-full text-left ${containerClasses}`}
           aria-label={calculatedAriaLabel}
           title={titleTooltip || `Klik untuk melihat detail ${title}`}
         >
           {content}
-        </div>
+        </button>
       </motion.div>
     );
   }

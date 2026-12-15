@@ -5,7 +5,7 @@ import { getCachedHomeDashboardData } from '@/lib/cachedData';
 import { extractAcademicYearFromSearchParams } from '@/lib/academicYears';
 
 export const metadata = {
-  title: 'Beranda — MMD Darussalamah',
+  title: 'Beranda • MMD Darussalamah',
   description:
     'Portal Resmi Majlis Musyawaroh Darussalam (MMD), Madrasah Islamiyah Darussalamah, Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri.',
 };

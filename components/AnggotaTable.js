@@ -195,7 +195,7 @@ export default function AnggotaTable({
               placeholder="Cari nama santri / domisili..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] placeholder-[#5C6E66]/60 bg-white"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#DCE5E0] text-sm focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F]/20 text-[#26332E] placeholder-[#5C6D66] bg-white"
             />
           </div>
 
@@ -316,7 +316,7 @@ export default function AnggotaTable({
                         whileHover={{ scale: 1.01, x: 2 }}
                         whileTap={{ scale: 0.98 }}
                         transition={{ duration: 0.15, ease: 'easeOut' }}
-                        className="text-left font-bold text-[#26332E] hover:text-[#1D7A6F] inline-flex items-center gap-2 group cursor-pointer focus:outline-hidden"
+                        className="text-left font-bold text-[#0F1714] hover:text-[#17514C] inline-flex items-center gap-2 group cursor-pointer rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-1"
                         title="Klik untuk melihat detail profil santri & riwayat bahtsu"
                       >
                         <span className="group-hover:underline underline-offset-2 decoration-[#1D7A6F]">

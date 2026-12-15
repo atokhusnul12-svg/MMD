@@ -35,15 +35,15 @@ import { smartScrollTo } from '@/lib/scrollTo';
 const ITEMS_PER_PAGE = 50;
 
 const JENJANG_PILL = {
-  MI: 'bg-[#E8F1FD] text-[#1D5BB8]',
-  MTs: 'bg-[#FEF4D6] text-[#855D00]',
+  MI: 'bg-[#E8F1EF] text-[#17514C]',
+  MTs: 'bg-[#FEF4D6] text-[#7A5600]',
   MA: 'bg-[#E3F7EC] text-[#157A46]',
 };
 
 const AVATAR_TONE = {
-  MI: 'bg-[#7FD1D4] text-[#13565C]',
-  MTs: 'bg-[#F9D45B] text-[#5C4300]',
-  MA: 'bg-[#8BE09E] text-[#145A32]',
+  MI: 'bg-[#D8ECEA] text-[#17514C]',
+  MTs: 'bg-[#F7ECCE] text-[#6E4D00]',
+  MA: 'bg-[#DCEFE4] text-[#115E37]',
 };
 
 function getInitials(name) {
@@ -224,9 +224,9 @@ export default function DatabaseSantriClient({
             <span className="text-[#0F1714] font-semibold">Database Santri</span>
           </div>
 
-          <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
+          <h1 className="font-serif text-2xl sm:text-[26px] font-bold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
             <span>Database Santri</span>
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46]">
+            <span className="font-sans text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#E3F7EC] text-[#157A46]">
               {yearMeta.shortLabel}
             </span>
           </h1>
@@ -277,7 +277,7 @@ export default function DatabaseSantriClient({
           {/* 0. Banner Proyeksi Kenaikan Kelas (2027-2028) */}
           {promotionInfo?.active && (
             <div className="p-4 sm:p-5 rounded-[22px] obsidian-card-surface text-white bento-shadow flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-[12px] bg-[#F9D45B] text-[#5C4300] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-10 h-10 rounded-[12px] bg-[#F7ECCE] text-[#6E4D00] flex items-center justify-center shrink-0 mt-0.5">
                 <ArrowUpRight className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 space-y-1 text-xs sm:text-[13px]">
@@ -287,11 +287,11 @@ export default function DatabaseSantriClient({
                 <p className="text-[#A8B8B1] leading-relaxed">
                   <strong className="text-white">{promotionInfo.graduatedCount} santri 3 MA</strong> periode sebelumnya telah lulus dan dihapus;{' '}
                   <strong className="text-white">{promotionInfo.promotedCount} santri</strong> otomatis naik satu tingkat (
-                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">5 MI &amp; MIS/SP → 6 MI</code>,{' '}
-                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">6 MI → 1 MTs</code> s.d.{' '}
-                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#7FD1D4] px-1.5 py-0.5 rounded">2 MA → 3 MA</code>)
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#79C2B9] px-1.5 py-0.5 rounded">5 MI &amp; MIS/SP → 6 MI</code>,{' '}
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#79C2B9] px-1.5 py-0.5 rounded">6 MI → 1 MTs</code> s.d.{' '}
+                  <code className="font-mono text-[11px] bg-[#171C1B] text-[#79C2B9] px-1.5 py-0.5 rounded">2 MA → 3 MA</code>)
                   dengan biodata lengkap tetap tersimpan dan catatan takziran/presensi dimulai bersih. Angkatan{' '}
-                  <strong className="text-[#F9D45B]">{promotionInfo.emptyIntakeLabels?.join(' & ')}</strong> sengaja dikosongkan dan siap diisi tahun depan.
+                  <strong className="text-[#D9BA7C]">{promotionInfo.emptyIntakeLabels?.join(' & ')}</strong> sengaja dikosongkan dan siap diisi tahun depan.
                 </p>
               </div>
             </div>
@@ -335,7 +335,7 @@ export default function DatabaseSantriClient({
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[13px] font-semibold text-[#5C6D66]">Tafaqquh / Mubahitsin</span>
-                <span className="w-10 h-10 rounded-[12px] bg-[#7FD1D4] text-[#13565C] inline-flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-[12px] bg-[#D8ECEA] text-[#17514C] inline-flex items-center justify-center shrink-0">
                   <ClipboardCheck className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
               </div>
@@ -356,7 +356,7 @@ export default function DatabaseSantriClient({
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[13px] font-semibold text-[#5C6D66]">Anggota LBM</span>
-                <span className="w-10 h-10 rounded-[12px] bg-[#F9D45B] text-[#5C4300] inline-flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-[12px] bg-[#F7ECCE] text-[#6E4D00] inline-flex items-center justify-center shrink-0">
                   <Layers className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
               </div>
@@ -392,7 +392,7 @@ export default function DatabaseSantriClient({
             </button>
           </div>
 
-          {/* 2. Panel Kelompok Angkatan (9 Pill Cards — Obsidian Active) */}
+          {/* 2. Panel Kelompok Angkatan (9 Kartu Pill, Obsidian Active) */}
           <section className="bg-white rounded-[22px] border border-[#DCEBD8] bento-shadow p-[22px] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -466,12 +466,12 @@ export default function DatabaseSantriClient({
                         {ag.label}
                       </span>
                       <span
-                        className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-full tabular-nums ${
+                        className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-md tabular-nums ${
                           isSelected
-                            ? 'bg-[#F9D45B] text-[#5C4300]'
+                            ? 'bg-[#D9BA7C] text-[#0F1714]'
                             : ag.isEmptyIntake
-                            ? 'bg-[#FEF4D6] text-[#855D00]'
-                            : 'bg-white text-[#157A46] border border-[#DCEBD8]'
+                            ? 'bg-[#FEF4D6] text-[#7A5600]'
+                            : 'bg-white text-[#157A46] border border-[#D8E5DC]'
                         }`}
                       >
                         {ag.count}
@@ -484,7 +484,7 @@ export default function DatabaseSantriClient({
                       }`}
                     >
                       {ag.isEmptyIntake ? (
-                        <span className={isSelected ? 'text-[#F9D45B] font-semibold' : 'text-[#855D00] font-semibold'}>
+                        <span className={isSelected ? 'text-[#D9BA7C] font-semibold' : 'text-[#7A5600] font-semibold'}>
                           Kosong • Siap diisi
                         </span>
                       ) : (
@@ -519,7 +519,7 @@ export default function DatabaseSantriClient({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama santri, kota asal, kelas, domisili, atau ID LBM..."
                     aria-label="Cari nama santri"
-                    className="w-full pl-11 pr-4 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-sm text-[#0F1714] placeholder:text-[#5C6D66]/80 focus:outline-hidden focus:bg-white focus:border-[#157A46] focus:ring-2 focus:ring-[#157A46]/15 transition-colors"
+                    className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] text-sm text-[#0F1714] placeholder:text-[#5C6D66] focus:outline-hidden focus:bg-white focus:border-[#157A46] focus:ring-2 focus:ring-[#157A46]/15 transition-colors"
                   />
                 </div>
 
@@ -528,7 +528,7 @@ export default function DatabaseSantriClient({
                     value={selectedAngkatan}
                     onChange={(e) => setSelectedAngkatan(e.target.value)}
                     aria-label="Pilih Angkatan"
-                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Angkatan</option>
                     {angkatanList.map((ag) => (
@@ -544,7 +544,7 @@ export default function DatabaseSantriClient({
                     value={selectedDomisili}
                     onChange={(e) => setSelectedDomisili(e.target.value)}
                     aria-label="Filter Domisili"
-                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Domisili</option>
                     {domisiliList.map((d) => (
@@ -560,7 +560,7 @@ export default function DatabaseSantriClient({
                     value={selectedBadgeFilter}
                     onChange={(e) => setSelectedBadgeFilter(e.target.value)}
                     aria-label="Filter Status Riwayat"
-                    className="w-full px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] text-xs sm:text-sm font-medium text-[#0F1714] focus:outline-hidden focus:bg-white focus:border-[#157A46] cursor-pointer"
                   >
                     <option value="ALL">Semua Status</option>
                     <option value="WAKA2">Anggota Tafaqquh / Mubahitsin</option>
@@ -577,7 +577,7 @@ export default function DatabaseSantriClient({
                       type="button"
                       onClick={handleResetFilters}
                       title="Reset semua filter"
-                      className="w-full md:w-auto px-3.5 py-2.5 rounded-full border border-[#DCEBD8] bg-[#F4F8F5] text-[#5C6D66] hover:text-[#C0392B] hover:bg-[#FDECEB] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
+                      className="w-full md:w-auto min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] text-[#5C6D66] hover:text-[#B42F22] hover:bg-[#FDECEB] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" aria-hidden="true" />
                       <span className="md:hidden">Reset</span>
@@ -703,14 +703,14 @@ export default function DatabaseSantriClient({
 
                               <div className="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0 pl-12 md:pl-0">
                                 {hasW2 && firstProg && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E3F7EC] text-[#157A46]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#E3F7EC] text-[#157A46]">
                                     <ClipboardCheck className="w-3 h-3" aria-hidden="true" />
-                                    {firstProg.programName.replace('Tarbiyatul ', '')} ({firstProg.overall?.persenHadirText || '—'})
+                                    {firstProg.programName.replace('Tarbiyatul ', '')} ({firstProg.overall?.persenHadirText || '-'})
                                   </span>
                                 )}
 
                                 {hasLbm && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F1FD] text-[#1D5BB8]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#E8F1EF] text-[#17514C]">
                                     <Layers className="w-3 h-3" aria-hidden="true" />
                                     LBM
                                   </span>

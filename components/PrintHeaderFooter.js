@@ -54,6 +54,8 @@ export function FormalPrintDocument({
                 <img
                   src="/print-kop.jpg"
                   alt="Kop Resmi Majlis Musyawarah Darussalamah"
+                  width={1024}
+                  height={188}
                   className="print-kop-img"
                 />
               </div>
@@ -68,8 +70,8 @@ export function FormalPrintDocument({
                 {/* Judul Dokumen Resmi */}
                 {(title || subtitle) && (
                   <div className="print-doc-title-block">
-                    {title && <h1 className="print-doc-title">{title}</h1>}
-                    {subtitle && <h2 className="print-doc-subtitle">{subtitle}</h2>}
+                    {title && <p className="print-doc-title">{title}</p>}
+                    {subtitle && <p className="print-doc-subtitle">{subtitle}</p>}
                     <p className="print-doc-period">{activeYearMeta.fullLabel}</p>
                   </div>
                 )}
@@ -122,6 +124,8 @@ export function FormalPrintDocument({
                 <img
                   src="/print-footer.png"
                   alt="Footer Resmi Majlis Musyawarah Darussalamah"
+                  width={1024}
+                  height={118}
                   className="print-footer-img"
                 />
               </div>
@@ -153,12 +157,14 @@ export function PrintHeader({
         <img
           src="/print-kop.jpg"
           alt="Kop Resmi Majlis Musyawarah Darussalamah"
+          width={1024}
+          height={188}
           className="print-kop-img"
         />
       </div>
       <div className="print-doc-title-block">
-        {title && <h1 className="print-doc-title">{title}</h1>}
-        {subtitle && <h2 className="print-doc-subtitle">{subtitle}</h2>}
+        {title && <p className="print-doc-title">{title}</p>}
+        {subtitle && <p className="print-doc-subtitle">{subtitle}</p>}
         <p className="print-doc-period">{activeYearMeta.fullLabel}</p>
       </div>
       {(filterInfo || totalInfo) && (

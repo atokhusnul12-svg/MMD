@@ -13,26 +13,26 @@ import ScrollProgressBar from '@/components/motion/ScrollProgressBar';
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
 const sourceCodePro = Source_Code_Pro({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
-  variable: '--font-mono',
+  variable: '--font-code',
   display: 'swap',
 });
 
 const lora = Lora({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-serif',
+  weight: ['500', '600', '700'],
+  variable: '--font-lora',
   display: 'swap',
 });
 
 export const metadata = {
-  title: 'MMD • Majlis Musyawaroh Darussalam — Madrasah Islamiyah Darussalamah',
+  title: 'MMD • Majlis Musyawaroh Darussalam, Madrasah Islamiyah Darussalamah',
   description:
     'Portal Resmi Majlis Musyawaroh Darussalam (MMD), Madrasah Islamiyah Darussalamah, Pondok Pesantren Darussalam Sumbersari Kencong Pare Kediri.',
   manifest: '/manifest.json',

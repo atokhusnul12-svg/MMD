@@ -54,29 +54,28 @@ async function Waka2Content({ searchParamsPromise }) {
       {/* Header Halaman Dashboard WAKA II MMD (Finova Obsidian Focal Hero) */}
       <div className="relative overflow-hidden rounded-[24px] obsidian-card-surface text-white p-6 sm:p-8 lg:p-9 bento-shadow">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="max-w-3xl space-y-3">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#171C1B] text-[11px] font-bold text-[#8BE09E] border border-[#252D2B]">
+          <div className="max-w-3xl space-y-2.5">
+            <p className="text-xs font-semibold text-[#D9BA7C]">
               {yearMeta.fullLabel}
-            </span>
+            </p>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-              WAKA II — Program Akademik
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+              WAKA II: Program Akademik
             </h1>
 
             <p className="text-xs sm:text-sm text-[#A8B8B1] leading-relaxed max-w-2xl">
-              Sistem pemantauan presensi santri dan jurnal kajian fiqih Madrasah Islamiyah Darussalamah untuk {yearMeta.fullLabel}.
-              Kelola dan pantau aktivitas 3 program akademik terpadu yang tersinkron langsung dengan Google Sheets dan Google Docs.
+              Pemantauan presensi santri dan jurnal kajian fiqih untuk 3 program akademik MMD Darussalamah, tersinkron dengan Google Sheets dan Google Docs.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#A8B8B1]">
               <span className="flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[#8BE09E]" /> 3 Program Utama
+                <Layers className="w-4 h-4 text-[#8BE09E]" aria-hidden="true" /> 3 Program Utama
               </span>
               <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#7FD1D4]" /> Absensi Presensi Digital
+                <Users className="w-4 h-4 text-[#79C2B9]" aria-hidden="true" /> Presensi Digital
               </span>
               <span className="flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-[#F9D45B]" /> Jurnal Kajian Terpisah per Periode
+                <FileText className="w-4 h-4 text-[#D9BA7C]" aria-hidden="true" /> Jurnal Kajian per Periode
               </span>
             </div>
           </div>

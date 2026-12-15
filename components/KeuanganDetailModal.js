@@ -286,7 +286,7 @@ export default function KeuanganDetailModal({
       {/* DOKUMEN CETAK RESMI RINCIAN KEUANGAN F4 PORTRAIT • BOOK ANTIQUA (PRINT-ONLY) */}
       <FormalPrintDocument
         id="print-doc-keuangan-modal"
-        title={`RINCIAN ANGGARAN & REALISASI — ${String(displayTitle || '').toUpperCase()}`}
+        title={`RINCIAN ANGGARAN & REALISASI: ${String(displayTitle || '').toUpperCase()}`}
         subtitle={sheetData?.title || 'BENDAHARA MAJLIS MUSYAWAROH DARUSSALAM (MMD)'}
         tahunAjaran={tahunAjaran}
         filterInfo={sheetData?.docNumber || `Periode: ${displayTitle}`}
@@ -456,7 +456,7 @@ export default function KeuanganDetailModal({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 {/* Plafon RAB */}
                 <div className="p-3 rounded-xl bg-white border border-[#DCE5E0] shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#5C6D66]">
                     <span>RAB (Masuk)</span>
                     <TrendingUp className="w-3.5 h-3.5 text-[#1D7A6F]" />
                   </div>
@@ -468,7 +468,7 @@ export default function KeuanganDetailModal({
 
                 {/* Realisasi LPJ */}
                 <div className="p-3 rounded-xl bg-[#FAF0ED]/50 border border-[#E8BCB0] shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#8A2F1B]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#B42F22]">
                     <span>LPJ (Realisasi)</span>
                     <TrendingDown className="w-3.5 h-3.5 text-[#8A2F1B]" />
                   </div>
@@ -480,7 +480,7 @@ export default function KeuanganDetailModal({
 
                 {/* Saldo Kas */}
                 <div className="p-3 rounded-xl bg-[#FAF3E6]/50 border border-[#ECD8A5] shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#8C6D23]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#7A5600]">
                     <span>Saldo Kas</span>
                     <Wallet className="w-3.5 h-3.5 text-[#8C6D23]" />
                   </div>
@@ -492,7 +492,7 @@ export default function KeuanganDetailModal({
 
                 {/* Rasio Serap */}
                 <div className="p-3 rounded-xl bg-[#E8F5F3]/50 border border-[#C8E3DC] shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#17514C]">
                     <span>Rasio Serap</span>
                     <Percent className="w-3.5 h-3.5 text-[#1D7A6F]" />
                   </div>
@@ -532,7 +532,7 @@ export default function KeuanganDetailModal({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari rincian barang/kegiatan..."
-                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] placeholder-[#5C6E66]/60 focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F] transition-colors"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#DCE5E0] bg-white text-[#26332E] placeholder-[#5C6D66] focus:outline-hidden focus:border-[#1D7A6F] focus:ring-1 focus:ring-[#1D7A6F] transition-colors"
                   />
                   {searchQuery && (
                     <button

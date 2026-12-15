@@ -9,7 +9,6 @@ import {
   Wallet,
   CalendarDays,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
   Database,
 } from 'lucide-react';
@@ -166,8 +165,7 @@ export default function PortalWakaCards({ tahunAjaran }) {
             Pilih bidang kepengurusan MMD untuk membuka sistem informasi dan manajemen data ({academicYear.fullLabel}).
           </p>
         </div>
-        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto shrink-0 ${academicYear.statusMeta.badgeClass}`}>
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border self-start sm:self-auto shrink-0 ${academicYear.statusMeta.badgeClass}`}>
           <span>{academicYear.shortLabel} • {visibleItems.length} Menu Utama</span>
         </div>
       </div>

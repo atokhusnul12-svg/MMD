@@ -374,7 +374,7 @@ export default function Waka1PrintDocument({
 
       {/* Bagian III: Daftar Santri Rinci */}
       <h3 className="print-section-heading">
-        III. Daftar Rinci — {scopeLabelMap[globalScope]} ({printedCount} Santri)
+        III. Daftar Rinci: {scopeLabelMap[globalScope]} ({printedCount} Santri)
       </h3>
 
       {sections.length === 0 ? (

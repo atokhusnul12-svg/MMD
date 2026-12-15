@@ -172,7 +172,7 @@ export default function Waka1Table({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari santri berdasarkan nama, kelas, atau domisili..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#DCE5E0] bg-white text-xs sm:text-sm text-[#26332E] placeholder-[#5C6E66]/70 focus:outline-hidden focus:border-[#1D7A6F] focus:ring-2 focus:ring-[#1D7A6F]/15 transition-all shadow-2xs"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#DCE5E0] bg-white text-xs sm:text-sm text-[#26332E] placeholder-[#5C6D66] focus:outline-hidden focus:border-[#1D7A6F] focus:ring-2 focus:ring-[#1D7A6F]/15 transition-all shadow-2xs"
             />
             {search && (
               <button

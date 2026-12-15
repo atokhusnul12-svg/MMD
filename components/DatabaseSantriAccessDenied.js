@@ -40,7 +40,7 @@ export default function DatabaseSantriAccessDenied({ tahunAjaran, nextPath = '/d
           <div className="w-12 h-12 rounded-2xl bg-[#E3F7EC] text-[#157A46] border border-[#8BE09E]/50 flex items-center justify-center mx-auto">
             <RefreshCw className="w-5 h-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-bold text-[#0F1714]">
+          <h1 className="font-serif text-lg font-bold text-[#0F1714]">
             Memuat Database Santri...
           </h1>
           <p className="text-xs sm:text-sm text-[#5C6D66]">
@@ -67,26 +67,26 @@ export default function DatabaseSantriAccessDenied({ tahunAjaran, nextPath = '/d
 
       <div className="max-w-lg mx-auto py-2 sm:py-6">
         <div className="relative overflow-hidden bg-white rounded-[26px] border border-[#DCEBD8] p-6 sm:p-9 bento-shadow text-center space-y-5">
-          <div className="w-16 h-16 rounded-[18px] bg-[#0D1110] text-[#F9D45B] flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-[18px] bg-[#0D1110] text-[#D9BA7C] flex items-center justify-center mx-auto">
             <Lock className="w-7 h-7" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FEF4D6] text-[#855D00]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-[#FEF4D6] text-[#7A5600]">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Akses Terbatas • Khusus Admin</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F1714] tracking-tight pt-1">
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#0F1714] tracking-tight pt-1">
               Halaman Database Santri Hanya untuk Admin
             </h1>
 
             <p className="text-xs sm:text-sm text-[#5C6D66] leading-relaxed">
-              Direktori biodata santri, data orang tua, alamat asal, dan riwayat akademik lintas WAKA MMD Darussalamah bersifat internal dan hanya dapat dilihat setelah masuk sebagai Administrator.
+              Biodata santri, data orang tua, alamat asal, dan riwayat akademik lintas WAKA hanya tersedia untuk Administrator yang sudah masuk.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F8F5] border border-[#DCEBD8] text-xs text-[#5C6D66]">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F4F8F5] border border-[#D8E5DC] text-xs text-[#5C6D66]">
             <CalendarRange className="w-3.5 h-3.5 text-[#157A46] shrink-0" aria-hidden="true" />
             <span>
               Periode aktif: <strong className="text-[#0F1714]">{yearMeta.fullLabel}</strong>
@@ -98,7 +98,7 @@ export default function DatabaseSantriAccessDenied({ tahunAjaran, nextPath = '/d
               href={loginHref}
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0D1110] hover:bg-[#1E2624] active:scale-[0.99] text-white text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#157A46] focus-visible:ring-offset-2"
             >
-              <LogIn className="w-4 h-4 text-[#8BE09E]" aria-hidden="true" />
+              <LogIn className="w-4 h-4 text-[#D9BA7C]" aria-hidden="true" />
               <span>Login sebagai Admin</span>
             </Link>
 

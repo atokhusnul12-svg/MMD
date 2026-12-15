@@ -236,9 +236,9 @@ export default function Waka1Client({
               <span className="text-[#0F1714] font-semibold">WAKA I</span>
             </div>
 
-            <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
-              <span>WAKA I — Data Takziran Musyawaroh</span>
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
+            <h1 className="font-serif text-2xl sm:text-[26px] font-bold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
+              <span>WAKA I: Data Takziran Musyawaroh</span>
+              <span className="font-sans text-[11px] font-bold px-3 py-1 rounded-lg bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
                 {yearMeta.shortLabel}
               </span>
             </h1>

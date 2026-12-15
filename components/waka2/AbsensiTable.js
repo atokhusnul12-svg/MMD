@@ -15,7 +15,6 @@ import {
   Info,
   CheckCircle2,
   Clock,
-  Sparkles,
   ChevronDown,
   ClipboardCheck,
   Trash2,
@@ -56,8 +55,8 @@ function StatusBadge({ status, value }) {
 }
 
 function PersenBadge({ persen, persenText }) {
-  if (persen === null || persen === undefined || persenText === '—') {
-    return <span className="text-[#5C6E66]/40 text-xs font-mono">—</span>;
+  if (persen === null || persen === undefined || persenText === '-') {
+    return <span className="text-[#5C6D66] text-xs font-mono">-</span>;
   }
 
   const p = typeof persen === 'number' ? persen : parseFloat(String(persen).replace('%', ''));
@@ -161,12 +160,12 @@ export default function AbsensiTable({
         labelPeriode: activeSingleMonth.name,
         totalSantri: agg?.totalSantriValid || filteredMembers.length,
         totalPertemuan: activeSingleMonth.pertemuanCount || 4,
-        persenKehadiran: agg?.rasioKehadiranTotal ? `${agg.rasioKehadiranTotal}%` : '—',
+        persenKehadiran: agg?.rasioKehadiranTotal ? `${agg.rasioKehadiranTotal}%` : '-',
         totalHadir: agg?.totalHadirSemua || 0,
         totalSakit: agg?.totalSakitSemua || 0,
         totalIzin: agg?.totalIzinSemua || 0,
         totalAlpa: agg?.totalAlpaSemua || 0,
-        avgPersenAnggota: agg?.avgKehadiranAnggota ? `${agg.avgKehadiranAnggota}%` : '—',
+        avgPersenAnggota: agg?.avgKehadiranAnggota ? `${agg.avgKehadiranAnggota}%` : '-',
       };
     }
 
@@ -218,7 +217,7 @@ export default function AbsensiTable({
           whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
           className="p-4 rounded-xl bg-white border border-[#DCE5E0] shadow-xs hover:shadow-md transition-shadow duration-200"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66]">
+          <span className="text-xs font-semibold text-[#5C6D66]">
             Total Santri Terdata
           </span>
           <div className="text-2xl font-black text-[#26332E] mt-1 font-serif">
@@ -240,7 +239,7 @@ export default function AbsensiTable({
           whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
           className="p-4 rounded-xl bg-[#E8F5F3] border border-[#C8E3DC] shadow-xs hover:shadow-md transition-shadow duration-200"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F]">
+          <span className="text-xs font-semibold text-[#17514C]">
             {selectedPeriod === 'ALL' ? 'Kehadiran Keseluruhan' : 'Kehadiran Periode'}
           </span>
           <div className="text-2xl font-black text-[#1D7A6F] mt-1 font-serif">
@@ -270,7 +269,7 @@ export default function AbsensiTable({
           whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
           className="p-4 rounded-xl bg-[#FAF3E6] border border-[#ECD8A5] shadow-xs hover:shadow-md transition-shadow duration-200"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D23]">
+          <span className="text-xs font-semibold text-[#7A5600]">
             Sakit &amp; Izin
           </span>
           <div className="text-2xl font-black text-[#8C6D23] mt-1 font-serif">
@@ -299,7 +298,7 @@ export default function AbsensiTable({
           whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.25, ease: 'easeOut' } }}
           className="p-4 rounded-xl bg-[#FAF0ED] border border-[#E8BCB0] shadow-xs hover:shadow-md transition-shadow duration-200"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A2F1B]">
+          <span className="text-xs font-semibold text-[#B42F22]">
             Alpa (Ghaib)
           </span>
           <div className="text-2xl font-black text-[#8A2F1B] mt-1 font-serif">
@@ -419,7 +418,7 @@ export default function AbsensiTable({
                   placeholder="Cari nama santri, domisili, atau kelas..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#DCE5E0] text-xs sm:text-sm focus:outline-hidden focus:border-[#1D7A6F] text-[#26332E] placeholder-[#5C6E66]/60 bg-white"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#DCE5E0] text-xs sm:text-sm focus:outline-hidden focus:border-[#1D7A6F] text-[#26332E] placeholder-[#5C6D66] bg-white"
                 />
               </div>
             </div>
@@ -586,7 +585,7 @@ export default function AbsensiTable({
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[#5C6E66]/40 text-xs font-mono">—</span>
+                              <span className="text-[#5C6D66] text-xs font-mono">-</span>
                             )}
                           </td>
                         );
@@ -760,7 +759,7 @@ export default function AbsensiTable({
                               <span className="text-[#8A2F1B]">{rec.alpa}</span>
                             </div>
                           ) : (
-                            <span className="text-[#5C6E66]/40 text-xs font-mono">—</span>
+                            <span className="text-[#5C6D66] text-xs font-mono">-</span>
                           )}
                         </td>
 
@@ -772,7 +771,7 @@ export default function AbsensiTable({
                               persenText={rec.persenHadirText}
                             />
                           ) : (
-                            <span className="text-[#5C6E66]/40 text-xs font-mono">—</span>
+                            <span className="text-[#5C6D66] text-xs font-mono">-</span>
                           )}
                         </td>
 

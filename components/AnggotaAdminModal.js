@@ -241,7 +241,7 @@ export default function AnggotaAdminModal({
 
             {/* Seksi 1: Identitas & Kelas */}
             <div className="space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F] flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-[#17514C] flex items-center gap-1.5">
                 <GraduationCap className="w-3.5 h-3.5 text-[#C6A66B]" />
                 Identitas Santri &amp; Pendidikan
               </h3>
@@ -351,7 +351,7 @@ export default function AnggotaAdminModal({
 
             {/* Seksi 2: Status Perkembangan */}
             <div className="space-y-2.5 pt-2 border-t border-[#DCE5E0]/70">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F] flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-[#17514C] flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-[#C6A66B]" />
                 Status Perkembangan Evaluasi <span className="text-[#A8382B]">*</span>
               </h3>
@@ -389,7 +389,7 @@ export default function AnggotaAdminModal({
 
             {/* Seksi 3: Data Pribadi Santri */}
             <div className="space-y-3 pt-2 border-t border-[#DCE5E0]/70">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D7A6F] flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-[#17514C] flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-[#C6A66B]" />
                 Data Biodata Santri
               </h3>

@@ -13,7 +13,6 @@ import {
   Plus,
   Trash2,
   Search,
-  Sparkles,
   Info,
   Clock,
   CalendarDays,
@@ -481,7 +480,7 @@ export default function EditBahsuModal({
             
             {/* Nomor Urut Agenda */}
             <div className="sm:col-span-4">
-              <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#5C6D66] mb-1.5">
                 Nomor Agenda (No.)
               </label>
               <input
@@ -500,7 +499,7 @@ export default function EditBahsuModal({
             {/* Tanggal Pelaksanaan */}
             <div className="sm:col-span-8">
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-[#5C6D66]">
                   Tanggal Pelaksanaan <span className="text-red-500">*</span>
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -557,7 +556,7 @@ export default function EditBahsuModal({
           {/* Baris 2: Nama Acara / Forum & Tempat Penyelenggara */}
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#5C6D66] mb-1.5">
                 Nama Forum / Acara Bahtsul Masail <span className="text-red-500">*</span>
               </label>
               <input
@@ -572,7 +571,7 @@ export default function EditBahsuModal({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#5C6D66] mb-1.5">
                 Lokasi / Pesantren Penyelenggara
               </label>
               <div className="relative">
@@ -602,7 +601,7 @@ export default function EditBahsuModal({
 
           {/* Baris 3: Status Keberangkatan */}
           <div>
-            <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#5C6D66] mb-1.5">
               Status Kegiatan
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -670,7 +669,7 @@ export default function EditBahsuModal({
           {/* Baris 4: Delegasi Santri */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-[#5C6D66]">
                 Pilih Siswa / Delegasi Santri LBM <span className="text-red-500">*</span>
               </label>
               <div className="flex items-center gap-2">
@@ -690,7 +689,7 @@ export default function EditBahsuModal({
             {showPicker && (
               <div className="mb-3 p-3 rounded-xl bg-[#F7F5EF] border border-[#DCE5E0] space-y-2 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#1D7A6F] uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-[#17514C]">
                     Daftar Santri Anggota LBM ({anggotaList.length} Santri)
                   </span>
                   <div className="flex items-center gap-1">
@@ -711,12 +710,13 @@ export default function EditBahsuModal({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#DCE5E0]">
-                  <Search className="w-3.5 h-3.5 text-[#5C6E66]" />
+                <div className="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#DCE5E0] focus-within:border-[#157A46] focus-within:ring-2 focus-within:ring-[#157A46]/25">
+                  <Search className="w-3.5 h-3.5 text-[#5C6E66]" aria-hidden="true" />
                   <input
                     type="text"
                     value={pickerSearch}
                     onChange={(e) => setPickerSearch(e.target.value)}
+                    aria-label="Cari nama santri, kelas, atau ID untuk memilih"
                     placeholder="Cari nama santri / kelas / ID untuk memilih..."
                     className="w-full text-xs text-[#26332E] focus:outline-hidden"
                   />
@@ -785,7 +785,7 @@ export default function EditBahsuModal({
             {parsedDelegates.matched.length > 0 && (
               <div className="space-y-1.5 mb-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#1D7A6F] uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-[#17514C]">
                     Santri Terpilih ({parsedDelegates.matched.length} Siswa):
                   </span>
                   <span className="text-[10px] text-[#5C6E66]">
@@ -821,7 +821,7 @@ export default function EditBahsuModal({
               </div>
             )}
 
-            <label className="block text-[11px] font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
               Teks Delegasi Lengkap (Disimpan ke DAFTAR PEMBERANGKATAN BAHSU)
             </label>
             <textarea
@@ -839,8 +839,8 @@ export default function EditBahsuModal({
 
           {/* Pratinjau Sinkronisasi ke Sheet PERKEMBANGAN */}
           <div className="p-3.5 rounded-xl bg-[#F7F5EF] border border-[#DCE5E0] space-y-2 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#1D7A6F]">
-              <Sparkles className="w-4 h-4 text-[#C6A66B]" />
+            <div className="flex items-center gap-1.5 font-bold text-[#17514C]">
+              <Info className="w-4 h-4 text-[#C6A66B]" aria-hidden="true" />
               <span>Pratinjau Sinkronisasi Riwayat ke Sheet PERKEMBANGAN (Kolom J):</span>
             </div>
 

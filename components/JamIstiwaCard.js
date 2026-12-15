@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Compass, Clock, Calendar, Sun, Sparkles, MapPin } from 'lucide-react';
+import { Compass, Clock, Calendar, Sun, MapPin } from 'lucide-react';
 import { useJamIstiwa } from '@/lib/useJamIstiwa';
 
 /**

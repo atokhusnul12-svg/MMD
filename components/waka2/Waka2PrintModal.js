@@ -67,7 +67,7 @@ export default function Waka2PrintModal({
                 id="waka2-print-modal-title"
                 className="text-base font-bold font-serif text-[#26332E]"
               >
-                Opsi Cetak Presensi — {programName}
+                Opsi Cetak Presensi: {programName}
               </h2>
               <p className="text-[11px] text-[#5C6E66]">
                 F4 Portrait • Margin Narrow • Font Book Antiqua • Kop &amp; Footer Resmi
@@ -89,7 +89,7 @@ export default function Waka2PrintModal({
         <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
           {/* 1. Pilih Mode */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+            <label className="block text-xs font-semibold text-[#5C6D66]">
               1. Pilih Cakupan Periode
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -136,7 +136,7 @@ export default function Waka2PrintModal({
               <div className="space-y-1.5">
                 <label
                   htmlFor="waka2-print-month"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]"
+                  className="block text-xs font-semibold text-[#5C6D66]"
                 >
                   2. Pilih Bulan
                 </label>
@@ -155,7 +155,7 @@ export default function Waka2PrintModal({
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+                <label className="block text-xs font-semibold text-[#5C6D66]">
                   3. Format Dokumen
                 </label>
                 <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export default function Waka2PrintModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="waka2-print-kelas"
-                className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]"
+                className="block text-xs font-semibold text-[#5C6D66]"
               >
                 Filter Kelas
               </label>

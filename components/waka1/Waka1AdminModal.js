@@ -326,10 +326,10 @@ export default function Waka1AdminModal({
             <div>
               <h2 className="text-base font-bold font-serif text-[#26332E]">
                 {activeMode === 'add_student'
-                  ? 'Tambah Santri Baru — WAKA I'
+                  ? 'Tambah Santri Baru: WAKA I'
                   : activeMode === 'single_takziran' && targetStudent
                   ? `Edit Takziran: ${targetStudent.nama}`
-                  : 'Input Data Takziran Bulanan — WAKA I'}
+                  : 'Input Data Takziran Bulanan: WAKA I'}
               </h2>
               <p className="text-[11px] text-[#5C6E66]">
                 Khusus Admin • Periode {tahunAjaran} • Seluruh persentase otomatis terbarui
@@ -791,7 +791,7 @@ export default function Waka1AdminModal({
           <form onSubmit={handleAddStudent} className="p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Tingkat Madrasah
                 </label>
                 <select
@@ -806,7 +806,7 @@ export default function Waka1AdminModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Kelas
                 </label>
                 <input
@@ -826,7 +826,7 @@ export default function Waka1AdminModal({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Nama Lengkap Santri
                 </label>
                 <input
@@ -840,7 +840,7 @@ export default function Waka1AdminModal({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Domisili / Asrama
                 </label>
                 <input

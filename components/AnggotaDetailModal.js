@@ -10,7 +10,6 @@ import {
   Users,
   BookOpen,
   GraduationCap,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Award,
@@ -223,8 +222,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
             {/* Bagian 1: Informasi Pribadi */}
             <motion.div variants={itemVariants}>
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-4 h-4 text-[#C6A66B]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+                <h3 className="text-xs font-semibold text-[#5C6D66]">
                   Informasi Pribadi &amp; Domisili
                 </h3>
               </div>
@@ -237,7 +235,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-[#5C6E66] uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Tempat, Tanggal Lahir (TTL)
                     </p>
                     <p className="text-sm font-semibold text-[#26332E] mt-0.5">
@@ -254,7 +252,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
                     <Home className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-[#5C6E66] uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Domisili di Pesantren
                     </p>
                     <p className="text-sm font-semibold text-[#26332E] mt-0.5">
@@ -271,7 +269,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
                     <Users className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-[#5C6E66] uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Nama Orang Tua (Ayah / Ibu)
                     </p>
                     <p className="text-sm font-semibold text-[#26332E] mt-0.5">
@@ -288,7 +286,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-[#5C6E66] uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-[#5C6D66]">
                       Alamat Asal
                     </p>
                     <p className="text-sm font-semibold text-[#26332E] mt-0.5">
@@ -307,7 +305,7 @@ export default function AnggotaDetailModal({ anggota, onClose, isAdmin = false, 
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#1D7A6F]" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+                  <h3 className="text-xs font-semibold text-[#5C6D66]">
                     Daftar Bahtsul Masail yang Dihadiri ({academicYear.shortLabel})
                   </h3>
                 </div>

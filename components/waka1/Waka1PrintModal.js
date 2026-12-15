@@ -94,7 +94,7 @@ export default function Waka1PrintModal({
         <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
           {/* 1. Pilih Mode: Global atau Per Bulan */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+            <label className="block text-xs font-semibold text-[#5C6D66]">
               1. Pilih Jenis Laporan
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -139,7 +139,7 @@ export default function Waka1PrintModal({
           {/* 2A. Opsi Global */}
           {printConfig.mode === 'global' ? (
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+              <label className="block text-xs font-semibold text-[#5C6D66]">
                 2. Cakupan Santri (Mode Global)
               </label>
               <div className="space-y-1.5">
@@ -189,7 +189,7 @@ export default function Waka1PrintModal({
               <div className="space-y-2">
                 <label
                   htmlFor="waka1-print-month"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]"
+                  className="block text-xs font-semibold text-[#5C6D66]"
                 >
                   2. Pilih Bulan Hijriyah
                 </label>
@@ -208,7 +208,7 @@ export default function Waka1PrintModal({
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]">
+                <label className="block text-xs font-semibold text-[#5C6D66]">
                   3. Format Dokumen Bulanan
                 </label>
                 <div className="space-y-1.5">
@@ -260,7 +260,7 @@ export default function Waka1PrintModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="waka1-print-tingkat"
-                className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66]"
+                className="block text-xs font-semibold text-[#5C6D66]"
               >
                 Filter Tingkat
               </label>

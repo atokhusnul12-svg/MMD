@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const STATUS_OPTIONS = [
-  { code: '', label: '—', activeClass: 'bg-stone-100 text-[#5C6E66] border-stone-300' },
+  { code: '', label: '-', activeClass: 'bg-stone-100 text-[#5C6E66] border-stone-300' },
   { code: 'H', label: 'H', activeClass: 'bg-[#1D7A6F] text-white border-[#1D7A6F]' },
   { code: 'S', label: 'S', activeClass: 'bg-[#2D6A9F] text-white border-[#2D6A9F]' },
   { code: 'I', label: 'I', activeClass: 'bg-[#8C6D23] text-white border-[#8C6D23]' },
@@ -34,7 +34,7 @@ function calcRowPercent(row, pertemuan = 4) {
   const codes = [row.u1, row.u2, row.u3, row.u4];
   const h = codes.filter((c) => c === 'H').length;
   const recorded = codes.filter((c) => ['H', 'S', 'I', 'A'].includes(c)).length;
-  if (recorded === 0) return '—';
+  if (recorded === 0) return '-';
   const denom = Math.max(Number(pertemuan) || 4, recorded);
   return `${Math.round((h / denom) * 1000) / 10}%`;
 }
@@ -385,10 +385,10 @@ export default function Waka2AdminModal({
             <div>
               <h2 className="text-base font-bold font-serif text-[#26332E]">
                 {activeMode === 'add_student'
-                  ? `Tambah Santri — ${program.name}`
+                  ? `Tambah Santri: ${program.name}`
                   : activeMode === 'single_presensi' && targetMember
                   ? `Edit Presensi: ${targetMember.nama}`
-                  : `Input Presensi — ${program.name}`}
+                  : `Input Presensi: ${program.name}`}
               </h2>
               <p className="text-[11px] text-[#5C6E66]">
                 Khusus Admin • Periode {tahunAjaran} • Persentase kehadiran otomatis terbarui
@@ -653,7 +653,7 @@ export default function Waka2AdminModal({
                                         : 'bg-white text-[#5C6E66] border-[#DCE5E0]'
                                     }`}
                                   >
-                                    <option value="">—</option>
+                                    <option value="">-</option>
                                     <option value="H">H</option>
                                     <option value="S">S</option>
                                     <option value="I">I</option>
@@ -726,7 +726,7 @@ export default function Waka2AdminModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66] mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Pilih Bulan
                 </label>
                 <select
@@ -742,7 +742,7 @@ export default function Waka2AdminModal({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C6E66] mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Jml Pertemuan
                 </label>
                 <input
@@ -827,7 +827,7 @@ export default function Waka2AdminModal({
           <form onSubmit={handleAddStudent} className="p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Nama Lengkap Santri
                 </label>
                 <input
@@ -841,7 +841,7 @@ export default function Waka2AdminModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Kelas
                 </label>
                 <input
@@ -860,7 +860,7 @@ export default function Waka2AdminModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5C6E66] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-[#5C6D66] mb-1">
                   Domisili / Asrama
                 </label>
                 <input

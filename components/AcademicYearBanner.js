@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CalendarRange, ArrowLeftRight, Sparkles } from 'lucide-react';
+import { CalendarRange, ArrowLeftRight } from 'lucide-react';
 import { useAcademicYear } from '@/components/AcademicYearContext';
 import { DEFAULT_ACADEMIC_YEAR_ID, getAcademicYear } from '@/lib/academicYears';
 
@@ -53,8 +53,7 @@ export default function AcademicYearBanner({
           </span>
         )}
         {extraNote && (
-          <span className="text-[11px] opacity-80 inline-flex items-center gap-1">
-            <Sparkles className="w-3 h-3 shrink-0" />
+          <span className="text-[11px] opacity-90 inline-flex items-center gap-1">
             {extraNote}
           </span>
         )}

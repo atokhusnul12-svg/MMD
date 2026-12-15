@@ -305,7 +305,7 @@ export default function KeuanganDonutChart({
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
             {activeHoverItem ? (
               <div className="animate-fade-in space-y-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C6E66] block max-w-[140px] truncate">
+                <span className="text-[11px] font-semibold text-[#5C6D66] block max-w-[140px] truncate">
                   {activeHoverItem.bulan}
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-[#26332E] tracking-tight font-serif block">
@@ -320,7 +320,7 @@ export default function KeuanganDonutChart({
               </div>
             ) : (
               <div className="space-y-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E66] block">
+                <span className="text-[11px] font-semibold text-[#5C6D66] block">
                   Total Realisasi (LPJ)
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-[#26332E] tracking-tight font-serif block">

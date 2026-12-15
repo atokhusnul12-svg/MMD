@@ -208,7 +208,7 @@ export default function ProgramDetailClient({
               <span className="text-[#0F1714] font-semibold">{program.name}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
+            <h1 className="font-serif text-2xl sm:text-[26px] font-bold text-[#0F1714] tracking-tight flex flex-wrap items-center gap-2.5">
               <span>{program.name}</span>
               <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F7EC] text-[#157A46] hidden sm:inline-flex">
                 {program.tingkat} • {yearMeta.shortLabel}
@@ -336,8 +336,8 @@ export default function ProgramDetailClient({
               <FileText className="relative z-10 w-4 h-4" />
               <span className="relative z-10">Jurnal Pembahasan</span>
               <span
-                className={`relative z-10 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                  activeTab === 'jurnal' ? 'bg-white/15 text-[#F9D45B]' : 'bg-[#FEF4D6] text-[#855D00]'
+                className={`relative z-10 text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                  activeTab === 'jurnal' ? 'bg-white/15 text-[#D9BA7C]' : 'bg-[#FEF4D6] text-[#7A5600]'
                 }`}
               >
                 Docs
